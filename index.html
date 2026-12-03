@@ -437,8 +437,8 @@ details.covered summary{font-weight:600}
 .fthumbs button{flex:none;width:64px;height:64px;border:0;padding:0;border-radius:10px;overflow:hidden;box-shadow:inset 0 0 0 1px var(--line)}
 .fthumbs button[aria-pressed="true"]{outline:3px solid var(--accent);outline-offset:1px}
 .fthumbs img{width:100%;height:100%;object-fit:cover;display:block}
-label.check{display:flex;gap:8px;align-items:center;font-weight:500;font-size:13.5px;margin-top:4px}
-label.check input{width:auto}
+label.opt{display:flex;gap:10px;align-items:center;font-weight:500;font-size:14px;margin-top:4px;padding:6px 0}
+label.opt input{width:20px;height:20px;flex:none;margin:0;padding:0;accent-color:var(--accent)}
 .fabs{display:flex;flex-direction:column;gap:10px}
 .fab-card{display:grid;grid-template-columns:88px 1fr;gap:12px;text-align:left;border:0;background:var(--surface);border-radius:16px;padding:10px;box-shadow:var(--shadow);align-items:center;color:var(--ink)}
 .fabsw,.fabprev{background-color:var(--c);color:var(--t);border-radius:12px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.12);
@@ -457,6 +457,30 @@ label.check input{width:auto}
   background-image:repeating-linear-gradient(0deg,rgba(0,0,0,.12) 0 1px,transparent 1px 3px),repeating-linear-gradient(90deg,rgba(0,0,0,.12) 0 1px,transparent 1px 3px)}
 .mbody select{font:inherit;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 11px;width:100%}
 .fsw.none{background:var(--sunk)}
+.mkbtn{display:flex;align-items:center;gap:12px;width:100%;border:1.5px dashed var(--accent);background:var(--surface);color:var(--accent);border-radius:16px;padding:12px 14px;font-weight:700;font-size:14.5px;margin:0 0 12px;text-align:left}
+.mkbtn svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.9;flex:none}
+.mkbtn small{display:block;font-weight:500;color:var(--muted);font-size:12.5px}
+#maker{z-index:42}
+.mkpick{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;background:var(--surface);border:2px dashed var(--accent);border-radius:20px;padding:34px 20px;margin:6px 0 16px;color:var(--ink);cursor:pointer}
+.mkpick svg{width:44px;height:44px;stroke:var(--accent);fill:none;stroke-width:1.8}
+.mkpick b{font-family:var(--display);font-size:22px}
+.mkpick span{color:var(--muted);font-size:14px;max-width:300px}
+.mkout{background:var(--sunk);border:1px solid var(--line);border-radius:14px;padding:10px;display:grid;place-items:center;min-height:200px;margin-bottom:14px;overflow:hidden}
+.mkout.scroll{overflow:auto;max-height:62vh;place-items:start}
+.mkout canvas,.mkout img{display:block;box-shadow:0 2px 10px rgba(0,0,0,.18)}
+.mkout img{max-width:100%;height:auto}
+.mkctl input[type=range]{width:100%;accent-color:var(--accent);padding:0;border:0;background:none;height:28px}
+.mkctl .field label b{font-weight:600;color:var(--muted);margin-left:6px}
+.mkkey{display:flex;flex-direction:column;gap:6px}
+.mkrow{display:grid;grid-template-columns:34px 1fr auto;gap:10px;align-items:center;background:var(--surface);border-radius:12px;padding:6px 10px 6px 6px;box-shadow:var(--shadow)}
+.sym{width:34px;height:34px;border-radius:8px;background:var(--c);color:var(--t);display:grid;place-items:center;font-weight:800;font-size:16px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.12)}
+.mkc{font-size:14px;min-width:0}
+.mkc b{font-family:var(--mono)}
+.mkc small{display:block;color:var(--muted);font-size:12px}
+.mkn{font-weight:700;font-size:13px;color:var(--accent);white-space:nowrap}
+.mkn.ok{color:var(--ok)}
+.symwrap{overflow:auto;max-height:62vh;border:1px solid var(--line);border-radius:14px;background:#fff;margin-bottom:8px}
+.symwrap canvas{display:block;cursor:zoom-in}
 .linkbtn{border:0;background:none;padding:0;color:var(--accent);font-weight:600;text-decoration:underline;font-size:inherit}
 </style>
 </head>
@@ -480,6 +504,8 @@ label.check input{width:auto}
 
 <div class="sheet" id="pview" hidden></div>
 <div class="sheet" id="sheet" hidden></div>
+<div class="sheet" id="maker" hidden></div>
+<input type="file" id="makerInput" class="vh" accept="image/*" tabindex="-1">
 <div id="zoom" hidden></div>
 <div class="toast" id="toast" hidden></div>
 <input type="file" id="attachInput" class="vh" accept="application/pdf,.pdf,image/*" multiple tabindex="-1">
@@ -507,8 +533,13 @@ const dmc = c => DMC[c] ? { name: DMC[c][0], hex: DMC[c][1] } : null;
 
 /* ---------- version ---------- */
 // Keep APP_VERSION in step with VERSION in sw.js. Newest first; shown as "What's new" after an update.
-const APP_VERSION = "1.3.0";
+const APP_VERSION = "1.4.0";
 const CHANGES = [
+  { v: "1.4.0", items: [
+    "Turn a photo into a pattern: pick a photo, choose the size, Aida count and number of colors, and get a chart with real DMC colors (Patterns \u2192 Turn a photo into a pattern)",
+    "Option to use only colors already in your stash, tidy up stray stitches, and leave the background unstitched",
+    "Saved photo patterns go on the shopping list, and their chart prints as a PDF with a color key and numbered pages"
+  ] },
   { v: "1.3.0", items: [
     "Every pattern has a status: Wishlist, Kitting, Stitching, Finished or Frogged. Kitting patterns fill the shopping list (patterns that were switched on are now Kitting)",
     "Tags on patterns (like Christmas or gift), and filters at the top of Patterns",
@@ -826,7 +857,7 @@ function renderPatterns(){
   setHead("Patterns", bits.join(" · "), S.canWrite ? `<button class="btn primary" data-act="new">+ Add</button>` : "");
   let h = loadingNote();
   if (!S.patterns.length && S.loaded) {
-    h += `<div class="empty stitched"><h2>Add your first pattern</h2><p>Pick the pattern PDF and the app reads the DMC numbers from its floss key. For paper charts, snap a photo and type the numbers. You can fix anything before saving.</p><p><button class="btn primary" data-act="new">Add a pattern</button></p><p class="note">Moving over from the old version? Tap the gear at the top to restore a backup.</p></div>`;
+    h += `<div class="empty stitched"><h2>Add your first pattern</h2><p>Pick the pattern PDF and the app reads the DMC numbers from its floss key. For paper charts, snap a photo and type the numbers. You can fix anything before saving.</p><p><button class="btn primary" data-act="new">Add a pattern</button> <button class="btn" data-act="maker">Turn a photo into a pattern</button></p><p class="note">Moving over from the old version? Tap the gear at the top to restore a backup.</p></div>`;
   } else if (S.patterns.length) {
     h += `<div class="ctlrow"><div class="pills" role="group" aria-label="Show"><button data-act="pview" data-m="list" aria-pressed="${PVIEW !== "gallery"}">Patterns</button><button data-act="pview" data-m="gallery" aria-pressed="${PVIEW === "gallery"}">Gallery${counts.done ? ` · ${counts.done}` : ""}</button></div></div>`;
     if (PVIEW === "gallery") h += galleryHTML();
@@ -841,6 +872,7 @@ function renderPatterns(){
       }
       const ps = S.patterns.filter(p => (PF.st === "all" || statusOf(p) === PF.st) && (!PF.tag || tagsOf(p).some(t => t.toLowerCase() === PF.tag.toLowerCase())))
         .sort((a, b) => ST_ORDER[statusOf(a)] - ST_ORDER[statusOf(b)] || String(a.name || "").localeCompare(String(b.name || "")));
+      if (S.canWrite) h += `<button class="mkbtn" data-act="maker"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="15" rx="2"/><circle cx="9" cy="11" r="2"/><path d="M21 17l-5-5-9 8"/></svg><span>Turn a photo into a pattern<small>A chart with real DMC colors, made on your phone</small></span></button>`;
       h += `<div class="pcards">` + ps.map(p => {
         const ts = p.threads || [], st = statusOf(p), open = !["done", "frog"].includes(st), r = ts.length && open ? readiness(p) : null;
         const badge = !open ? "" : !ts.length ? `<span class="pill">No threads yet</span>` : !r.missing.length ? `<span class="pill ok">Ready to start</span>` : `<span class="pill">${plural(r.missing.length, "color")} to get</span>`;
@@ -953,7 +985,7 @@ function mFinish(){
     <div class="field"><label for="fFab">Fabric</label>
       ${S.fabric.length ? `<select id="fFabPick" aria-label="Pick from your fabric"><option value="">Pick from your fabric, or type below</option>${S.fabric.map(f => `<option value="${esc(f.id)}" ${MS.fabricId === f.id ? "selected" : ""}>${esc(fabricName(f))}</option>`).join("")}</select>` : ""}
       <input id="fFab" value="${esc(MS.fabric)}" placeholder="e.g. 14ct antique white Aida">
-      ${MS.fabricId ? `<label class="check"><input type="checkbox" id="fRemove" ${MS.removeFabric ? "checked" : ""}> I used this piece up: take it out of my fabric stash</label>` : ""}</div>
+      ${MS.fabricId ? `<label class="opt"><input type="checkbox" id="fRemove" ${MS.removeFabric ? "checked" : ""}> I used this piece up: take it out of my fabric stash</label>` : ""}</div>
     <div class="field"><label for="fNote">Notes</label><textarea id="fNote" rows="3" placeholder="Who it's for, how it was framed, what you'd change…">${esc(MS.note)}</textarea></div>
     <button class="btn primary big" data-m="savefinish" ${MS.busy ? "disabled" : ""}>${MS.busy ? "Saving…" : MS.editing ? "Save" : "Add to my gallery"}</button>
   </div>`;
@@ -1318,6 +1350,7 @@ document.addEventListener("click", async e => {
   else if (act === "pview") { PVIEW = b.dataset.m; try { localStorage.setItem("fl-pview", PVIEW); } catch {} renderPatterns(); }
   else if (act === "pfilter") { PF.st = b.dataset.s; renderPatterns(); }
   else if (act === "ptag") { const t = b.dataset.t; PF.tag = PF.tag.toLowerCase() === t.toLowerCase() ? "" : t; renderPatterns(); }
+  else if (act === "maker") openMaker();
   else if (act === "addfabric") openFabric(null);
   else if (act === "editfabric") { const f = S.fabric.find(x => x.id === b.dataset.id); if (f) openFabric(f); }
   else if (act === "gofabric") { closeView(); S.tab = "stash"; WALL = "fabric"; try { localStorage.setItem("fl-tab", S.tab); localStorage.setItem("fl-wall", WALL); } catch {} window.scrollTo(0, 0); render(); }
@@ -1516,7 +1549,7 @@ async function savePattern(){
   ED.busy = true; ED.status = { text: "Saving…" }; renderEditor();
   try {
     const prev = S.patterns.find(p => p.id === id), keep = {};
-    if (prev) for (const k of ["coverId", "files", "photos", "preview", "created", "finish"]) if (prev[k] !== undefined) keep[k] = prev[k];
+    if (prev) for (const k of ["coverId", "files", "photos", "preview", "created", "finish", "chart"]) if (prev[k] !== undefined) keep[k] = prev[k];
     const extra = await uploadNewFiles(keep);
     if (!ED) return;
     await S.db.doc("patterns/" + id).set({ ...keep, ...extra, ...body, created: keep.created || Date.now() });
@@ -1915,15 +1948,18 @@ function renderVBody(){
   else renderPhotosTab(p, vb);
 }
 function renderChartTab(p, vb, tok){
-  const files = p.files || [];
+  const files = p.files || [], ch = chartOf(p);
+  const made = ch ? `<div class="vbar"><button class="btn primary" data-v="pdf">Print or save the chart (PDF)</button></div><div class="symwrap"><canvas id="symCv" data-v="zoomsym"></canvas></div><p class="note" style="margin:0 2px 14px">${ch.w} × ${ch.h} stitches. Tap the chart to zoom in. Bold lines mark every 10 stitches.</p>` : "";
+  const drawSym = () => { const cv = $("#symCv"); if (!cv || !ch) return; const dpr = devicePixelRatio || 1, cell = safeCell(ch.w, ch.h, Math.round(13 * dpr)); drawSymbols(cv, ch, cell); cv.style.width = (ch.w * cell / dpr) + "px"; };
   const attach = S.assets ? `<div class="vbar"><label class="btn" for="attachInput">+ Attach PDF or photos</label><span class="note" style="margin:0">Adds the chart without re-reading the threads.</span></div>` : "";
+  if (!files.length && ch) { vb.innerHTML = made + attach; drawSym(); return; }
   if (!files.length) { vb.innerHTML = attach + `<div class="empty"><h2>No chart saved yet</h2><p>Attach the pattern PDF or photos of the chart pages to read them here while you stitch. Tap a page to zoom in.</p></div>`; return; }
   const tiles = [];
   for (const f of files) {
     if (f.kind === "pdf") { const n = Math.min(f.pages || 1, 80); for (let i = 1; i <= n; i++) tiles.push(`<button class="tile" data-v="zoomfile" data-f="${esc(f.id)}" data-p="${i}"><canvas data-f="${esc(f.id)}" data-p="${i}" width="3" height="4"></canvas><span>${esc(f.name)} · p${i}</span></button>`); }
     else tiles.push(`<button class="tile" data-v="zoomfile" data-f="${esc(f.id)}"><img src="${blobUrl(f.id)}" alt="" loading="lazy"><span>${esc(f.name)}</span></button>`);
   }
-  vb.innerHTML = attach + `<div class="tiles">${tiles.join("")}</div>`;
+  vb.innerHTML = made + attach + `<div class="tiles">${tiles.join("")}</div>`; drawSym();
   (async () => {
     for (const cv of vb.querySelectorAll("canvas[data-p]")) {
       if (!VW || tok !== VW.token) return;
@@ -1942,7 +1978,16 @@ async function renderPreviewTab(p, vb, tok){
       <div class="rowc">Fabric ${FABRICS.map(([n, h]) => `<button class="fab" style="background:${h}" title="${n}" aria-label="${n} fabric" aria-pressed="${h === fabric}" data-v="fabric" data-h="${h}"></button>`).join("")}</div>
       <div class="rowc" id="pvSrcRow"></div></div>
     <div class="pvwrap" id="pvWrap"><p class="note">Stitching your preview…</p></div><div class="note" id="pvNote"></div>`;
-  const wrap = $("#pvWrap"), live = () => VW && tok === VW.token;
+  const wrap = $("#pvWrap"), live = () => VW && tok === VW.token, mch = chartOf(p);
+  if (mch) {
+    $("#pvSrcRow").innerHTML = `<span>Made from your photo</span>`;
+    Object.assign(VW, { grid: mch.grid, gw: mch.w, gh: mch.h, pal: mch.hex, fabric });
+    const dpr = devicePixelRatio || 1, avail = Math.max(200, wrap.clientWidth - 20), cell = Math.max(2, Math.min(16, Math.floor(avail * dpr / mch.w)));
+    const cv = document.createElement("canvas"); drawStitches(cv, mch.grid, mch.w, mch.h, mch.hex, fabric, cell);
+    cv.style.width = Math.min(avail, mch.w * cell / dpr) + "px"; cv.dataset.v = "zoompv"; wrap.replaceChildren(cv);
+    $("#pvNote").textContent = `${mch.w} × ${mch.h} stitches in ${plural(mch.codes.length, "color")}. Tap to zoom.`;
+    return;
+  }
   if (!files.length) { wrap.innerHTML = `<p class="note">The preview is stitched square by square from the pattern's color chart. Attach the pattern PDF under Chart first.</p>`; return; }
   let src = pr.src && files.some(f => f.id === pr.src.fileId) ? pr.src : null, found = null;
   if (!src) {
@@ -2019,6 +2064,8 @@ pv.addEventListener("click", e => {
   else if (v === "edit") openEditor(p);
   else if (v === "status") setStatus(p, b.dataset.s);
   else if (v === "finish") openFinish(p);
+  else if (v === "pdf") exportPdf(p);
+  else if (v === "zoomsym") openZoom({ kind: "symbols", label: `${p.name} chart`, zoom: 3 });
   else if (v === "zoomfinish") { const id = finishImg(p); if (id) openZoom({ kind: "img", url: blobUrl(id), label: "Finished" }); }
   else if (v === "tab") { VW.tab = b.dataset.k; VW.cropping = false; renderView(); }
   else if (v === "zoomcover") openZoom({ kind: "img", url: blobUrl(p.coverId), label: "Cover" });
@@ -2036,6 +2083,388 @@ pv.addEventListener("click", e => {
   else if (v === "cropsave") { const c = VW.cropDraft; patchPreview(p, { crop: c && c.w > .02 && c.h > .02 ? c : null }); VW.cropping = false; renderVBody(); }
   else if (v === "cropall") { patchPreview(p, { crop: null }); VW.cropping = false; renderVBody(); }
 });
+
+/* ---------- photo to pattern (everything runs on the phone) ---------- */
+// chart symbols: easy to tell apart when printed small (no I, O, 0 or 1)
+const SYMS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789+#%&=@$?";
+const MK_MAX_K = SYMS.length;
+let dmcLabs = null;
+const d2 = (a, b) => (a[0] - b[0]) ** 2 + (a[1] - b[1]) ** 2 + (a[2] - b[2]) ** 2;
+const dmcList = () => dmcLabs ||= Object.entries(DMC).filter(([, v]) => goodHex(v[1])).map(([code, v]) => ({ code, hex: v[1], lab: hexLab(v[1]) }));
+function de94(l1, l2){
+  const C1 = Math.hypot(l1[1], l1[2]), C2 = Math.hypot(l2[1], l2[2]), dL = l1[0] - l2[0], dC = C1 - C2;
+  const dH2 = Math.max(0, (l1[1] - l2[1]) ** 2 + (l1[2] - l2[2]) ** 2 - dC * dC);
+  return Math.sqrt(dL * dL + (dC / (1 + 0.045 * C1)) ** 2 + dH2 / (1 + 0.015 * C1) ** 2);
+}
+function rng(seed){ return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+const LIN = new Float32Array(256).map((_, v) => { v /= 255; return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; });
+const unlin = v => Math.round(255 * (v <= 0.0031308 ? 12.92 * v : 1.055 * v ** (1 / 2.4) - 0.055));
+
+// average the photo into one color per stitch (in linear light, so edges don't go muddy)
+function sampleCells(img, W, bgHex){
+  const iw = img.naturalWidth || img.width, ih = img.naturalHeight || img.height;
+  const H = Math.max(1, Math.round(W * ih / iw)), k = Math.max(1, Math.min(6, Math.floor(1500 / Math.max(W, H))));
+  const cv = document.createElement("canvas"); cv.width = W * k; cv.height = H * k;
+  const c = cv.getContext("2d", { willReadFrequently: true }); c.imageSmoothingQuality = "high"; c.drawImage(img, 0, 0, cv.width, cv.height);
+  const d = c.getImageData(0, 0, cv.width, cv.height).data, lab = new Float32Array(W * H * 3), on = new Uint8Array(W * H), cw = cv.width;
+  // with "leave the background unstitched", pixels the color of the fabric don't count toward a stitch's color,
+  // so the edges of the design don't turn into a ring of in-between colors
+  const bg = bgHex ? [1, 3, 5].map(i => parseInt(bgHex.slice(i, i + 2), 16)) : null;
+  const isBg = i => bg && Math.abs(d[i] - bg[0]) < 30 && Math.abs(d[i + 1] - bg[1]) < 30 && Math.abs(d[i + 2] - bg[2]) < 30;
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    let r = 0, g = 0, b = 0, a = 0, nb = 0;
+    for (let yy = 0; yy < k; yy++) for (let xx = 0; xx < k; xx++) {
+      const i = ((y * k + yy) * cw + x * k + xx) * 4, al = d[i + 3] / 255;
+      if (al > .5 && isBg(i)) { nb++; continue; }
+      r += LIN[d[i]] * al; g += LIN[d[i + 1]] * al; b += LIN[d[i + 2]] * al; a += al;
+    }
+    const i = y * W + x; on[i] = (a + nb) / (k * k) >= 0.5 && a > nb ? 1 : 0;   // mostly opaque, and more design than background
+    if (a > 0) { const L = rgbLab(unlin(r / a), unlin(g / a), unlin(b / a)); lab[i * 3] = L[0]; lab[i * 3 + 1] = L[1]; lab[i * 3 + 2] = L[2]; }
+  }
+  return { W, H, lab, on, bg: bgHex || "" };
+}
+const labAt = (lab, i) => [lab[i * 3], lab[i * 3 + 1], lab[i * 3 + 2]];
+
+// pick the DMC colors and give every stitch one of them
+function buildPattern(cells, o){
+  const { W, H, lab, on } = cells, N = W * H, rand = rng(7);
+  let cand = dmcList();
+  if (o.own) { const own = new Set(Object.values(S.stash).filter(s => s.skeins > 0).map(s => s.code)); const c2 = cand.filter(d => own.has(d.code)); if (c2.length) cand = c2; }
+  const fabLab = hexLab(o.fabric), use = new Uint8Array(N);
+  for (let i = 0; i < N; i++) use[i] = on[i] && !(o.bg && de94(labAt(lab, i), fabLab) < 10) ? 1 : 0;
+  const pts = []; for (let i = 0; i < N; i++) if (use[i]) pts.push(i);
+  if (!pts.length) return null;
+  // k-means on a sample of stitches, then snap each center to the closest DMC color
+  const step = Math.max(1, Math.floor(pts.length / 6000)), sample = pts.filter((_, j) => j % step === 0).map(i => labAt(lab, i));
+  const K = Math.max(1, Math.min(o.k, cand.length, sample.length));
+  const cen = [sample[Math.floor(rand() * sample.length)]], dist = sample.map(p => d2(p, cen[0]));
+  while (cen.length < K) {
+    let sum = 0; for (const v of dist) sum += v; if (!sum) break;
+    let t = rand() * sum, j = 0; while (j < dist.length - 1 && (t -= dist[j]) > 0) j++;
+    cen.push(sample[j]); for (let q = 0; q < sample.length; q++) dist[q] = Math.min(dist[q], d2(sample[q], sample[j]));
+  }
+  const asg = new Int32Array(sample.length);
+  for (let it = 0; it < 12; it++) {
+    for (let q = 0; q < sample.length; q++) { let b = 0, bd = Infinity; for (let c = 0; c < cen.length; c++) { const dd = d2(sample[q], cen[c]); if (dd < bd) { bd = dd; b = c; } } asg[q] = b; }
+    const acc = cen.map(() => [0, 0, 0, 0]);
+    for (let q = 0; q < sample.length; q++) { const a = acc[asg[q]], p = sample[q]; a[0] += p[0]; a[1] += p[1]; a[2] += p[2]; a[3]++; }
+    acc.forEach((a, c) => { if (a[3]) cen[c] = [a[0] / a[3], a[1] / a[3], a[2] / a[3]]; });
+  }
+  const codes = [];
+  for (const c of cen) { let best = null, bd = Infinity; for (const d of cand) { const dd = de94(c, d.lab); if (dd < bd) { bd = dd; best = d; } } if (best && !codes.includes(best)) codes.push(best); }
+  let pal = codes;
+  const grid = new Int16Array(N).fill(-1);
+  const assign = () => { for (const i of pts) { const L = labAt(lab, i); let b = 0, bd = Infinity; for (let c = 0; c < pal.length; c++) { const dd = de94(L, pal[c].lab); if (dd < bd) { bd = dd; b = c; } } grid[i] = b; } };
+  assign();
+  if (o.clean) {
+    // fold away colors used for only a handful of stitches, then lone stitches with no same-colored neighbor
+    const min = Math.max(4, Math.round(pts.length * 0.002));
+    for (let pass = 0; pass < 3; pass++) {
+      const n = new Int32Array(pal.length); for (const i of pts) n[grid[i]]++;
+      const keep = pal.filter((_, c) => n[c] >= min);
+      if (keep.length === pal.length || !keep.length) break;
+      pal = keep; assign();
+    }
+    for (let pass = 0; pass < 2; pass++) for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+      const i = y * W + x, k = grid[i]; if (k < 0) continue;
+      const cnt = new Map(); let same = 0;
+      for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
+        if (!dx && !dy) continue; const xx = x + dx, yy = y + dy; if (xx < 0 || yy < 0 || xx >= W || yy >= H) continue;
+        const v = grid[yy * W + xx]; if (v < 0) continue; if (v === k) same++; else cnt.set(v, (cnt.get(v) || 0) + 1);
+      }
+      if (same || !cnt.size) continue;
+      let best = -1, bn = 0; for (const [v, c] of cnt) if (c > bn) { bn = c; best = v; }
+      if (bn >= 3 && de94(pal[k].lab, pal[best].lab) < 25) grid[i] = best;
+    }
+  }
+  // most-used color first: it gets the first symbol
+  const n = new Int32Array(pal.length); for (const i of pts) n[grid[i]]++;
+  const order = pal.map((_, c) => c).filter(c => n[c] > 0).sort((a, b) => n[b] - n[a]), remap = new Int16Array(pal.length).fill(-1);
+  order.forEach((c, j) => remap[c] = j);
+  for (let i = 0; i < N; i++) if (grid[i] >= 0) grid[i] = remap[grid[i]];
+  return { w: W, h: H, grid, pal: order.map(c => ({ code: pal[c].code, hex: pal[c].hex, n: n[c] })), stitches: pts.length };
+}
+
+/* chart storage: palette codes plus one byte per stitch (255 = leave blank), base64 */
+function encodeCells(grid){ const u = Uint8Array.from(grid, v => v < 0 ? 255 : v); let s = ""; for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000)); return btoa(s); }
+const chartCache = new Map();
+function chartOf(p){
+  const c = p?.chart; if (!c || !(c.w > 0 && c.h > 0) || !Array.isArray(c.pal) || typeof c.cells !== "string") return null;
+  const key = p.id + "|" + c.cells.length + "|" + c.pal.join() + "|" + (p.threads || []).map(t => t.code + (t.subFor?.code || "")).join();
+  if (chartCache.has(key)) return chartCache.get(key);
+  let grid;
+  try { const s = atob(c.cells); grid = new Int16Array(c.w * c.h).fill(-1); for (let i = 0; i < grid.length && i < s.length; i++) { const v = s.charCodeAt(i); grid[i] = v === 255 || v >= c.pal.length ? -1 : v; } }
+  catch { return null; }
+  // colors swapped in the editor show up in the chart too
+  const codes = c.pal.map(code => (p.threads || []).find(t => t.subFor?.code === code)?.code || code);
+  const counts = new Int32Array(codes.length); for (const v of grid) if (v >= 0) counts[v]++;
+  const out = { w: c.w, h: c.h, ct: c.ct || 14, grid, codes, hex: codes.map(k => hexOf(k) || dmc(k)?.hex || "#888888"), counts };
+  chartCache.clear(); chartCache.set(key, out); return out;
+}
+
+// colored squares with their symbol, a bold line every 10 stitches
+function drawSymbols(cv, ch, cell){
+  cv.width = ch.w * cell; cv.height = ch.h * cell;
+  const c = cv.getContext("2d"); c.fillStyle = "#fff"; c.fillRect(0, 0, cv.width, cv.height);
+  for (let y = 0, i = 0; y < ch.h; y++) for (let x = 0; x < ch.w; x++, i++) { const k = ch.grid[i]; if (k >= 0) { c.fillStyle = ch.hex[k]; c.fillRect(x * cell, y * cell, cell, cell); } }
+  if (cell >= 9) {
+    c.font = `700 ${Math.round(cell * .62)}px system-ui,sans-serif`; c.textAlign = "center"; c.textBaseline = "middle";
+    for (let y = 0, i = 0; y < ch.h; y++) for (let x = 0; x < ch.w; x++, i++) { const k = ch.grid[i]; if (k < 0) continue; c.fillStyle = inkOn(ch.hex[k]); c.fillText(SYMS[k] || "?", x * cell + cell / 2, y * cell + cell / 2 + cell * .04); }
+  }
+  if (cell >= 5) {
+    c.strokeStyle = "rgba(0,0,0,.22)"; c.lineWidth = 1; c.beginPath();
+    for (let x = 0; x <= ch.w; x++) { c.moveTo(x * cell + .5, 0); c.lineTo(x * cell + .5, cv.height); }
+    for (let y = 0; y <= ch.h; y++) { c.moveTo(0, y * cell + .5); c.lineTo(cv.width, y * cell + .5); }
+    c.stroke();
+  }
+  c.strokeStyle = "rgba(0,0,0,.75)"; c.lineWidth = Math.max(1, cell * .12); c.beginPath();
+  for (let x = 0; x <= ch.w; x += 10) { c.moveTo(x * cell, 0); c.lineTo(x * cell, cv.height); }
+  for (let y = 0; y <= ch.h; y += 10) { c.moveTo(0, y * cell); c.lineTo(cv.width, y * cell); }
+  c.moveTo(cv.width, 0); c.lineTo(cv.width, cv.height); c.moveTo(0, cv.height); c.lineTo(cv.width, cv.height); c.stroke();
+}
+// largest cell that keeps the canvas under the size phones allow
+const safeCell = (w, h, want) => Math.max(1, Math.min(want, Math.floor(Math.sqrt(16e6 / (w * h)))));
+
+/* ---------- the maker screen ---------- */
+let MK = null, mkTimer = null;
+const mk = $("#maker");
+const mkPrefs = () => { try { return JSON.parse(localStorage.getItem("fl-maker") || "{}") || {}; } catch { return {}; } };
+function openMaker(){
+  if (!S.canWrite) return;
+  const pr = mkPrefs();
+  MK = { w: Math.min(250, Math.max(20, Number(pr.w) || 80)), ct: AIDA.includes(pr.ct) ? pr.ct : PREF_CT, k: Math.min(MK_MAX_K, Math.max(3, Number(pr.k) || 16)), fabric: goodHex(pr.fabric) || FABRICS[0][1],
+    clean: pr.clean !== false, own: false, bg: !!pr.bg, view: "stitch", img: null, url: null, file: null, cells: null, res: null, name: "", busy: false, working: false };
+  mk.hidden = false; document.body.style.overflow = "hidden"; renderMaker();
+}
+function closeMaker(){ clearTimeout(mkTimer); if (MK?.url) URL.revokeObjectURL(MK.url); MK = null; mk.hidden = true; mk.innerHTML = ""; if (!VW && !ED) document.body.style.overflow = ""; }
+const mkSize = () => { const h = MK.img ? Math.max(1, Math.round(MK.w * MK.img.naturalHeight / MK.img.naturalWidth)) : 0; return { h, txt: `${MK.w} × ${h} stitches · ${in1(MK.w / MK.ct)} × ${in1(h / MK.ct)} in on ${MK.ct}ct` }; };
+function renderMaker(){
+  const owned = Object.values(S.stash).filter(s => s.skeins > 0).length;
+  let h = `<div class="wrap"><header><button class="btn ghost" data-k="cancel">Cancel</button><h2>Photo to pattern</h2><button class="btn primary" data-k="save" ${MK.res && !MK.busy ? "" : "disabled"}>Save</button></header>`;
+  if (!MK.img) {
+    h += `<label class="mkpick" for="makerInput" role="button"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="15" rx="2"/><circle cx="9" cy="11" r="2"/><path d="M21 17l-5-5-9 8"/></svg><b>Pick a photo</b><span>It's turned into a cross-stitch chart with real DMC colors, right here on your phone.</span></label>
+      <div class="idea"><h3>What works best</h3><p>Pictures with clear shapes and not too many colors: pets, flowers, a house, a logo, a child's drawing. Crop the photo in your Photos app first so the subject fills it. A plain background is easy to leave unstitched.</p></div>`;
+  } else {
+    h += `<div class="pills" role="group" aria-label="View" style="margin-bottom:10px">${[["stitch", "Stitched"], ["chart", "Chart"], ["photo", "Photo"]].map(([k, l]) => `<button data-k="view" data-v="${k}" aria-pressed="${MK.view === k}">${l}</button>`).join("")}</div>
+      <div class="mkout" id="mkOut"></div>
+      <div class="mkctl">
+        <div class="field"><label for="mkW">Size <b id="mkSizeL">${esc(mkSize().txt)}</b></label><input type="range" id="mkW" min="20" max="250" step="1" value="${MK.w}"></div>
+        <div class="field"><label>Aida count</label><div><div class="pills">${AIDA.slice(0, 4).map(c => `<button data-k="ct" data-v="${c}" aria-pressed="${MK.ct === c}">${c}ct</button>`).join("")}</div></div></div>
+        <div class="field"><label for="mkK">Most colors <b id="mkKL">${MK.k}</b></label><input type="range" id="mkK" min="3" max="${MK_MAX_K}" step="1" value="${MK.k}"></div>
+        <div class="field"><label>Fabric color</label><div class="rowc">${FABRICS.map(([n, hx]) => `<button class="fab" style="background:${hx}" title="${n}" aria-label="${n} fabric" aria-pressed="${MK.fabric === hx}" data-k="fabric" data-v="${hx}"></button>`).join("")}</div></div>
+        <label class="opt"><input type="checkbox" id="mkClean" ${MK.clean ? "checked" : ""}> Tidy up stray single stitches and barely-used colors</label>
+        <label class="opt"><input type="checkbox" id="mkBg" ${MK.bg ? "checked" : ""}> Leave areas the color of the fabric unstitched</label>
+        <label class="opt"><input type="checkbox" id="mkOwn" ${MK.own ? "checked" : ""} ${owned >= 3 ? "" : "disabled"}> Only use colors I already own${owned >= 3 ? ` (${owned})` : " (add a few to your stash first)"}</label>
+        <div style="margin-top:10px"><label class="btn ghost" for="makerInput" role="button">Pick a different photo</label></div>
+      </div>
+      <div id="mkKey"></div>
+      <div class="field" style="margin-top:16px"><label for="mkName">Pattern name</label><input id="mkName" value="${esc(MK.name)}" placeholder="e.g. Biscuit the dog" autocomplete="off"></div>
+      <button class="btn primary big" data-k="save" ${MK.res && !MK.busy ? "" : "disabled"}>${MK.busy ? "Saving…" : "Save as a pattern"}</button>
+      <p class="note">It's saved as <b>Kitting</b>, so the colors you don't have go straight onto your shopping list. You can print the chart from the pattern's Chart tab.</p>`;
+  }
+  mk.innerHTML = h + `</div>`;
+  if (MK.img) { drawMakerOut(); drawMakerKey(); }
+}
+function drawMakerOut(){
+  const out = $("#mkOut"); if (!out || !MK) return;
+  if (MK.view === "photo") { const im = new Image(); im.src = MK.url; im.alt = "Your photo"; out.replaceChildren(im); return; }
+  if (!MK.res) { out.innerHTML = `<p class="note" style="margin:30px 0;text-align:center">${MK.working ? "Choosing colors…" : "Nothing to stitch: try turning off “Leave areas the color of the fabric unstitched”."}</p>`; return; }
+  const r = MK.res, dpr = devicePixelRatio || 1, avail = Math.max(200, out.clientWidth - 20), cv = document.createElement("canvas");
+  if (MK.view === "chart") {
+    const cell = safeCell(r.w, r.h, Math.round(15 * dpr)); drawSymbols(cv, { w: r.w, h: r.h, grid: r.grid, hex: r.pal.map(p => p.hex) }, cell);
+    cv.style.width = (r.w * cell / dpr) + "px"; out.classList.add("scroll");
+  } else {
+    const cell = Math.max(2, Math.min(16, Math.floor(avail * dpr / r.w))); drawStitches(cv, r.grid, r.w, r.h, r.pal.map(p => p.hex), MK.fabric, cell);
+    cv.style.width = Math.min(avail, r.w * cell / dpr) + "px"; out.classList.remove("scroll");
+  }
+  out.replaceChildren(cv);
+}
+function drawMakerKey(){
+  const box = $("#mkKey"); if (!box || !MK) return;
+  if (!MK.res) { box.innerHTML = ""; return; }
+  const r = MK.res, sk = r.pal.reduce((a, p) => a + skeinsFor(p.n, MK.ct), 0), short = r.pal.filter(p => !(S.stash[p.code]?.skeins >= skeinsFor(p.n, MK.ct))).length;
+  box.innerHTML = `<div class="sectionhead"><h2>${plural(r.pal.length, "color")}</h2><span class="eyebrow">${r.stitches.toLocaleString()} stitches · ${plural(sk, "skein")}</span></div>
+    <p class="note" style="margin:-2px 2px 8px">${short ? `${plural(short, "color")} to buy, the rest are in your stash.` : "Your stash already has every color."}</p>
+    <div class="mkkey">${r.pal.map((p, k) => { const own = S.stash[p.code]?.skeins || 0, need = skeinsFor(p.n, MK.ct);
+      return `<div class="mkrow"><span class="sym" style="--c:${p.hex};--t:${inkOn(p.hex)}">${SYMS[k]}</span><span class="mkc"><b>${esc(p.code)}</b> ${esc(dmc(p.code)?.name || "")}<small>${p.n.toLocaleString()} stitches</small></span><span class="mkn ${own >= need ? "ok" : ""}">${own >= need ? "✓ have" : `×${need}`}</span></div>`; }).join("")}</div>`;
+}
+function savePrefs(){ try { localStorage.setItem("fl-maker", JSON.stringify({ w: MK.w, ct: MK.ct, k: MK.k, fabric: MK.fabric, clean: MK.clean, bg: MK.bg })); } catch {} }
+function recompute(delay = 0){
+  clearTimeout(mkTimer); if (!MK?.img) return;
+  MK.working = true;
+  mkTimer = setTimeout(() => {
+    if (!MK?.img) return;
+    const bgKey = MK.bg ? MK.fabric : "";
+    if (!MK.cells || MK.cells.W !== MK.w || MK.cells.bg !== bgKey) MK.cells = sampleCells(MK.img, MK.w, bgKey);
+    MK.res = buildPattern(MK.cells, { k: MK.k, own: MK.own, clean: MK.clean, bg: MK.bg, fabric: MK.fabric });
+    MK.working = false; savePrefs();
+    drawMakerOut(); drawMakerKey(); mk.querySelectorAll('[data-k="save"]').forEach(b => b.disabled = !MK.res || MK.busy);
+  }, delay);
+}
+$("#makerInput").addEventListener("change", async e => {
+  const f = e.target.files[0]; e.target.value = ""; if (!f || !MK) return;
+  try {
+    const blob = await shrink(f, 2000), url = URL.createObjectURL(blob), img = await loadImg(url);
+    if (!MK) { URL.revokeObjectURL(url); return; }
+    if (MK.url) URL.revokeObjectURL(MK.url);
+    Object.assign(MK, { img, url, file: blob, cells: null, res: null, view: "stitch" });
+    if (!MK.name) MK.name = (f.name || "").replace(/\.[a-z0-9]+$/i, "").replace(/^(IMG|DSC|PXL|Photo)[_\- ]?\d+.*$/i, "").replace(/[_-]+/g, " ").trim().slice(0, 60);
+    renderMaker(); recompute(30);
+  } catch { toast("Couldn't open that photo. Try another one."); }
+});
+mk.addEventListener("click", e => {
+  const b = e.target.closest("[data-k]"); if (!b || !MK) return;
+  const k = b.dataset.k;
+  if (k === "cancel") closeMaker();
+  else if (k === "view") { MK.view = b.dataset.v; mk.querySelectorAll('[data-k="view"]').forEach(x => x.setAttribute("aria-pressed", x.dataset.v === MK.view)); drawMakerOut(); }
+  else if (k === "ct") { MK.ct = Number(b.dataset.v); mk.querySelectorAll('[data-k="ct"]').forEach(x => x.setAttribute("aria-pressed", x.dataset.v == MK.ct)); $("#mkSizeL").textContent = mkSize().txt; savePrefs(); drawMakerKey(); }
+  else if (k === "fabric") { MK.fabric = b.dataset.v; mk.querySelectorAll('[data-k="fabric"]').forEach(x => x.setAttribute("aria-pressed", x.dataset.v === MK.fabric)); recompute(); }
+  else if (k === "save") saveMade();
+});
+mk.addEventListener("input", e => {
+  if (!MK) return; const el = e.target;
+  if (el.id === "mkW") { MK.w = Number(el.value); $("#mkSizeL").textContent = mkSize().txt; recompute(300); }
+  else if (el.id === "mkK") { MK.k = Number(el.value); $("#mkKL").textContent = MK.k; recompute(300); }
+  else if (el.id === "mkName") MK.name = el.value;
+});
+mk.addEventListener("change", e => {
+  if (!MK) return; const el = e.target;
+  if (el.id === "mkClean") { MK.clean = el.checked; recompute(); }
+  else if (el.id === "mkBg") { MK.bg = el.checked; recompute(); }
+  else if (el.id === "mkOwn") { MK.own = el.checked; recompute(); }
+});
+async function saveMade(){
+  if (!MK?.res || MK.busy) return;
+  const name = (MK.name || "").trim();
+  if (!name) { toast("Give the pattern a name first."); $("#mkName")?.focus(); return; }
+  MK.busy = true; mk.querySelectorAll('[data-k="save"]').forEach(b => b.disabled = true);
+  const r = MK.res, ct = MK.ct;
+  try {
+    const cv = document.createElement("canvas"), cell = Math.max(2, Math.min(12, Math.floor(900 / Math.max(r.w, r.h))));
+    drawStitches(cv, r.grid, r.w, r.h, r.pal.map(p => p.hex), MK.fabric, cell);
+    const coverBlob = await new Promise((ok, no) => cv.toBlob(b => b ? ok(b) : no(new Error("cover")), "image/jpeg", .88));
+    const cover = await S.assets.upload(coverBlob, { type: "image/jpeg" });
+    const photo = await S.assets.upload(MK.file, { type: "image/jpeg" });
+    if (!MK) return;
+    const id = "p" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), now = Date.now();
+    const threads = r.pal.map(p => ({ code: p.code, name: dmc(p.code)?.name || "", hex: p.hex, skeins: skeinsFor(p.n, ct), stitches: p.n })).sort((a, b) => byCode(a.code, b.code));
+    await S.db.doc("patterns/" + id).set({
+      name: name.slice(0, 120), status: "kit", active: true, tags: [], threads, stitchesW: r.w, stitchesH: r.h,
+      chart: { v: 1, w: r.w, h: r.h, ct, pal: r.pal.map(p => p.code), cells: encodeCells(r.grid) },
+      coverId: cover.id, files: [{ id: photo.id, kind: "image", name: "Original photo", added: now }], preview: { fabric: MK.fabric }, created: now, updated: now,
+    });
+    closeMaker(); S.tab = "patterns"; try { localStorage.setItem("fl-tab", "patterns"); } catch {} render();
+    const p = S.patterns.find(x => x.id === id); if (p) { openView(p); VW.tab = "chart"; renderView(); }
+    toast(`Saved "${name}" with ${plural(threads.length, "color")}`);
+  } catch (err) { if (MK) { MK.busy = false; mk.querySelectorAll('[data-k="save"]').forEach(b => b.disabled = false); } assetFailed(err); }
+}
+
+/* ---------- printable chart PDF (written by hand: Letter pages, built-in Helvetica) ---------- */
+const pdfEsc = s => String(s).replace(/[^\x20-\x7e\xa0-\xff]/g, "").replace(/[\\()]/g, m => "\\" + m);
+const pf = n => (Math.round(n * 100) / 100).toString();
+const rgbOf = hex => { const n = parseInt(hex.slice(1), 16); return [(n >> 16 & 255) / 255, (n >> 8 & 255) / 255, (n & 255) / 255]; };
+const tint = (hex, t) => rgbOf(hex).map(v => 1 - (1 - v) * t);
+const fillC = c => `${pf(c[0])} ${pf(c[1])} ${pf(c[2])} rg`;
+async function deflate(bytes){
+  if (typeof CompressionStream !== "function") return null;
+  try { return new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(new CompressionStream("deflate"))).arrayBuffer()); } catch { return null; }
+}
+const latin1 = s => { const u = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i) & 255; return u; };
+async function makeChartPdf(p){
+  const ch = chartOf(p); if (!ch) throw new Error("no chart");
+  const PW = 612, PH = 792, M = 36, pages = [], name = p.name || "Pattern";
+  const text = (x, y, size, s, bold) => `BT /${bold ? "F2" : "F1"} ${size} Tf ${pf(x)} ${pf(y)} Td (${pdfEsc(s)}) Tj ET\n`;
+  const cTextW = (s, size, bold) => s.length * size * (bold ? .6 : .52);
+  const used = ch.codes.map((c, k) => ({ k, code: c, hex: ch.hex[k], n: ch.counts[k] })).filter(x => x.n > 0);
+  const ct = ch.ct;
+  // page 1: title, the whole design in color, and how to read the chart
+  {
+    let s = text(M, PH - M - 18, 22, name, true);
+    s += text(M, PH - M - 40, 11, `${ch.w} x ${ch.h} stitches  -  ${used.length} DMC colors  -  ${in1(ch.w / ct)} x ${in1(ch.h / ct)} in on ${ct}ct Aida (cut ${half(ch.w / ct + 2 * MARGIN)} x ${half(ch.h / ct + 2 * MARGIN)} in)`);
+    const boxW = PW - 2 * M, boxH = 470, cell = Math.min(boxW / ch.w, boxH / ch.h), ox = M + (boxW - ch.w * cell) / 2, oy = PH - M - 60 - ch.h * cell;
+    const byK = new Map();
+    for (let y = 0, i = 0; y < ch.h; y++) for (let x = 0; x < ch.w; x++, i++) { const k = ch.grid[i]; if (k < 0) continue; if (!byK.has(k)) byK.set(k, []); byK.get(k).push(`${pf(ox + x * cell)} ${pf(oy + (ch.h - 1 - y) * cell)} ${pf(cell + .05)} ${pf(cell + .05)} re`); }
+    for (const [k, rs] of byK) s += `${fillC(rgbOf(ch.hex[k]))}\n${rs.join("\n")}\nf\n`;
+    s += `0 0 0 RG 0.5 w ${pf(ox)} ${pf(oy)} ${pf(ch.w * cell)} ${pf(ch.h * cell)} re S\n0 0 0 rg\n`;
+    let ty = oy - 26;
+    for (const line of ["How to use this chart", "- Each square is one cross stitch. The symbol says which DMC color to use (see the key).",
+      "- Bold lines mark every 10 stitches. The arrows on the edges point to the middle of the design.",
+      "- Start in the middle of the fabric and the middle of the chart so the design ends up centered.",
+      `- Use 2 strands on 14ct Aida (3 on 11ct, 1-2 on 18ct). Made with Floss List.`]) { s += text(M, ty, line.startsWith("How") ? 11 : 9.5, line, line.startsWith("How")); ty -= 14; }
+    pages.push(s);
+  }
+  // key page(s): symbol, color, DMC number, name, stitches, skeins
+  {
+    const rowH = 16, perCol = Math.floor((PH - 2 * M - 70) / rowH), colW = (PW - 2 * M) / 2;
+    for (let start = 0; start < used.length; start += perCol * 2) {
+      let s = text(M, PH - M - 18, 16, `${name} - color key`, true) + text(M, PH - M - 36, 9.5, `Skeins are estimated for ${ct}ct Aida with 2 strands, plus about 10% for starting and ending threads.`);
+      used.slice(start, start + perCol * 2).forEach((u, j) => {
+        const col = Math.floor(j / perCol), row = j % perCol, x = M + col * colW, y = PH - M - 62 - row * rowH;
+        s += `${fillC(rgbOf(u.hex))} ${pf(x)} ${pf(y - 3)} 18 12 re f 0 0 0 RG 0.3 w ${pf(x)} ${pf(y - 3)} 18 12 re S\n`;
+        s += `${fillC(tint(u.hex, .35))} ${pf(x + 22)} ${pf(y - 3)} 12 12 re f 0 0 0 RG 0.3 w ${pf(x + 22)} ${pf(y - 3)} 12 12 re S 0 0 0 rg\n`;
+        s += text(x + 28 - cTextW(SYMS[u.k], 8, true) / 2, y, 8, SYMS[u.k], true);
+        s += text(x + 40, y, 9, u.code, true) + text(x + 72, y, 9, (dmc(u.code)?.name || "").slice(0, 24)) + text(x + 186, y, 8, `${u.n} st  x${skeinsFor(u.n, ct)}`);
+      });
+      pages.push(s);
+    }
+  }
+  // chart pages: 50 x 60 stitches per page, numbered every 10, light color tint under each symbol
+  const CW = 50, CH = 60, cell = 10;
+  const nx = Math.ceil(ch.w / CW), ny = Math.ceil(ch.h / CH), total = pages.length + nx * ny;
+  const midX = ch.w / 2, midY = ch.h / 2;
+  for (let py = 0; py < ny; py++) for (let px = 0; px < nx; px++) {
+    const x0 = px * CW, y0 = py * CH, w = Math.min(CW, ch.w - x0), h = Math.min(CH, ch.h - y0);
+    const ox = M + 20, top = PH - M - 46;
+    let s = text(M, PH - M - 14, 12, `${name}`, true) + text(M, PH - M - 28, 9, `Page ${pages.length + 1} of ${total}  -  stitches ${x0 + 1}-${x0 + w} across, rows ${y0 + 1}-${y0 + h} down  -  chart part ${py * nx + px + 1} of ${nx * ny} (${nx} across, ${ny} down)`);
+    const byK = new Map();
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const k = ch.grid[(y0 + y) * ch.w + x0 + x]; if (k < 0) continue; if (!byK.has(k)) byK.set(k, []); byK.get(k).push([x, y]); }
+    for (const [k, cs] of byK) s += `${fillC(tint(ch.hex[k], .35))}\n${cs.map(([x, y]) => `${ox + x * cell} ${pf(top - (y + 1) * cell)} ${cell} ${cell} re`).join("\n")}\nf\n`;
+    s += "0 0 0 rg\n";
+    for (const [k, cs] of byK) { const sym = SYMS[k] || "?", dx = cTextW(sym, 7, true) / 2; for (const [x, y] of cs) s += text(ox + x * cell + cell / 2 - dx, top - (y + 1) * cell + 2.6, 7, sym, true); }
+    s += "0.55 G 0.25 w\n";
+    for (let x = 0; x <= w; x++) if ((x0 + x) % 10) s += `${ox + x * cell} ${pf(top)} m ${ox + x * cell} ${pf(top - h * cell)} l\n`;
+    for (let y = 0; y <= h; y++) if ((y0 + y) % 10) s += `${ox} ${pf(top - y * cell)} m ${ox + w * cell} ${pf(top - y * cell)} l\n`;
+    s += "S\n0 G 1 w\n";
+    for (let x = 0; x <= w; x++) if ((x0 + x) % 10 === 0 || x === 0 || x === w) s += `${ox + x * cell} ${pf(top)} m ${ox + x * cell} ${pf(top - h * cell)} l\n`;
+    for (let y = 0; y <= h; y++) if ((y0 + y) % 10 === 0 || y === 0 || y === h) s += `${ox} ${pf(top - y * cell)} m ${ox + w * cell} ${pf(top - y * cell)} l\n`;
+    s += "S\n";
+    for (let x = 0; x <= w; x++) if ((x0 + x) % 10 === 0 && x0 + x > 0) s += text(ox + x * cell - cTextW(String(x0 + x), 7) / 2, top + 4, 7, String(x0 + x));
+    for (let y = 0; y <= h; y++) if ((y0 + y) % 10 === 0 && y0 + y > 0) s += text(ox - 4 - cTextW(String(y0 + y), 7), top - y * cell - 2.5, 7, String(y0 + y));
+    // middle arrows
+    if (midX >= x0 && midX <= x0 + w) { const ax = ox + (midX - x0) * cell; s += `${ax - 4} ${pf(top + 14)} m ${ax + 4} ${pf(top + 14)} l ${ax} ${pf(top + 8)} l f\n`; }
+    if (midY >= y0 && midY <= y0 + h) { const ay = top - (midY - y0) * cell; s += `${ox - 20} ${pf(ay + 4)} m ${ox - 20} ${pf(ay - 4)} l ${ox - 14} ${pf(ay)} l f\n`; }
+    pages.push(s);
+  }
+  // assemble the file
+  const objs = [], add = o => (objs.push(o), objs.length);
+  const cat = add(null), pagesId = add(null), f1 = add("<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>"), f2 = add("<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>");
+  const kids = [];
+  for (const s of pages) {
+    const raw = latin1(s), z = await deflate(raw);
+    const cid = add(z ? { dict: `<< /Length ${z.length} /Filter /FlateDecode >>`, data: z } : { dict: `<< /Length ${raw.length} >>`, data: raw });
+    kids.push(add(`<< /Type /Page /Parent ${pagesId} 0 R /MediaBox [0 0 ${PW} ${PH}] /Resources << /Font << /F1 ${f1} 0 R /F2 ${f2} 0 R >> >> /Contents ${cid} 0 R >>`));
+  }
+  objs[cat - 1] = `<< /Type /Catalog /Pages ${pagesId} 0 R >>`;
+  objs[pagesId - 1] = `<< /Type /Pages /Kids [${kids.map(k => k + " 0 R").join(" ")}] /Count ${kids.length} >>`;
+  const parts = [latin1("%PDF-1.4\n%\xe2\xe3\xcf\xd3\n")], offs = []; let pos = parts[0].length;
+  objs.forEach((o, i) => {
+    offs.push(pos);
+    const chunk = typeof o === "string" ? [latin1(`${i + 1} 0 obj\n${o}\nendobj\n`)] : [latin1(`${i + 1} 0 obj\n${o.dict}\nstream\n`), o.data, latin1("\nendstream\nendobj\n")];
+    for (const c of chunk) { parts.push(c); pos += c.length; }
+  });
+  parts.push(latin1(`xref\n0 ${objs.length + 1}\n0000000000 65535 f \n${offs.map(o => String(o).padStart(10, "0") + " 00000 n \n").join("")}trailer\n<< /Size ${objs.length + 1} /Root ${cat} 0 R /Info << /Title (${pdfEsc(name)}) /Creator (Floss List) >> >>\nstartxref\n${pos}\n%%EOF\n`));
+  return new Blob(parts, { type: "application/pdf" });
+}
+async function exportPdf(p){
+  toast("Making the chart PDF…");
+  try {
+    const blob = await makeChartPdf(p), fname = ((p.name || "Pattern").replace(/[^\w\- ]+/g, "").trim() || "Pattern") + " chart.pdf";
+    const file = new File([blob], fname, { type: "application/pdf" });
+    if (navigator.canShare?.({ files: [file] })) { try { await navigator.share({ files: [file], title: p.name }); return; } catch (e) { if (e?.name === "AbortError") return; } }
+    const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = fname; document.body.append(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 60000); toast("Chart PDF saved");
+  } catch (err) { console.error(err); toast("Couldn't make the PDF. Try again."); }
+}
 
 /* ---------- full-screen zoom ---------- */
 const ZOOMS = [1, 1.5, 2, 3, 4];
@@ -2067,6 +2496,11 @@ async function drawZoom(){
       if (ZM && tok === ZM.tok) body.replaceChildren(cv);
     } else if (ZM.kind === "img") {
       const im = new Image(); im.alt = ZM.label || ""; im.src = ZM.url; im.style.width = Math.round(W) + "px"; body.replaceChildren(im);
+    } else if (ZM.kind === "symbols") {
+      const ch = chartOf(curP()); if (!ch) return;
+      const cell = safeCell(ch.w, ch.h, Math.max(4, Math.floor(W * dpr / ch.w)));
+      const cv = document.createElement("canvas"); drawSymbols(cv, ch, cell); cv.style.width = Math.round(ch.w * cell / dpr) + "px";
+      if (ZM && tok === ZM.tok) body.replaceChildren(cv);
     } else if (ZM.kind === "preview" && VW?.grid) {
       const cell = Math.max(2, Math.min(Math.floor(W * dpr / VW.gw), Math.floor(7000 / Math.max(VW.gw, VW.gh))));
       const cv = document.createElement("canvas"); drawStitches(cv, VW.grid, VW.gw, VW.gh, VW.pal, VW.fabric, cell);
@@ -2093,7 +2527,7 @@ zm.addEventListener("click", e => {
     toast("Photo deleted");
   }
 });
-document.addEventListener("keydown", e => { if (e.key !== "Escape") return; if (MS) closeM(); else if (TS) closeThread(); else if (ZM) closeZoom(); else if (VW && !ED) closeView(); });
+document.addEventListener("keydown", e => { if (e.key !== "Escape") return; if (MS) closeM(); else if (TS) closeThread(); else if (MK && !ZM) closeMaker(); else if (ZM) closeZoom(); else if (VW && !ED) closeView(); });
 
 $("#photoInput").addEventListener("change", async e => {
   const files = [...e.target.files]; e.target.value = ""; const p = curP();
