@@ -15,7 +15,7 @@
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,650&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;700&display=swap">
 <style>
 /* Layout: one narrow column (phone-first, max 640px), sticky header, fixed bottom tab bar; rows read like a floss organizer card. */
 :root{
@@ -246,6 +246,138 @@ details.tips td:first-child{color:var(--muted);white-space:nowrap;width:40%}
 .updbar button.later{background:none;color:var(--bg);opacity:.7;padding:7px 6px}
 @media (max-width:420px){ .erow,.ehead{grid-template-columns:26px 70px 1fr 52px 28px} .summary .stat b{font-size:20px} }
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+/* ===== Warm craft theme: linen background, cream cards, berry accent, serif headings, stitched details ===== */
+:root{
+  --bg:#f4ede3; --surface:#fffcf7; --sunk:#ede4d7; --ink:#2d2326; --muted:#7b6b6e; --line:#e5d9ca;
+  --accent:#a3385a; --accent-soft:#f6e0e6; --accent-ink:#fff; --ok:#4c7a58; --ok-soft:#e0ecdc;
+  --display:"Fraunces",Georgia,"Times New Roman",serif;
+  --shadow:0 1px 2px rgba(70,45,30,.06),0 6px 18px rgba(70,45,30,.06);
+  --weave:rgba(120,88,60,.045);
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#1c1618; --surface:#271f21; --sunk:#211a1c; --ink:#f2e9e4; --muted:#b3a2a4; --line:#3b2f32;
+  --accent:#e78aa6; --accent-soft:#46262f; --accent-ink:#2a0f18; --ok:#93c79f; --ok-soft:#1f3326;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 6px 18px rgba(0,0,0,.25); --weave:rgba(255,235,220,.025); color-scheme:dark}}
+body{background-color:var(--bg);
+  background-image:repeating-linear-gradient(0deg,var(--weave) 0 1px,transparent 1px 3px),repeating-linear-gradient(90deg,var(--weave) 0 1px,transparent 1px 3px)}
+body::before{background:var(--bg)}
+header.top{background:color-mix(in srgb,var(--bg) 86%,transparent);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);background-image:none;padding-block:16px 12px;margin-inline:-4px;padding-inline:4px}
+h1{font-family:var(--display);font-weight:650;font-size:30px;letter-spacing:-.015em;font-variation-settings:"opsz" 96}
+h2{font-family:var(--display);font-weight:600;font-size:20px;letter-spacing:-.005em}
+.sub{font-size:13.5px}
+.btn{border-radius:12px;box-shadow:0 1px 1px rgba(70,45,30,.05)}
+.btn.primary{box-shadow:0 2px 8px color-mix(in srgb,var(--accent) 30%,transparent)}
+.btn.big{width:100%;justify-content:center;padding:14px 16px;font-size:15.5px;border-radius:14px}
+input,textarea,select{border-radius:12px}
+.gear{border-radius:12px;box-shadow:var(--shadow)}
+.list,.card,.idea,.empty,.chartwrap,details.tips,.tip,.shero{box-shadow:var(--shadow)}
+.list,.card,.idea,.chartwrap{border-radius:18px}
+.empty{background:var(--surface);border:0;border-radius:20px;padding:26px 20px}
+.empty h2{font-size:22px}
+.stitched{position:relative}
+.stitched::after{content:"";position:absolute;inset:7px;border:2px dashed color-mix(in srgb,var(--accent) 28%,transparent);border-radius:14px;pointer-events:none}
+.tip{border-radius:16px}
+.idea h3{font-family:var(--display);font-size:17px;font-weight:600}
+.card h3{font-family:var(--display)}
+.chip{background:var(--surface)}
+.sectionhead h2{font-size:21px}
+
+/* tab bar: frosted, with a pill behind the active icon */
+nav.tabs{background:color-mix(in srgb,var(--surface) 82%,transparent);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-top:1px solid var(--line)}
+nav.tabs button{font-size:11.5px}
+nav.tabs button svg{width:24px;height:24px;padding:3px 14px;box-sizing:content-box;border-radius:999px;transition:background .2s}
+nav.tabs button[aria-current="page"] svg{background:var(--accent-soft)}
+
+/* hero card with progress ring / summary + color strip */
+.shero{background:var(--surface);border-radius:20px;padding:18px 18px 16px;margin:4px 0 12px;display:grid;grid-template-columns:auto 1fr;gap:6px 14px;align-items:center}
+.hero-t{display:flex;flex-direction:column;gap:2px;min-width:0}
+.hero-t b{font-family:var(--display);font-size:19px;font-weight:600;line-height:1.2}
+.hero-t span{font-size:13px;color:var(--muted)}
+.shero .strip,.shero .huestrip{grid-column:1/-1;margin-top:8px;position:relative;z-index:1}
+.wallhero{grid-template-columns:1fr}
+.ring{width:64px;height:64px}
+.ring circle{fill:none;stroke-width:7}
+.ring .rt{stroke:var(--sunk)}
+.ring .rf{stroke:var(--ok);stroke-linecap:round;transform:rotate(-90deg);transform-origin:50% 50%;transition:stroke-dashoffset .5s ease}
+.ring text{font:700 13px var(--body);fill:var(--ink)}
+.strip{display:flex;height:14px;border-radius:7px;overflow:hidden;box-shadow:inset 0 0 0 1px rgba(0,0,0,.08)}
+.strip i{flex:1;min-width:2px}
+.huestrip{display:flex;gap:3px;height:34px}
+.huestrip button{display:flex;border:0;padding:0;border-radius:8px;overflow:hidden;min-width:10px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.08)}
+.huestrip i{flex:1;min-width:1px}
+.ctlrow{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:0 0 12px}
+.ctlrow .search{flex:1;min-width:150px;margin:0}
+.pills{display:inline-flex;background:var(--sunk);border-radius:999px;padding:3px}
+.pills button{border:0;background:none;border-radius:999px;padding:6px 12px;font-size:13px;font-weight:600;color:var(--muted)}
+.pills button[aria-pressed="true"]{background:var(--surface);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.1)}
+
+/* shopping tiles */
+.btiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:10px;margin-bottom:6px}
+.bt{display:flex;flex-direction:column;align-items:stretch;text-align:left;border:0;background:var(--surface);border-radius:16px;padding:0 0 10px;overflow:hidden;box-shadow:var(--shadow);transition:transform .15s,opacity .2s}
+.bt:active{transform:scale(.97)}
+.bsw{position:relative;height:72px;background:var(--c);color:var(--t);display:flex;align-items:flex-end;justify-content:space-between;padding:8px 10px;
+  background-image:repeating-linear-gradient(115deg,rgba(255,255,255,.10) 0 2px,transparent 2px 6px),linear-gradient(180deg,rgba(255,255,255,.12),rgba(0,0,0,.08))}
+.bsw.none{background-color:var(--sunk);color:var(--muted)}
+.bcode{font-family:var(--mono);font-weight:700;font-size:21px;letter-spacing:.01em}
+.bq{font-weight:700;font-size:14px;background:rgba(255,255,255,.85);color:#2d2326;border-radius:999px;padding:1px 8px}
+.bchk{position:absolute;inset:0;display:grid;place-items:center;background:rgba(30,60,40,.35)}
+.bchk svg{width:40px;height:40px;stroke:#fff;filter:drop-shadow(0 1px 2px rgba(0,0,0,.4))}
+.bname{font-weight:600;font-size:14px;padding:8px 10px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bfrom{font-size:12px;color:var(--muted);padding:1px 10px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bhint{font-size:12px;color:var(--ok);font-weight:600;padding:3px 10px 0}
+.btiles.basket .bt{opacity:.75}
+.donebar{position:sticky;bottom:calc(var(--tabh) + 12px + env(safe-area-inset-bottom,0px));z-index:4;margin:14px 0 8px}
+details.covered{margin-top:16px}
+details.covered summary{font-weight:600}
+.minis{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.mini{border:0;border-radius:10px;background:var(--c);color:var(--t);padding:6px 9px;font-family:var(--mono);font-weight:700;font-size:13px;display:flex;gap:6px;align-items:baseline;box-shadow:inset 0 0 0 1px rgba(0,0,0,.08)}
+.mini small{font-family:var(--body);font-weight:600;opacity:.8;font-size:11px}
+
+/* pattern cards */
+.pcards{display:flex;flex-direction:column;gap:12px}
+.pcard{background:var(--surface);border-radius:18px;box-shadow:var(--shadow);padding:12px;display:grid;grid-template-columns:76px 1fr;gap:12px;align-items:start}
+.pcard .strip{grid-column:1/-1;height:10px}
+.pthumb{width:76px;height:76px;border-radius:14px;border:0;background:var(--sunk);overflow:hidden;padding:0;display:grid;place-items:center;color:var(--accent)}
+.pthumb img{width:100%;height:100%;object-fit:cover;display:block}
+.pthumb svg{width:30px;height:30px;stroke:currentColor;fill:none;stroke-width:2.2;stroke-linecap:round}
+.pbody{min-width:0;display:flex;flex-direction:column;gap:3px}
+.pbody .t{font-family:var(--display);font-size:18px;font-weight:600;text-align:left;background:none;border:0;padding:0;line-height:1.2}
+.pbody .s{font-size:12.5px;color:var(--muted)}
+.pfoot{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:4px}
+.pill{font-size:12px;font-weight:600;border-radius:999px;padding:3px 10px;background:var(--accent-soft);color:var(--ink)}
+.pill.ok{background:var(--ok-soft);color:var(--ok)}
+
+/* stash color wall */
+.fam{margin:18px 0 6px;scroll-margin-top:90px}
+.famhead{display:flex;justify-content:space-between;align-items:baseline;margin:0 2px 8px}
+.famhead h3{font-family:var(--display);font-size:18px;font-weight:600;margin:0}
+.famhead span{font-size:12px;color:var(--muted);font-weight:600}
+.wall{display:grid;grid-template-columns:repeat(auto-fill,minmax(62px,1fr));gap:7px}
+.sk{position:relative;aspect-ratio:1;border:0;border-radius:12px;background:var(--c);color:var(--t);padding:0;
+  background-image:repeating-linear-gradient(115deg,rgba(255,255,255,.10) 0 2px,transparent 2px 6px),linear-gradient(180deg,rgba(255,255,255,.14),rgba(0,0,0,.10));
+  box-shadow:inset 0 0 0 1px rgba(0,0,0,.08),0 1px 2px rgba(0,0,0,.08);transition:transform .12s}
+.sk:active{transform:scale(.93)}
+.sk .cd{position:absolute;left:6px;bottom:4px;font-family:var(--mono);font-weight:700;font-size:12px}
+.sk .n{position:absolute;right:4px;top:4px;min-width:20px;height:20px;border-radius:10px;background:rgba(255,255,255,.9);color:#2d2326;font-size:11px;font-weight:700;display:grid;place-items:center;padding:0 5px}
+.sk.ghost{opacity:.3;filter:saturate(.75);box-shadow:inset 0 0 0 1px rgba(0,0,0,.15)}
+
+/* thread detail bottom sheet */
+.tsheet{position:fixed;inset:0;z-index:55;display:flex;align-items:flex-end;justify-content:center}
+.tback{position:absolute;inset:0;background:rgba(30,20,22,.45)}
+#tpanel{position:relative;width:100%;max-width:520px;background:var(--surface);border-radius:22px 22px 0 0;overflow:hidden;max-height:85vh;overflow-y:auto;
+  padding-bottom:env(safe-area-inset-bottom,0px);box-shadow:0 -10px 40px rgba(0,0,0,.25);animation:up .22s ease}
+@keyframes up{from{transform:translateY(40px);opacity:.4}to{transform:none;opacity:1}}
+.tsw{height:130px;background:var(--c);color:var(--t);display:flex;flex-direction:column;justify-content:flex-end;padding:14px 18px;position:relative;
+  background-image:repeating-linear-gradient(115deg,rgba(255,255,255,.10) 0 2px,transparent 2px 7px),linear-gradient(180deg,rgba(255,255,255,.12),rgba(0,0,0,.12))}
+.tcode{font-family:var(--mono);font-weight:700;font-size:32px;line-height:1}
+.tname{font-family:var(--display);font-size:18px;margin-top:4px}
+.tx{position:absolute;top:10px;right:10px;width:36px;height:36px;border-radius:50%;border:0;background:rgba(255,255,255,.85);color:#2d2326;font-size:22px;line-height:1}
+.tbody{padding:14px 18px 20px}
+.trow{display:flex;justify-content:space-between;align-items:center;gap:10px;font-weight:600}
+.tlinks{display:flex;flex-wrap:wrap;gap:6px}
+.tlinks .chip{font-family:var(--body);font-weight:600;padding:5px 11px;font-size:13px}
+.tlinks .chip .sw{width:16px;height:16px}
+@media (prefers-reduced-motion:reduce){#tpanel{animation:none}}
 </style>
 </head>
 <body>
@@ -276,6 +408,7 @@ details.tips td:first-child{color:var(--muted);white-space:nowrap;width:40%}
 <input type="file" id="imgInput" class="vh" accept="image/*" multiple tabindex="-1">
 <input type="file" id="restoreInput" class="vh" accept="application/json,.json" tabindex="-1">
 <div class="sheet" id="settings" hidden></div>
+<div class="tsheet" id="tsheet" hidden><div class="tback" data-act="tclose"></div><div id="tpanel" role="dialog" aria-modal="true" aria-label="Thread details"></div></div>
 
 <script src="dmc.js"></script>
 <script src="store.js"></script>
@@ -292,8 +425,16 @@ const dmc = c => DMC[c] ? { name: DMC[c][0], hex: DMC[c][1] } : null;
 
 /* ---------- version ---------- */
 // Keep APP_VERSION in step with VERSION in sw.js. Newest first; shown as "What's new" after an update.
-const APP_VERSION = "1.1.0";
+const APP_VERSION = "1.2.0";
 const CHANGES = [
+  { v: "1.2.0", items: [
+    "A fresh, warmer look throughout",
+    "Stash is now a color wall grouped by color family, with a hue strip to jump around",
+    "\"All DMC colors\" mode: go through your floss box and tap the colors you own",
+    "Tap any color for details: how many you have, which patterns use it, and similar colors you own",
+    "Shopping list: big color tiles, a progress ring, and a basket. Tap Done shopping to move it all into your stash",
+    "Sort the shopping list by rack order or by color",
+  ] },
   { v: "1.1.0", items: [
     "New Ideas tab: patterns you can start today or are 1–3 colors away from, with stash swaps",
     "Shopping suggestions: colors that finish another pattern, colors running low, colors worth keeping on hand",
@@ -420,6 +561,7 @@ function render(){
   const ib = $("#ideasBadge"), ready = S.patterns.filter(p => (p.threads || []).length && !readiness(p).missing.length).length;
   ib.hidden = !ready; ib.textContent = ready;
   renderNotice();
+  if (TS) renderThread();
   (({ shop: renderShop, patterns: renderPatterns, stash: renderStash, ideas: renderIdeas })[S.tab] || renderShop)();
 }
 
@@ -432,91 +574,185 @@ function loadingNote(){
   return S.loaded ? "" : `<p class="note">${S.offline ? "Can't reach your saved lists yet. Check your connection; this page will catch up on its own." : "Loading…"}</p>`;
 }
 
+/* ---------- color families (for the stash wall and color sorting) ---------- */
+const FAMS = ["Whites & creams", "Yellows & golds", "Oranges & peaches", "Reds & corals", "Pinks & roses", "Purples & lilacs", "Blues", "Teals & aquas", "Greens", "Browns & tans", "Grays & blacks"];
+const lchCache = new Map();
+function lch(hex){
+  if (lchCache.has(hex)) return lchCache.get(hex);
+  const [L, a, b] = hexLab(hex); let h = Math.atan2(b, a) * 180 / Math.PI; if (h < 0) h += 360;
+  const v = { L, C: Math.hypot(a, b), h }; lchCache.set(hex, v); return v;
+}
+function familyOf(hex){
+  if (!goodHex(hex)) return -1;
+  const { L, C, h } = lch(hex);
+  if (C < 8) return L > 86 ? 0 : 10;
+  if (h >= 25 && h < 110 && C < 20 && L > 86) return 0;
+  if (h >= 25 && h < 95 && (C < 32 || (L < 58 && C < 60))) return 9;
+  if (h >= 295 && h < 348) return 5;          // DMC's violets and lavenders sit around 300-345
+  if (h >= 348 || h < 15) return L > 50 ? 4 : 3;
+  if (h < 50) return L > 75 ? 4 : 3;
+  if (h < 75) return 2;
+  if (h < 105) return 1;
+  if (h < 175) return 8;
+  if (h < 235) return 7;
+  return 6;
+}
+// family order, then hue in small steps, then light to dark: reads like a floss drawer
+function colorKey(hex){
+  const f = familyOf(hex); if (f < 0) return [99, 0, 0];
+  const { L, h } = lch(hex);
+  return [f, (f === 0 || f === 10) ? 0 : Math.floor(((h + 15) % 360) / 15), -L];
+}
+const byColor = (ha, hb) => { const x = colorKey(ha), y = colorKey(hb); return x[0] - y[0] || x[1] - y[1] || x[2] - y[2]; };
+const inkOn = hex => goodHex(hex) && lch(hex).L > 62 ? "#2d2326" : "#fff";
+const hexOf = code => threadInfo()[code]?.hex || dmc(code)?.hex || null;
+const strip = codes => `<div class="strip">${codes.map(c => `<i style="background:${hexOf(c) || "var(--sunk)"}" title="${esc(c)}"></i>`).join("")}</div>`;
+
+/* ---------- shopping list: basket, then "done shopping" moves it all to the stash ---------- */
+let BASKET = {}; try { BASKET = JSON.parse(localStorage.getItem("fl-basket") || "{}") || {}; } catch {}
+let SHOP_SORT = "number"; try { SHOP_SORT = localStorage.getItem("fl-shopsort") || "number"; } catch {}
+const saveBasket = () => { try { localStorage.setItem("fl-basket", JSON.stringify(BASKET)); } catch {} };
+function ring(done, total){
+  const r = 26, c = 2 * Math.PI * r, f = total ? done / total : 0;
+  return `<svg class="ring" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="${r}" class="rt"/><circle cx="32" cy="32" r="${r}" class="rf" stroke-dasharray="${c}" stroke-dashoffset="${c * (1 - f)}"/><text x="32" y="37" text-anchor="middle">${done}/${total}</text></svg>`;
+}
 function renderShop(){
   const { buy, covered } = shopping();
   const info = threadInfo();
   const active = S.patterns.filter(p => p.active);
+  for (const c of Object.keys(BASKET)) if (!buy.some(b => b.code === c)) delete BASKET[c];
+  const inB = buy.filter(b => BASKET[b.code]), toGet = buy.filter(b => !BASKET[b.code]);
+  const sorter = SHOP_SORT === "color" ? (a, b) => byColor(info[a.code]?.hex, info[b.code]?.hex) || byCode(a.code, b.code) : (a, b) => byCode(a.code, b.code);
+  toGet.sort(sorter); inB.sort(sorter);
   const skeins = buy.reduce((a, b) => a + b.missing, 0);
-  setHead("Shopping list", active.length ? `For ${active.length} pattern${active.length > 1 ? "s" : ""}: ${active.map(p => p.name).join(", ")}` : "Pick patterns to shop for on the Patterns tab.",
+  setHead("Shopping list", active.length ? `For ${active.map(p => p.name).join(", ")}` : "Pick patterns to shop for on the Patterns tab.",
     buy.length ? `<button class="btn" id="copyList">Copy</button>` : "");
   let h = loadingNote();
   if (!S.patterns.length && S.loaded) {
-    h += `<div class="empty"><h2>No patterns yet</h2><p>Add a pattern PDF or a photo of its floss key. The threads you still need will show up here, sorted by DMC number the way the store rack is.</p><p><button class="btn primary" data-act="new">Add a pattern</button></p></div>`;
+    h += `<div class="empty stitched"><h2>No patterns yet</h2><p>Add a pattern PDF or a photo of its floss key. The threads you still need will show up here, in the order of the store rack.</p><p><button class="btn primary" data-act="new">Add a pattern</button></p></div>`;
+    $("#view").innerHTML = h; return;
+  }
+  if (buy.length) {
+    h += `<div class="shero stitched">${ring(inB.length, buy.length)}<div class="hero-t"><b>${inB.length === buy.length ? "Everything's in your basket" : inB.length ? `${inB.length} of ${buy.length} in your basket` : `${plural(buy.length, "color")} to find`}</b>
+      <span>${plural(skeins, "skein")} · ${covered.length ? `${covered.length} already in your stash` : "none in your stash yet"}</span></div>${strip(buy.slice().sort(sorter).map(b => b.code))}</div>`;
+    h += `<div class="ctlrow"><div class="pills" role="group" aria-label="Sort"><button data-act="shopsort" data-s="number" aria-pressed="${SHOP_SORT === "number"}">Rack order</button><button data-act="shopsort" data-s="color" aria-pressed="${SHOP_SORT === "color"}">By color</button></div></div>`;
+  } else if (active.length) {
+    h += `<div class="empty stitched"><h2>Nothing to buy</h2><p>Your stash already covers every thread for ${active.length > 1 ? "these patterns" : esc(active[0].name)}. Happy stitching!</p></div>`;
   } else {
-    h += `<div class="summary">
-      <div class="stat"><b>${buy.length}</b><span>colors to buy</span></div>
-      <div class="stat"><b>${skeins}</b><span>skeins total</span></div>
-      <div class="stat"><b>${covered.length}</b><span>already in stash</span></div></div>`;
-    for (const m of shopIdeas(buy).slice(0, 1)) h += `<div class="tip">${BULB}<div>${m.extra.length ? `Add ${m.extra.map(c => `<b>${esc(c)}</b>`).join(" and ")} and <b>${esc(m.p.name)}</b> is ready too.` : `This list already covers everything <b>${esc(m.p.name)}</b> needs.`} <button class="btn" style="padding:4px 10px;margin-top:6px" data-act="toggle" data-id="${esc(m.p.id)}">Add it to the list</button></div><span></span></div>`;
-    if (buy.length) {
-      h += `<div class="list">` + buy.map(n => {
-        const i = info[n.code] || {}; const done = S.recent.has(n.code);
-        let hint = "";
-        if (!n.owned && i.hex) {
-          const ex = new Set();
-          for (const p of S.patterns) if (p.active && (p.threads || []).some(t => t.code === n.code)) for (const t of p.threads) ex.add(t.code);
-          const m = stashMatches(i.hex, ex)[0];
-          if (m && m.d < 10) hint = `<div class="subhint">Close match in stash: <b>${esc(m.code)}</b> ${esc(m.name || "")} · swap it in the pattern</div>`;
-        }
-        return `<div class="row buy ${done ? "done" : ""}">${swatch(i.hex)}
-          <div class="meta"><div class="code">${esc(n.code)}</div><div class="nm">${esc(i.name || "DMC " + n.code)}</div><div class="from">${esc(n.from.join(" · "))}</div>${hint}</div>
-          <div class="qty">${n.missing} skein${n.missing > 1 ? "s" : ""}${n.owned ? `<small>have ${n.owned}</small>` : ""}</div>
-          <button class="check" data-act="bought" data-code="${esc(n.code)}" data-n="${n.missing}" aria-label="Mark DMC ${esc(n.code)} as bought">${CHECK}</button></div>`;
-      }).join("") + `</div><p class="note">Tap the box when it's in your basket. It goes into your stash, so it won't show up as needed again.</p>`;
-    } else if (active.length) {
-      h += `<div class="empty"><h2>Nothing to buy</h2><p>Your stash already covers every thread for the selected patterns.</p></div>`;
+    h += `<div class="empty stitched"><h2>Nothing on the list</h2><p>Switch on the patterns you're shopping for and their missing threads appear here.</p><p><button class="btn primary" data-act="gotab" data-tab="patterns">Choose patterns</button></p></div>`;
+  }
+  for (const m of shopIdeas(buy).slice(0, 1)) h += `<div class="tip">${BULB}<div>${m.extra.length ? `Add ${m.extra.map(c => `<b>${esc(c)}</b>`).join(" and ")} and <b>${esc(m.p.name)}</b> is ready too.` : `This list already covers everything <b>${esc(m.p.name)}</b> needs.`} <button class="btn" style="padding:4px 10px;margin-top:6px" data-act="toggle" data-id="${esc(m.p.id)}">Add it to the list</button></div><span></span></div>`;
+  const tile = n => {
+    const i = info[n.code] || {}, hex = i.hex, inb = !!BASKET[n.code];
+    let hint = "";
+    if (!inb && !n.owned && hex) {
+      const ex = new Set(); for (const p of S.patterns) if (p.active && (p.threads || []).some(t => t.code === n.code)) for (const t of p.threads) ex.add(t.code);
+      const m = stashMatches(hex, ex)[0]; if (m && m.d < 10) hint = `<span class="bhint">≈ ${esc(m.code)} in your stash</span>`;
     }
-    if (covered.length) {
-      h += `<details class="covered"><summary>▸ ${covered.length} color${covered.length > 1 ? "s" : ""} you already have enough of</summary><div class="list">` +
-        covered.map(n => { const i = info[n.code] || {}; return `<div class="row">${swatch(i.hex)}<div class="meta"><div class="code">${esc(n.code)}</div><div class="nm">${esc(i.name || "")}</div></div><div class="qty">need ${n.skeins}<small>have ${n.owned}</small></div></div>`; }).join("") + `</div></details>`;
-    }
+    return `<button class="bt ${inb ? "in" : ""}" data-act="basket" data-code="${esc(n.code)}" aria-pressed="${inb}" aria-label="DMC ${esc(n.code)}, ${n.missing} skein${n.missing > 1 ? "s" : ""}${inb ? ", in basket" : ""}">
+      <span class="bsw ${hex ? "" : "none"}" style="--c:${hex || "var(--sunk)"};--t:${inkOn(hex)}"><span class="bcode">${esc(n.code)}</span><span class="bq">×${n.missing}</span>${inb ? `<span class="bchk">${CHECK}</span>` : ""}</span>
+      <span class="bname">${esc(i.name || "DMC " + n.code)}</span><span class="bfrom">${esc(n.from.join(" · "))}${n.owned ? ` · have ${n.owned}` : ""}</span>${hint}</button>`;
+  };
+  if (toGet.length) h += `<div class="btiles">${toGet.map(tile).join("")}</div><p class="note">Tap a color as it goes in your basket. Nothing changes in your stash until you tap Done.</p>`;
+  if (inB.length) {
+    h += `<div class="sectionhead"><h2>In your basket</h2><span class="eyebrow">${inB.length} · tap to take out</span></div><div class="btiles basket">${inB.map(tile).join("")}</div>`;
+    h += `<div class="donebar"><button class="btn primary big" data-act="doneshop">Done shopping · add ${plural(inB.length, "color")} to stash</button></div>`;
+  }
+  if (covered.length) {
+    covered.sort((a, b) => byColor(info[a.code]?.hex, info[b.code]?.hex));
+    h += `<details class="covered"><summary>${plural(covered.length, "color")} you already have enough of</summary><div class="minis">${covered.map(n => `<button class="mini" data-act="thread" data-code="${esc(n.code)}" style="--c:${info[n.code]?.hex || "var(--sunk)"};--t:${inkOn(info[n.code]?.hex)}" title="${esc(info[n.code]?.name || "")}"><span>${esc(n.code)}</span><small>${n.owned}/${n.skeins}</small></button>`).join("")}</div></details>`;
   }
   $("#view").innerHTML = h;
 }
+function doneShopping(){
+  const { buy } = shopping(); const moved = buy.filter(b => BASKET[b.code]);
+  if (!moved.length) return;
+  const before = Object.fromEntries(moved.map(b => [b.code, S.stash[b.code]?.skeins || 0])), basketBefore = { ...BASKET };
+  for (const b of moved) { setStash(b.code, (S.stash[b.code]?.skeins || 0) + b.missing); delete BASKET[b.code]; }
+  saveBasket(); render();
+  toast(`${plural(moved.length, "color")} added to your stash`, () => { for (const [c, n] of Object.entries(before)) setStash(c, n); BASKET = basketBefore; saveBasket(); render(); });
+}
 
+/* ---------- patterns ---------- */
 function renderPatterns(){
   const info = threadInfo();
-  setHead("Patterns", `${S.patterns.length} saved · ${S.patterns.filter(p => p.active).length} on the shopping list`,
+  setHead("Patterns", `${plural(S.patterns.length, "pattern")} · ${S.patterns.filter(p => p.active).length} on the shopping list`,
     S.canWrite ? `<button class="btn primary" data-act="new">+ Add</button>` : "");
   let h = loadingNote();
   if (!S.patterns.length && S.loaded) {
-    h += `<div class="empty"><h2>Add your first pattern</h2><p>Pick the pattern PDF and the app reads the DMC numbers from its floss key. For paper charts, snap a photo and type the numbers. You can fix anything before saving.</p><p><button class="btn primary" data-act="new">Add a pattern</button></p><p class="note">Moving over from the old version? Tap the gear at the top to restore a backup.</p></div>`;
+    h += `<div class="empty stitched"><h2>Add your first pattern</h2><p>Pick the pattern PDF and the app reads the DMC numbers from its floss key. For paper charts, snap a photo and type the numbers. You can fix anything before saving.</p><p><button class="btn primary" data-act="new">Add a pattern</button></p><p class="note">Moving over from the old version? Tap the gear at the top to restore a backup.</p></div>`;
   } else if (S.patterns.length) {
     if (backupDue()) h += `<div class="nudge"><span>${lastBackup() ? "It's been a while since your last backup." : "Your patterns are only on this phone. Save a backup in case it's lost."}</span><button class="btn" data-act="settings">Back up</button></div>`;
     const ps = [...S.patterns].sort((a, b) => (b.active - a.active) || a.name.localeCompare(b.name));
-    h += `<div class="list">` + ps.map(p => {
-      const ts = p.threads || [];
-      return `<div class="pat"><button class="thumb" data-act="view" data-id="${esc(p.id)}" aria-label="Open ${esc(p.name)}">${p.coverId ? `<img src="${blobUrl(p.coverId)}" alt="" loading="lazy">` : `<svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 8l3 3M11 8l-3 3M13 13l3 3M16 13l-3 3"/></svg>`}</button><div style="min-width:0">
-          <button class="t" data-act="view" data-id="${esc(p.id)}">${esc(p.name)}</button>
-          <div class="s">${ts.length} colors · ${ts.reduce((a, t) => a + (Number(t.skeins) || 0), 0)} skeins${p.stitchesW > 0 && p.stitchesH > 0 ? ` · ${in1(p.stitchesW / 14)} × ${in1(p.stitchesH / 14)} in on 14ct` : ""}</div>
-          <div class="dots">${ts.slice().sort((a, b) => byCode(a.code, b.code)).slice(0, 40).map(t => `<i title="${esc(t.code)}" style="background:${goodHex(t.hex) || (info[t.code]?.hex) || "var(--sunk)"}"></i>`).join("")}</div>
-        </div>
-        <button class="toggle" data-act="toggle" data-id="${esc(p.id)}" aria-pressed="${p.active ? "true" : "false"}" ${S.canWrite ? "" : "disabled"}><span>${p.active ? "Shopping" : "Off"}</span><span class="tr"></span></button>
-      </div>`;
+    h += `<div class="pcards">` + ps.map(p => {
+      const ts = p.threads || [], r = ts.length ? readiness(p) : null;
+      const badge = !ts.length ? `<span class="pill">No threads yet</span>` : !r.missing.length ? `<span class="pill ok">Ready to start</span>` : `<span class="pill">${plural(r.missing.length, "color")} to get</span>`;
+      return `<div class="pcard"><button class="pthumb" data-act="view" data-id="${esc(p.id)}" aria-label="Open ${esc(p.name)}">${p.coverId ? `<img src="${blobUrl(p.coverId)}" alt="" loading="lazy">` : `<svg viewBox="0 0 24 24"><path d="M6 6l4 4M10 6l-4 4M14 14l4 4M18 14l-4 4"/></svg>`}</button>
+        <div class="pbody"><button class="t" data-act="view" data-id="${esc(p.id)}">${esc(p.name)}</button>
+          <div class="s">${plural(ts.length, "color")}${p.stitchesW > 0 && p.stitchesH > 0 ? ` · ${in1(p.stitchesW / 14)} × ${in1(p.stitchesH / 14)} in on 14ct` : ""}</div>
+          <div class="pfoot">${badge}<button class="toggle" data-act="toggle" data-id="${esc(p.id)}" aria-pressed="${p.active ? "true" : "false"}" ${S.canWrite ? "" : "disabled"}><span>${p.active ? "Shopping" : "Shop"}</span><span class="tr"></span></button></div></div>
+        ${ts.length ? strip(ts.map(t => t.code).sort((a, b) => byColor(hexOf(a), hexOf(b)))) : ""}</div>`;
     }).join("") + `</div><p class="note">Switch a pattern on to add its threads to the shopping list.</p>`;
   }
   $("#view").innerHTML = h;
 }
 
+/* ---------- stash: a color wall grouped by color family ---------- */
+let WALL = "mine"; try { WALL = localStorage.getItem("fl-wall") || "mine"; } catch {}
 function renderStash(){
   const info = threadInfo();
-  const all = Object.values(S.stash).filter(s => s.skeins > 0).sort((a, b) => byCode(a.code, b.code));
+  const owned = Object.values(S.stash).filter(s => s.skeins > 0);
   const q = S.query.trim().toLowerCase();
-  const list = q ? all.filter(s => s.code.toLowerCase().includes(q) || (info[s.code]?.name || "").toLowerCase().includes(q)) : all;
-  setHead("Stash", `${all.length} colors · ${all.reduce((a, s) => a + s.skeins, 0)} skeins on hand`);
+  const codes = new Set(owned.map(s => s.code));
+  if (WALL === "all") for (const c of Object.keys(DMC)) codes.add(c);
+  let list = [...codes].map(c => ({ code: c, hex: info[c]?.hex || dmc(c)?.hex || null, name: info[c]?.name || dmc(c)?.name || "", n: S.stash[c]?.skeins || 0 }));
+  if (q) list = list.filter(s => s.code.toLowerCase().includes(q) || s.name.toLowerCase().includes(q) || (FAMS[familyOf(s.hex)] || "").toLowerCase().includes(q));
+  list.sort((a, b) => byColor(a.hex, b.hex) || byCode(a.code, b.code));
+  const skeins = owned.reduce((a, s) => a + s.skeins, 0);
+  setHead("Stash", `${plural(owned.length, "color")} · ${plural(skeins, "skein")} on hand`);
   let h = loadingNote();
-  if (S.canWrite) h += `<form class="quickadd" id="quickAdd"><input id="quickCodes" placeholder="Add codes you own: 310 321 3865 Blanc" autocomplete="off" inputmode="text"><button class="btn primary" type="submit">Add</button></form>`;
-  if (all.length) h += `<input class="search" id="stashSearch" type="search" placeholder="Find a number or color" value="${esc(S.query)}">`;
-  if (!all.length && S.loaded) {
-    h += `<div class="empty"><h2>Your stash is empty</h2><p>Type the numbers on the bobbins or skeins you own above, separated by spaces. Each one adds one skein. Threads you check off while shopping land here too.</p></div>`;
+  if (owned.length) {
+    const fams = FAMS.map((f, i) => ({ f, i, items: owned.filter(s => familyOf(hexOf(s.code)) === i) })).filter(x => x.items.length);
+    h += `<div class="shero stitched wallhero"><div class="hero-t"><b>${plural(owned.length, "color")}, ${plural(skeins, "skein")}</b><span>Tap a color family to jump to it</span></div>
+      <div class="huestrip">${fams.map(x => `<button data-act="jump" data-fam="${x.i}" style="flex:${x.items.length}" aria-label="${esc(x.f)}: ${x.items.length}">${x.items.sort((a, b) => byColor(hexOf(a.code), hexOf(b.code))).map(s => `<i style="background:${hexOf(s.code)}"></i>`).join("")}</button>`).join("")}</div></div>`;
+  }
+  if (S.canWrite) h += `<form class="quickadd" id="quickAdd"><input id="quickCodes" placeholder="Add numbers you own: 310 321 3865" autocomplete="off" inputmode="text"><button class="btn primary" type="submit">Add</button></form>`;
+  h += `<div class="ctlrow"><div class="pills" role="group" aria-label="Show"><button data-act="wallmode" data-m="mine" aria-pressed="${WALL === "mine"}">My stash</button><button data-act="wallmode" data-m="all" aria-pressed="${WALL === "all"}">All DMC colors</button></div>
+    ${owned.length || WALL === "all" ? `<input class="search" id="stashSearch" type="search" placeholder="Number, name or color" value="${esc(S.query)}">` : ""}</div>`;
+  if (WALL === "all") h += `<p class="note" style="margin:-4px 2px 10px">Faded colors are ones you don't have. Tap any color to add it or change how many you own.</p>`;
+  if (!owned.length && WALL === "mine" && S.loaded) {
+    h += `<div class="empty stitched"><h2>Your stash is empty</h2><p>Type the numbers on your bobbins above, or switch to <b>All DMC colors</b> and tap the ones you own as you go through your floss box.</p><p><button class="btn" data-act="wallmode" data-m="all">Show all DMC colors</button></p></div>`;
   } else if (list.length) {
-    h += `<div class="list">` + list.map(s => `<div class="row">${swatch(info[s.code]?.hex)}
-        <div class="meta"><div class="code">${esc(s.code)}</div><div class="nm">${esc(info[s.code]?.name || "")}</div></div>
-        <div class="step"><button data-act="dec" data-code="${esc(s.code)}" aria-label="One less ${esc(s.code)}" ${S.canWrite ? "" : "disabled"}>−</button><output>${s.skeins}</output><button data-act="inc" data-code="${esc(s.code)}" aria-label="One more ${esc(s.code)}" ${S.canWrite ? "" : "disabled"}>+</button></div></div>`).join("") + `</div>`;
-  } else if (q) h += `<p class="note">No stash colors match "${esc(S.query)}".</p>`;
+    const groups = new Map();
+    for (const s of list) { const f = familyOf(s.hex); if (!groups.has(f)) groups.set(f, []); groups.get(f).push(s); }
+    for (const [f, items] of [...groups].sort((a, b) => (a[0] < 0 ? 99 : a[0]) - (b[0] < 0 ? 99 : b[0]))) {
+      const own = items.filter(s => s.n > 0);
+      h += `<section class="fam" id="fam-${f}"><div class="famhead"><h3>${esc(FAMS[f] || "Not in the color table")}</h3><span>${WALL === "all" ? `${own.length} of ${items.length}` : `${plural(own.length, "color")} · ${own.reduce((a, s) => a + s.n, 0)} sk`}</span></div>
+        <div class="wall">${items.map(s => `<button class="sk ${s.n > 0 ? "" : "ghost"}" data-act="thread" data-code="${esc(s.code)}" style="--c:${s.hex || "var(--sunk)"};--t:${inkOn(s.hex)}" aria-label="DMC ${esc(s.code)} ${esc(s.name)}${s.n ? `, ${s.n} skeins` : ", not owned"}"><span class="cd">${esc(s.code)}</span>${s.n > 0 ? `<span class="n">${s.n}</span>` : ""}</button>`).join("")}</div></section>`;
+    }
+  } else if (q) h += `<p class="note">Nothing matches "${esc(S.query)}".</p>`;
   $("#view").innerHTML = h;
   const si = $("#stashSearch");
   if (si && S._refocus) { si.focus(); si.setSelectionRange(si.value.length, si.value.length); S._refocus = false; }
+}
+
+/* ---------- thread detail sheet ---------- */
+let TS = null;
+function openThread(code){ TS = { code }; $("#tsheet").hidden = false; renderThread(); }
+function closeThread(){ TS = null; $("#tsheet").hidden = true; }
+function renderThread(){
+  if (!TS) return;
+  const c = TS.code, info = threadInfo(), i = info[c] || dmc(c) || {}, hex = i.hex || null, n = S.stash[c]?.skeins || 0;
+  const used = S.patterns.filter(p => (p.threads || []).some(t => t.code === c));
+  const need = shopping().buy.find(b => b.code === c);
+  const alike = hex ? Object.values(S.stash).filter(s => s.skeins > 0 && s.code !== c && goodHex(hexOf(s.code))).map(s => ({ c: s.code, d: deltaE(hex, hexOf(s.code)) })).filter(x => x.d < 10).sort((a, b) => a.d - b.d).slice(0, 6) : [];
+  $("#tpanel").innerHTML = `<div class="tsw" style="--c:${hex || "var(--sunk)"};--t:${inkOn(hex)}"><span class="tcode">${esc(c)}</span><span class="tname">${esc(i.name || "")}</span><button class="tx" data-act="tclose" aria-label="Close">×</button></div>
+    <div class="tbody">
+      <div class="trow"><span>${esc(FAMS[familyOf(hex)] || "Color unknown")}</span><div class="step"><button data-act="dec" data-code="${esc(c)}" aria-label="One less" ${n ? "" : "disabled"}>−</button><output>${n}</output><button data-act="inc" data-code="${esc(c)}" aria-label="One more">+</button></div></div>
+      <p class="note" style="margin:2px 0 12px">${n ? `${plural(n, "skein")} in your stash.` : "Not in your stash. Tap + when you have one."}${need ? ` On your shopping list: ${plural(need.missing, "skein")}.` : ""}</p>
+      ${used.length ? `<div class="eyebrow" style="margin-bottom:6px">Used in</div><div class="tlinks">${used.map(p => `<button class="chip" data-act="tview" data-id="${esc(p.id)}">${esc(p.name)}</button>`).join("")}</div>` : `<p class="note" style="margin:0 0 10px">No saved pattern uses this color yet.</p>`}
+      ${alike.length ? `<div class="eyebrow" style="margin:12px 0 6px">Similar in your stash</div><div class="tlinks">${alike.map(a => `<button class="chip" data-act="thread" data-code="${esc(a.c)}">${swatch(hexOf(a.c))}${esc(a.c)} <small style="font-weight:400;color:var(--muted)">${matchLabel(a.d)}</small></button>`).join("")}</div>` : ""}
+    </div>`;
 }
 
 /* ---------- suggestions ---------- */
@@ -717,6 +953,14 @@ document.addEventListener("click", async e => {
   const act = b.dataset.act, code = b.dataset.code;
   if (act === "new") openEditor(null);
   else if (act === "settings") openSettings();
+  else if (act === "basket") { const c = b.dataset.code; if (BASKET[c]) delete BASKET[c]; else BASKET[c] = 1; saveBasket(); renderShop(); }
+  else if (act === "doneshop") doneShopping();
+  else if (act === "shopsort") { SHOP_SORT = b.dataset.s; try { localStorage.setItem("fl-shopsort", SHOP_SORT); } catch {} renderShop(); }
+  else if (act === "wallmode") { WALL = b.dataset.m; try { localStorage.setItem("fl-wall", WALL); } catch {} renderStash(); }
+  else if (act === "jump") document.getElementById("fam-" + b.dataset.fam)?.scrollIntoView({ behavior: "smooth", block: "start" });
+  else if (act === "thread") openThread(b.dataset.code);
+  else if (act === "tclose") closeThread();
+  else if (act === "tview") { const p = S.patterns.find(x => x.id === b.dataset.id); closeThread(); if (p) openView(p); }
   else if (act === "hidetip") { hideTip(b.dataset.id); if (b.dataset.id.startsWith("new-")) markVersionSeen(); renderNotice(); }
   else if (act === "gotab") { S.tab = b.dataset.tab; try { localStorage.setItem("fl-tab", S.tab); } catch {} window.scrollTo(0, 0); render(); }
   else if (act === "nexttip") { tipOffset++; renderIdeas(); }
@@ -1487,7 +1731,7 @@ zm.addEventListener("click", e => {
     toast("Photo deleted");
   }
 });
-document.addEventListener("keydown", e => { if (e.key !== "Escape") return; if (ZM) closeZoom(); else if (VW && !ED) closeView(); });
+document.addEventListener("keydown", e => { if (e.key !== "Escape") return; if (TS) closeThread(); else if (ZM) closeZoom(); else if (VW && !ED) closeView(); });
 
 $("#photoInput").addEventListener("change", async e => {
   const files = [...e.target.files]; e.target.value = ""; const p = curP();
