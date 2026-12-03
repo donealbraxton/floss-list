@@ -1,0 +1,1427 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Floss List</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="DMC floss shopping list and stash for cross-stitch patterns">
+<meta name="theme-color" content="#f1f4f3" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#13161b" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Floss List">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;700&display=swap">
+<style>
+/* Layout: one narrow column (phone-first, max 640px), sticky header, fixed bottom tab bar; rows read like a floss organizer card. */
+:root{
+  --bg:#f1f4f3; --surface:#ffffff; --sunk:#e7ecea; --ink:#1c2331; --muted:#5d6676; --line:#d8dfde;
+  --accent:#b8325a; --accent-soft:#f6dde5; --accent-ink:#ffffff; --ok:#2b7a57; --ok-soft:#d9efe4;
+  --display:"Bricolage Grotesque",ui-sans-serif,system-ui,sans-serif;
+  --body:"Inter",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,"Cascadia Mono",Consolas,monospace;
+  --tabh:64px;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#13161b; --surface:#1c2027; --sunk:#171a20; --ink:#e7eaf0; --muted:#9ba4b3; --line:#2b313a;
+  --accent:#ec6a8c; --accent-soft:#3a1f29; --accent-ink:#1a0d12; --ok:#5fc596; --ok-soft:#173327; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#13161b; --surface:#1c2027; --sunk:#171a20; --ink:#e7eaf0; --muted:#9ba4b3; --line:#2b313a;
+  --accent:#ec6a8c; --accent-soft:#3a1f29; --accent-ink:#1a0d12; --ok:#5fc596; --ok-soft:#173327; color-scheme:dark}
+
+*,*::before,*::after{box-sizing:border-box}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0}
+html,body{height:100%}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.45}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+.wrap{max-width:640px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 calc(var(--tabh) + 28px + env(safe-area-inset-bottom,0px))}
+header.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);padding-block:14px 10px;display:flex;align-items:flex-end;justify-content:space-between;gap:12px;
+  background-image:linear-gradient(var(--bg),var(--bg))}
+h1{font-family:var(--display);font-weight:700;font-size:26px;letter-spacing:-.01em;margin:0;text-wrap:balance}
+h2{font-family:var(--display);font-weight:600;font-size:19px;margin:0}
+.sub{color:var(--muted);font-size:13px;margin:2px 0 0}
+.eyebrow{font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.btn{border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:9px 14px;font-weight:600;font-size:14px;display:inline-flex;align-items:center;gap:6px}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn.ghost{background:transparent;border-color:transparent;color:var(--muted)}
+.btn.danger{color:var(--accent);border-color:var(--accent-soft)}
+.btn:disabled{opacity:.5;cursor:default}
+input,textarea{font:inherit;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:9px 11px;width:100%;min-width:0}
+textarea{resize:vertical;min-height:84px}
+
+/* summary strip */
+.summary{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:6px 0 14px}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.stat b{display:block;font-family:var(--display);font-size:24px;font-variant-numeric:tabular-nums;line-height:1.1}
+.stat span{font-size:12px;color:var(--muted)}
+
+/* floss rows */
+.list{display:flex;flex-direction:column;background:var(--surface);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.row{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:12px;padding:11px 12px;border-top:1px solid var(--line)}
+.row:first-child{border-top:0}
+.sw{width:30px;height:30px;border-radius:50%;border:1px solid rgba(0,0,0,.18);box-shadow:inset 0 0 0 3px rgba(255,255,255,.25);background:var(--sunk);flex:none;position:relative}
+.sw.none::after{content:"?";position:absolute;inset:0;display:grid;place-items:center;font-size:12px;color:var(--muted)}
+.code{font-family:var(--mono);font-weight:700;font-size:17px;letter-spacing:.01em}
+.meta{min-width:0}
+.meta .nm{color:var(--muted);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.meta .from{font-size:12px;color:var(--muted);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.qty{font-variant-numeric:tabular-nums;font-weight:600;font-size:14px;text-align:right;white-space:nowrap}
+.qty small{display:block;font-weight:400;color:var(--muted);font-size:11px}
+.check{width:44px;height:44px;border-radius:12px;border:2px solid var(--line);background:transparent;display:grid;place-items:center}
+.check svg{width:22px;height:22px;stroke:var(--ok);opacity:0}
+.check:hover svg{opacity:.35}
+.row.buy{grid-template-columns:auto 1fr auto auto}
+.row.done{opacity:.55}
+.row.done .check{border-color:var(--ok);background:var(--ok-soft)}
+.row.done .check svg{opacity:1}
+
+.sectionhead{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:22px 2px 8px}
+details.covered summary{cursor:pointer;color:var(--muted);font-size:14px;padding:6px 2px;list-style:none}
+details.covered summary::-webkit-details-marker{display:none}
+
+/* patterns */
+.pat{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;padding:12px;border-top:1px solid var(--line)}
+.pat:first-child{border-top:0}
+.pat .t{font-weight:600;cursor:pointer;background:none;border:0;padding:0;text-align:left}
+.pat .s{font-size:12px;color:var(--muted)}
+.dots{display:flex;gap:3px;margin-top:6px;flex-wrap:wrap}
+.dots i{width:12px;height:12px;border-radius:50%;border:1px solid rgba(0,0,0,.15);display:block}
+.toggle{display:inline-flex;align-items:center;gap:8px;font-size:12px;color:var(--muted);background:none;border:0;padding:4px}
+.toggle .tr{width:40px;height:24px;border-radius:12px;background:var(--line);position:relative;transition:background .15s}
+.toggle .tr::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:var(--surface);transition:transform .15s}
+.toggle[aria-pressed="true"] .tr{background:var(--accent)}
+.toggle[aria-pressed="true"] .tr::after{transform:translateX(16px)}
+
+/* stash stepper */
+.step{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.step button{width:36px;height:36px;border:0;background:var(--sunk);font-size:18px;font-weight:600}
+.step output{min-width:34px;text-align:center;font-variant-numeric:tabular-nums;font-weight:600}
+
+/* tab bar */
+nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--surface);border-top:1px solid var(--line);
+  padding-bottom:env(safe-area-inset-bottom,0px);padding-left:max(0px,env(safe-area-inset-left,0px));padding-right:max(0px,env(safe-area-inset-right,0px))}
+nav.tabs .in{max-width:640px;margin:0 auto;display:grid;grid-template-columns:repeat(3,1fr);height:var(--tabh)}
+nav.tabs button{border:0;background:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:12px;font-weight:600;color:var(--muted)}
+nav.tabs button svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8}
+nav.tabs button[aria-current="page"]{color:var(--accent)}
+.badge{font-family:var(--mono);font-size:10px;background:var(--accent);color:var(--accent-ink);border-radius:8px;padding:0 5px;margin-left:3px}
+
+/* sheet */
+.sheet{position:fixed;inset:0;z-index:40;background:var(--bg);overflow-y:auto;
+  padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+.sheet .wrap{padding-block:0 40px}
+.sheet header{position:sticky;top:0;background:var(--bg);z-index:2;padding-block:12px;display:flex;justify-content:space-between;align-items:center;gap:8px;border-bottom:1px solid var(--line);margin-bottom:14px}
+.field{display:flex;flex-direction:column;gap:6px;margin-bottom:14px}
+.field label{font-size:13px;font-weight:600}
+.sources{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px}
+.src{border:1px dashed var(--line);background:var(--surface);border-radius:12px;padding:12px 8px;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:13px;font-weight:600;text-align:center}
+.vh{position:fixed;left:0;top:0;width:1px;height:1px;opacity:0;overflow:hidden;pointer-events:none}
+.src{cursor:pointer;color:var(--ink)}
+.src.off{opacity:.5;pointer-events:none}
+.src svg{width:24px;height:24px;stroke:var(--accent);fill:none;stroke-width:1.7}
+.src small{font-weight:400;color:var(--muted);font-size:11px}
+.status{font-size:13px;padding:10px 12px;border-radius:10px;background:var(--sunk);color:var(--muted);margin-bottom:12px}
+.status.err{background:var(--accent-soft);color:var(--ink)}
+.status.ok{background:var(--ok-soft);color:var(--ink)}
+.erow{display:grid;grid-template-columns:30px 84px 1fr 62px 34px;gap:6px;align-items:center;padding:6px 0;border-top:1px solid var(--line)}
+.erow input{padding:7px 8px}
+.erow input.c{font-family:var(--mono);font-weight:700}
+.erow .x{border:0;background:none;color:var(--muted);font-size:20px;height:34px}
+.ehead{display:grid;grid-template-columns:30px 84px 1fr 62px 34px;gap:6px;font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;padding:0 0 4px}
+.sheet .foot{display:flex;gap:8px;justify-content:space-between;flex-wrap:wrap;margin-top:18px}
+
+.sizes{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:center;max-width:320px}
+.sizes span{color:var(--muted);font-weight:600}
+.chartwrap{overflow-x:auto;background:var(--surface);border:1px solid var(--line);border-radius:14px}
+table.chart{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:14px}
+table.chart th{font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+table.chart td{padding:10px 12px;border-top:1px solid var(--line);white-space:nowrap}
+table.chart tr:first-child td{border-top:0}
+table.chart td:first-child{font-family:var(--mono);font-weight:700}
+table.chart tr.hl td{background:var(--accent-soft)}
+table.chart td small{color:var(--muted);font-size:12px}
+.marginrow{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted);margin:8px 0}
+.marginrow select{font:inherit;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:5px 8px}
+.subhint{font-size:12px;color:var(--ok);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.subrow{display:grid;grid-template-columns:minmax(0,.9fr) auto minmax(0,1.6fr);gap:8px;align-items:center;padding:10px 12px;border-top:1px solid var(--line)}
+.subrow:first-child{border-top:0}
+.subfrom,.subto{display:flex;align-items:center;gap:8px;min-width:0}
+.subto .meta{flex:1}
+.subrow .arrow{color:var(--muted)}
+.subrow .code{font-size:15px}
+.subrow .sw{width:26px;height:26px}
+.subrow .btn{padding:6px 10px}
+.subrow .alts{grid-column:1/-1;display:flex;gap:6px;flex-wrap:wrap;align-items:center;font-size:12px;color:var(--muted)}
+.subrow .nomatch{grid-column:2/-1;font-size:13px;color:var(--muted)}
+.chip{display:inline-flex;align-items:center;gap:5px;border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:3px 9px 3px 4px;font-family:var(--mono);font-weight:700;font-size:12px}
+.chip .sw{width:16px;height:16px;box-shadow:none}
+.subnote{font-size:12px;color:var(--muted);padding:0 0 6px 36px}
+.subnote button{background:none;border:0;color:var(--accent);font-weight:600;padding:0}
+/* pictures: thumbnails, pattern view, chart tiles, preview, zoom */
+.pat{grid-template-columns:auto 1fr auto}
+.thumb{width:56px;height:56px;border-radius:10px;border:1px solid var(--line);background:var(--sunk);overflow:hidden;padding:0;display:grid;place-items:center;color:var(--muted)}
+.thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.thumb svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.6}
+#pview{z-index:35}
+.vt{flex:1;min-width:0;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hero{background:var(--sunk);border:1px solid var(--line);border-radius:14px;overflow:hidden;display:grid;place-items:center;min-height:120px}
+.hero img{max-width:100%;max-height:300px;display:block;cursor:zoom-in}
+.noimg{padding:24px 16px;color:var(--muted);text-align:center;font-size:13px}
+.vmeta{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin:10px 2px 14px;font-size:13px;color:var(--muted)}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);background:var(--sunk);border-radius:12px;padding:4px;gap:4px;margin-bottom:14px}
+.seg button{border:0;background:none;border-radius:9px;padding:8px 4px;font-weight:600;font-size:13px;color:var(--muted)}
+.seg button[aria-selected="true"]{background:var(--surface);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.1)}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px}
+.tile{border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:0;overflow:hidden;display:flex;flex-direction:column;cursor:zoom-in;min-width:0}
+.tile canvas,.tile img{width:100%;aspect-ratio:3/4;object-fit:cover;display:block;background:#fff}
+.tile span{font-size:11px;color:var(--muted);padding:4px 6px;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tiles.photos .tile img{aspect-ratio:1}
+.vbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+label.btn{cursor:pointer}
+.pvctl{display:flex;flex-direction:column;gap:10px;margin-bottom:12px}
+.rowc{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:13px;color:var(--muted)}
+.fab{width:30px;height:30px;border-radius:50%;border:2px solid var(--line);padding:0}
+.fab[aria-pressed="true"]{outline:2px solid var(--accent);outline-offset:2px}
+.pvwrap{background:var(--sunk);border:1px solid var(--line);border-radius:14px;overflow:auto;padding:10px;display:grid;place-items:center;min-height:160px}
+.pvwrap canvas{max-width:100%;height:auto;display:block;box-shadow:0 2px 10px rgba(0,0,0,.18);cursor:zoom-in}
+.cropbox{position:relative;display:inline-block;touch-action:none;user-select:none;-webkit-user-select:none;max-width:100%;cursor:crosshair}
+.cropbox canvas{display:block;max-width:100%;height:auto;box-shadow:none;cursor:crosshair}
+.cropbox .rect{position:absolute;border:2px solid var(--accent);box-shadow:0 0 0 9999px rgba(0,0,0,.45);pointer-events:none}
+#zoom{position:fixed;inset:0;z-index:60;background:#0e0f12;color:#eef0f4;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+.zbar,.zfoot{display:flex;gap:6px;align-items:center;padding:8px max(12px,env(safe-area-inset-right,0px)) 8px max(12px,env(safe-area-inset-left,0px))}
+.zbar button,.zfoot button{background:#23262d;color:#eef0f4;border:0;border-radius:9px;min-width:40px;height:38px;font-size:16px;font-weight:600;padding:0 12px}
+.zbar .zt{flex:1;min-width:0;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.zbody{flex:1;overflow:auto;-webkit-overflow-scrolling:touch;padding:8px}
+.zbody img,.zbody canvas{display:block;margin:0 auto;background:#fff;max-width:none}
+.zfoot{justify-content:center;flex-wrap:wrap;font-size:14px}
+.zfoot:empty{display:none}
+.zfoot button.warn{background:#6b1f33}
+.empty{background:var(--surface);border:1px dashed var(--line);border-radius:14px;padding:22px 18px;text-align:center;color:var(--muted)}
+.empty h2{color:var(--ink);margin-bottom:6px}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--tabh) + 14px + env(safe-area-inset-bottom,0px));z-index:50;background:var(--ink);color:var(--bg);border-radius:12px;padding:10px 12px 10px 16px;display:flex;gap:12px;align-items:center;font-size:14px;max-width:calc(100% - 32px);box-shadow:0 6px 24px rgba(0,0,0,.2)}
+.toast button{background:none;border:0;color:var(--accent-soft);font-weight:700}
+.note{font-size:12px;color:var(--muted);margin-top:10px}
+.search{margin-bottom:10px}
+.quickadd{display:flex;gap:8px;margin-bottom:14px}
+.gear{width:40px;height:40px;border-radius:10px;border:1px solid var(--line);background:var(--surface);display:grid;place-items:center;padding:0;color:var(--muted)}
+.gear svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.8}
+.headr{display:flex;gap:8px;align-items:center}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
+.card h3{font-family:var(--display);font-weight:600;font-size:17px;margin:0 0 6px}
+.card p{margin:0 0 10px;font-size:14px;color:var(--muted)}
+.card .btns{display:flex;gap:8px;flex-wrap:wrap}
+.nudge{display:flex;gap:10px;align-items:center;justify-content:space-between;background:var(--accent-soft);border-radius:12px;padding:10px 12px;margin:0 0 12px;font-size:13px}
+.ac{display:flex;gap:6px;flex-wrap:wrap;margin:-6px 0 12px}
+@media (max-width:420px){ .erow,.ehead{grid-template-columns:26px 70px 1fr 52px 28px} .summary .stat b{font-size:20px} }
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap" id="app">
+  <header class="top">
+    <div><h1 id="viewTitle">Shopping list</h1><p class="sub" id="viewSub">Loading your patterns…</p></div>
+    <div class="headr"><div id="headAction"></div><button class="gear" id="openSettings" aria-label="Backup and settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></div>
+  </header>
+  <main id="view"></main>
+</div>
+
+<nav class="tabs" aria-label="Sections"><div class="in">
+  <button data-tab="shop" aria-current="page"><svg viewBox="0 0 24 24"><path d="M5 7h14l-1.2 11.2a2 2 0 0 1-2 1.8H8.2a2 2 0 0 1-2-1.8z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg><span>Shop<span class="badge" id="shopBadge" hidden></span></span></button>
+  <button data-tab="patterns"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 9.3h16M4 14.6h16M9.3 4v16M14.6 4v16"/></svg><span>Patterns</span></button>
+  <button data-tab="stash"><svg viewBox="0 0 24 24"><path d="M7 4h10v3H7zM7 17h10v3H7z"/><path d="M8.5 7v10M15.5 7v10"/><path d="M8.5 9.5c2.3 1 4.7-1 7 0M8.5 12.5c2.3 1 4.7-1 7 0M8.5 15c2.3 1 4.7-1 7 0"/></svg><span>Stash</span></button>
+</div></nav>
+
+<div class="sheet" id="pview" hidden></div>
+<div class="sheet" id="sheet" hidden></div>
+<div id="zoom" hidden></div>
+<div class="toast" id="toast" hidden></div>
+<input type="file" id="attachInput" class="vh" accept="application/pdf,.pdf,image/*" multiple tabindex="-1">
+<input type="file" id="photoInput" class="vh" accept="image/*" multiple tabindex="-1">
+<input type="file" id="pdfInput" class="vh" accept="application/pdf,.pdf" tabindex="-1">
+<input type="file" id="imgInput" class="vh" accept="image/*" multiple tabindex="-1">
+<input type="file" id="restoreInput" class="vh" accept="application/json,.json" tabindex="-1">
+<div class="sheet" id="settings" hidden></div>
+
+<script src="dmc.js"></script>
+<script src="store.js"></script>
+<script>
+(() => {
+"use strict";
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const CHECK = '<svg viewBox="0 0 24 24" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+
+const S = { tab: "shop", patterns: [], stash: {}, loaded: false, offline: false, db: null, assets: null, canWrite: true, query: "", recent: new Set(), storeErr: null };
+const DMC = window.DMC || {};
+const dmc = c => DMC[c] ? { name: DMC[c][0], hex: DMC[c][1] } : null;
+try { const t = localStorage.getItem("fl-tab"); if (t) S.tab = t; } catch {}
+
+/* ---------- DMC code helpers ---------- */
+function normCode(raw){
+  let s = String(raw ?? "").trim().toUpperCase().replace(/^DMC[\s#:-]*/, "").replace(/\s+/g, "");
+  if (!s) return null;
+  if (["WHITE","BLANC","BLANCNEIGE"].includes(s)) return "Blanc";
+  if (s === "ECRU") return "Ecru";
+  if (s === "B5200" || s === "5200") return "B5200";
+  if (/^E\d{3,4}$/.test(s)) return s;
+  if (/^\d{1,4}$/.test(s)) { const n = parseInt(s, 10); return n > 0 ? String(n) : null; }
+  if (/^[A-Z]{0,2}\d{2,4}[A-Z]?$/.test(s)) return s;
+  return null;
+}
+function codeKey(c){
+  if (c === "Blanc") return [0, 0]; if (c === "B5200") return [0, 1]; if (c === "Ecru") return [0, 2];
+  const n = parseInt(c, 10);
+  if (/^\d+$/.test(c)) return [1, n];
+  return [2, parseInt(c.replace(/\D/g, ""), 10) || 0, c];
+}
+const byCode = (a, b) => { const x = codeKey(a), y = codeKey(b); return x[0]-y[0] || x[1]-y[1] || String(x[2]||"").localeCompare(String(y[2]||"")); };
+const goodHex = h => typeof h === "string" && /^#[0-9a-f]{6}$/i.test(h) ? h : null;
+const docId = c => c.replace(/[^A-Za-z0-9_\-]/g, "_");
+
+/* ---------- fabric size chart ---------- */
+const AIDA = [11, 14, 16, 18, 20, 22];
+let MARGIN = 3; try { MARGIN = Number(localStorage.getItem("fl-margin")) || 3; } catch {}
+const in1 = n => (Math.round(n * 10) / 10).toFixed(1);
+const half = n => { const r = Math.ceil(n * 2) / 2; return r % 1 ? r.toFixed(1) : String(r); };
+function sizeChart(w, h){
+  w = Math.round(Number(w) || 0); h = Math.round(Number(h) || 0);
+  if (!(w > 0 && h > 0)) return `<p class="note">Enter the design size in stitches to see how big it comes out on each fabric. It's usually printed on the cover as "Stitch count" or "Design size".</p>`;
+  return `<div class="marginrow"><label for="pMargin">Extra fabric on each side for framing</label><select id="pMargin">${[2, 3, 4].map(m => `<option value="${m}" ${m === MARGIN ? "selected" : ""}>${m} in</option>`).join("")}</select></div>
+  <div class="chartwrap"><table class="chart"><thead><tr><th>Aida</th><th>Finished size</th><th>Metric</th><th>Cut fabric to</th></tr></thead><tbody>${
+    AIDA.map(ct => { const wi = w / ct, hi = h / ct;
+      return `<tr class="${ct === 14 ? "hl" : ""}"><td>${ct}ct</td><td>${in1(wi)} × ${in1(hi)} in</td><td><small>${in1(wi * 2.54)} × ${in1(hi * 2.54)} cm</small></td><td>${half(wi + 2 * MARGIN)} × ${half(hi + 2 * MARGIN)} in</td></tr>`; }).join("")
+  }</tbody></table></div>
+  <p class="note">Evenweave or linen stitched over two threads comes out the same as half its count: 28ct matches 14ct Aida, 32ct matches 16ct, and 36ct matches 18ct. Lower counts like 11ct use more floss per stitch, so buy an extra skein of the main colors.</p>`;
+}
+
+/* ---------- color matching (CIE94 distance in Lab space) ---------- */
+function hexLab(hex){ const n = parseInt(hex.slice(1), 16); return rgbLab(n >> 16 & 255, n >> 8 & 255, n & 255); }
+function rgbLab(r8, g8, b8){
+  const [r, g, b] = [r8, g8, b8].map(v => { v /= 255; return v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); });
+  const f = t => t > 0.008856 ? Math.cbrt(t) : 7.787 * t + 16 / 116;
+  const x = f((r * 0.4124 + g * 0.3576 + b * 0.1805) / 0.95047), y = f(r * 0.2126 + g * 0.7152 + b * 0.0722), z = f((r * 0.0193 + g * 0.1192 + b * 0.9505) / 1.08883);
+  return [116 * y - 16, 500 * (x - y), 200 * (y - z)];
+}
+function deltaE(h1, h2){
+  const [L1, a1, b1] = hexLab(h1), [L2, a2, b2] = hexLab(h2);
+  const C1 = Math.hypot(a1, b1), C2 = Math.hypot(a2, b2), dL = L1 - L2, dC = C1 - C2;
+  const dH2 = Math.max(0, (a1 - a2) ** 2 + (b1 - b2) ** 2 - dC * dC);
+  return Math.sqrt(dL * dL + (dC / (1 + 0.045 * C1)) ** 2 + dH2 / (1 + 0.015 * C1) ** 2);
+}
+const matchLabel = d => d < 5 ? "very close" : d < 10 ? "close" : "rough match";
+// closest owned colors to `hex`, skipping codes in `exclude` (colors the pattern already uses)
+function stashMatches(hex, exclude){
+  if (!goodHex(hex)) return [];
+  const info = threadInfo();
+  return Object.values(S.stash).filter(s => s.skeins > 0 && !exclude.has(s.code) && goodHex(info[s.code]?.hex))
+    .map(s => ({ code: s.code, skeins: s.skeins, name: info[s.code].name, hex: info[s.code].hex, d: deltaE(hex, info[s.code].hex) }))
+    .filter(m => m.d < 16).sort((a, b) => a.d - b.d).slice(0, 3);
+}
+
+/* ---------- derived ---------- */
+function threadInfo(){
+  const info = {};
+  for (const p of S.patterns) for (const t of p.threads || []) {
+    const i = info[t.code] ||= { name: "", hex: null };
+    if (!i.name && t.name) i.name = t.name;
+    if (!i.hex) i.hex = goodHex(t.hex);
+  }
+  for (const s of Object.values(S.stash)) {
+    const i = info[s.code] ||= { name: "", hex: null };
+    if (!i.name && s.name) i.name = s.name;
+    if (!i.hex) i.hex = goodHex(s.hex);
+  }
+  // the DMC color table is the most reliable source for every code it knows
+  for (const [code, i] of Object.entries(info)) { const d = dmc(code); if (d) { i.hex = d.hex; if (!i.name) i.name = d.name; } }
+  return info;
+}
+function shopping(){
+  const need = {};
+  for (const p of S.patterns) if (p.active) for (const t of p.threads || []) {
+    const n = need[t.code] ||= { code: t.code, skeins: 0, from: [] };
+    n.skeins += Math.max(0, Number(t.skeins) || 0);
+    if (!n.from.includes(p.name)) n.from.push(p.name);
+  }
+  const buy = [], covered = [];
+  for (const n of Object.values(need)) {
+    const owned = S.stash[n.code]?.skeins || 0;
+    const missing = Math.max(0, Math.ceil(n.skeins - owned));
+    (missing > 0 ? buy : covered).push({ ...n, owned, missing });
+  }
+  buy.sort((a, b) => byCode(a.code, b.code)); covered.sort((a, b) => byCode(a.code, b.code));
+  return { buy, covered, need };
+}
+
+/* ---------- rendering ---------- */
+function swatch(hex){ return hex ? `<span class="sw" style="background:${hex}"></span>` : `<span class="sw none"></span>`; }
+function setHead(title, sub, action = ""){ $("#viewTitle").textContent = title; $("#viewSub").textContent = sub; $("#headAction").innerHTML = action; }
+
+function render(){
+  document.querySelectorAll("nav.tabs button").forEach(b => b.setAttribute("aria-current", b.dataset.tab === S.tab ? "page" : "false"));
+  const { buy } = shopping();
+  const badge = $("#shopBadge"); badge.hidden = !buy.length; badge.textContent = buy.length;
+  if (ED) { const sb = $("#subsBox"); if (sb) sb.innerHTML = subsHTML(); }
+  if (VW) { const p = curP(); if (!p) { if (S.loaded) closeView(); } else if (viewSig(p) !== VW.sig) renderView(); }
+  if (!S.db && S.loaded) return renderNoDb();
+  ({ shop: renderShop, patterns: renderPatterns, stash: renderStash })[S.tab]();
+}
+
+function renderNoDb(){
+  setHead("Floss List", "This browser won't let the app save anything.");
+  $("#view").innerHTML = `<div class="empty"><h2>Can't save on this browser</h2><p>Floss List keeps your patterns and stash on this phone, but the browser blocked its storage. This usually means a private or incognito window. Open it in a normal window, or add it to your home screen, and try again.</p></div>`;
+}
+
+function loadingNote(){
+  return S.loaded ? "" : `<p class="note">${S.offline ? "Can't reach your saved lists yet. Check your connection; this page will catch up on its own." : "Loading…"}</p>`;
+}
+
+function renderShop(){
+  const { buy, covered } = shopping();
+  const info = threadInfo();
+  const active = S.patterns.filter(p => p.active);
+  const skeins = buy.reduce((a, b) => a + b.missing, 0);
+  setHead("Shopping list", active.length ? `For ${active.length} pattern${active.length > 1 ? "s" : ""}: ${active.map(p => p.name).join(", ")}` : "Pick patterns to shop for on the Patterns tab.",
+    buy.length ? `<button class="btn" id="copyList">Copy</button>` : "");
+  let h = loadingNote();
+  if (!S.patterns.length && S.loaded) {
+    h += `<div class="empty"><h2>No patterns yet</h2><p>Add a pattern PDF or a photo of its floss key. The threads you still need will show up here, sorted by DMC number the way the store rack is.</p><p><button class="btn primary" data-act="new">Add a pattern</button></p></div>`;
+  } else {
+    h += `<div class="summary">
+      <div class="stat"><b>${buy.length}</b><span>colors to buy</span></div>
+      <div class="stat"><b>${skeins}</b><span>skeins total</span></div>
+      <div class="stat"><b>${covered.length}</b><span>already in stash</span></div></div>`;
+    if (buy.length) {
+      h += `<div class="list">` + buy.map(n => {
+        const i = info[n.code] || {}; const done = S.recent.has(n.code);
+        let hint = "";
+        if (!n.owned && i.hex) {
+          const ex = new Set();
+          for (const p of S.patterns) if (p.active && (p.threads || []).some(t => t.code === n.code)) for (const t of p.threads) ex.add(t.code);
+          const m = stashMatches(i.hex, ex)[0];
+          if (m && m.d < 10) hint = `<div class="subhint">Close match in stash: <b>${esc(m.code)}</b> ${esc(m.name || "")} · swap it in the pattern</div>`;
+        }
+        return `<div class="row buy ${done ? "done" : ""}">${swatch(i.hex)}
+          <div class="meta"><div class="code">${esc(n.code)}</div><div class="nm">${esc(i.name || "DMC " + n.code)}</div><div class="from">${esc(n.from.join(" · "))}</div>${hint}</div>
+          <div class="qty">${n.missing} skein${n.missing > 1 ? "s" : ""}${n.owned ? `<small>have ${n.owned}</small>` : ""}</div>
+          <button class="check" data-act="bought" data-code="${esc(n.code)}" data-n="${n.missing}" aria-label="Mark DMC ${esc(n.code)} as bought">${CHECK}</button></div>`;
+      }).join("") + `</div><p class="note">Tap the box when it's in your basket. It goes into your stash, so it won't show up as needed again.</p>`;
+    } else if (active.length) {
+      h += `<div class="empty"><h2>Nothing to buy</h2><p>Your stash already covers every thread for the selected patterns.</p></div>`;
+    }
+    if (covered.length) {
+      h += `<details class="covered"><summary>▸ ${covered.length} color${covered.length > 1 ? "s" : ""} you already have enough of</summary><div class="list">` +
+        covered.map(n => { const i = info[n.code] || {}; return `<div class="row">${swatch(i.hex)}<div class="meta"><div class="code">${esc(n.code)}</div><div class="nm">${esc(i.name || "")}</div></div><div class="qty">need ${n.skeins}<small>have ${n.owned}</small></div></div>`; }).join("") + `</div></details>`;
+    }
+  }
+  $("#view").innerHTML = h;
+}
+
+function renderPatterns(){
+  const info = threadInfo();
+  setHead("Patterns", `${S.patterns.length} saved · ${S.patterns.filter(p => p.active).length} on the shopping list`,
+    S.canWrite ? `<button class="btn primary" data-act="new">+ Add</button>` : "");
+  let h = loadingNote();
+  if (!S.patterns.length && S.loaded) {
+    h += `<div class="empty"><h2>Add your first pattern</h2><p>Pick the pattern PDF and the app reads the DMC numbers from its floss key. For paper charts, snap a photo and type the numbers. You can fix anything before saving.</p><p><button class="btn primary" data-act="new">Add a pattern</button></p><p class="note">Moving over from the old version? Tap the gear at the top to restore a backup.</p></div>`;
+  } else if (S.patterns.length) {
+    if (backupDue()) h += `<div class="nudge"><span>${lastBackup() ? "It's been a while since your last backup." : "Your patterns are only on this phone. Save a backup in case it's lost."}</span><button class="btn" data-act="settings">Back up</button></div>`;
+    const ps = [...S.patterns].sort((a, b) => (b.active - a.active) || a.name.localeCompare(b.name));
+    h += `<div class="list">` + ps.map(p => {
+      const ts = p.threads || [];
+      return `<div class="pat"><button class="thumb" data-act="view" data-id="${esc(p.id)}" aria-label="Open ${esc(p.name)}">${p.coverId ? `<img src="${blobUrl(p.coverId)}" alt="" loading="lazy">` : `<svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 8l3 3M11 8l-3 3M13 13l3 3M16 13l-3 3"/></svg>`}</button><div style="min-width:0">
+          <button class="t" data-act="view" data-id="${esc(p.id)}">${esc(p.name)}</button>
+          <div class="s">${ts.length} colors · ${ts.reduce((a, t) => a + (Number(t.skeins) || 0), 0)} skeins${p.stitchesW > 0 && p.stitchesH > 0 ? ` · ${in1(p.stitchesW / 14)} × ${in1(p.stitchesH / 14)} in on 14ct` : ""}</div>
+          <div class="dots">${ts.slice().sort((a, b) => byCode(a.code, b.code)).slice(0, 40).map(t => `<i title="${esc(t.code)}" style="background:${goodHex(t.hex) || (info[t.code]?.hex) || "var(--sunk)"}"></i>`).join("")}</div>
+        </div>
+        <button class="toggle" data-act="toggle" data-id="${esc(p.id)}" aria-pressed="${p.active ? "true" : "false"}" ${S.canWrite ? "" : "disabled"}><span>${p.active ? "Shopping" : "Off"}</span><span class="tr"></span></button>
+      </div>`;
+    }).join("") + `</div><p class="note">Switch a pattern on to add its threads to the shopping list.</p>`;
+  }
+  $("#view").innerHTML = h;
+}
+
+function renderStash(){
+  const info = threadInfo();
+  const all = Object.values(S.stash).filter(s => s.skeins > 0).sort((a, b) => byCode(a.code, b.code));
+  const q = S.query.trim().toLowerCase();
+  const list = q ? all.filter(s => s.code.toLowerCase().includes(q) || (info[s.code]?.name || "").toLowerCase().includes(q)) : all;
+  setHead("Stash", `${all.length} colors · ${all.reduce((a, s) => a + s.skeins, 0)} skeins on hand`);
+  let h = loadingNote();
+  if (S.canWrite) h += `<form class="quickadd" id="quickAdd"><input id="quickCodes" placeholder="Add codes you own: 310 321 3865 Blanc" autocomplete="off" inputmode="text"><button class="btn primary" type="submit">Add</button></form>`;
+  if (all.length) h += `<input class="search" id="stashSearch" type="search" placeholder="Find a number or color" value="${esc(S.query)}">`;
+  if (!all.length && S.loaded) {
+    h += `<div class="empty"><h2>Your stash is empty</h2><p>Type the numbers on the bobbins or skeins you own above, separated by spaces. Each one adds one skein. Threads you check off while shopping land here too.</p></div>`;
+  } else if (list.length) {
+    h += `<div class="list">` + list.map(s => `<div class="row">${swatch(info[s.code]?.hex)}
+        <div class="meta"><div class="code">${esc(s.code)}</div><div class="nm">${esc(info[s.code]?.name || "")}</div></div>
+        <div class="step"><button data-act="dec" data-code="${esc(s.code)}" aria-label="One less ${esc(s.code)}" ${S.canWrite ? "" : "disabled"}>−</button><output>${s.skeins}</output><button data-act="inc" data-code="${esc(s.code)}" aria-label="One more ${esc(s.code)}" ${S.canWrite ? "" : "disabled"}>+</button></div></div>`).join("") + `</div>`;
+  } else if (q) h += `<p class="note">No stash colors match "${esc(S.query)}".</p>`;
+  $("#view").innerHTML = h;
+  const si = $("#stashSearch");
+  if (si && S._refocus) { si.focus(); si.setSelectionRange(si.value.length, si.value.length); S._refocus = false; }
+}
+
+/* ---------- toast ---------- */
+let toastTimer;
+function toast(msg, undo){
+  const t = $("#toast"); clearTimeout(toastTimer);
+  t.innerHTML = `<span>${esc(msg)}</span>${undo ? `<button id="undoBtn">Undo</button>` : ""}`;
+  t.hidden = false;
+  if (undo) $("#undoBtn").onclick = () => { t.hidden = true; undo(); };
+  toastTimer = setTimeout(() => t.hidden = true, 5000);
+}
+
+/* ---------- writes ---------- */
+const pendingStash = new Map(); let stashTimer = null; let flushing = false;
+function setStash(code, skeins, now){
+  skeins = Math.max(0, Math.round(skeins));
+  const info = threadInfo()[code] || {};
+  S.stash[code] = { code, skeins, name: info.name || "", hex: info.hex || null };
+  pendingStash.set(code, skeins);
+  render();
+  clearTimeout(stashTimer); stashTimer = setTimeout(flushStash, now ? 0 : 500);
+}
+async function flushStash(){
+  if (flushing || !S.db) { if (!S.db) pendingStash.clear(); return; }
+  flushing = true;
+  try {
+    while (pendingStash.size) {
+      const [code, n] = pendingStash.entries().next().value; pendingStash.delete(code);
+      const ref = S.db.doc("stash/" + docId(code));
+      const info = threadInfo()[code] || {};
+      try { n > 0 ? await ref.set({ code, skeins: n, name: info.name || "", hex: info.hex || null, updated: Date.now() }) : await ref.delete(); }
+      catch (e) { writeFailed(e); }
+    }
+  } finally { flushing = false; }
+}
+function writeFailed(e){
+  console.error(e);
+  if (e?.name === "QuotaExceededError" || e?.code === "quota_or_state") toast("Your phone is out of space for Floss List. Delete a few old patterns or photos and try again.");
+  else toast("Couldn't save that change. Try again, and reload the app if it keeps happening.");
+}
+
+/* ---------- events ---------- */
+document.querySelector("nav.tabs").addEventListener("click", e => {
+  const b = e.target.closest("button[data-tab]"); if (!b) return;
+  S.tab = b.dataset.tab; try { localStorage.setItem("fl-tab", S.tab); } catch {}
+  window.scrollTo(0, 0); render();
+});
+document.addEventListener("click", async e => {
+  const b = e.target.closest("[data-act]"); if (!b || e.target.closest("#sheet")) return;
+  const act = b.dataset.act, code = b.dataset.code;
+  if (act === "new") openEditor(null);
+  else if (act === "settings") openSettings();
+  else if (act === "edit") openEditor(S.patterns.find(p => p.id === b.dataset.id));
+  else if (act === "view") { const p = S.patterns.find(x => x.id === b.dataset.id); if (p) openView(p); }
+  else if (act === "toggle") {
+    const p = S.patterns.find(x => x.id === b.dataset.id); if (!p || !S.canWrite) return;
+    p.active = !p.active; render();
+    try { await S.db.doc("patterns/" + p.id).update({ active: p.active }); } catch (err) { p.active = !p.active; render(); writeFailed(err); }
+  }
+  else if (act === "bought") {
+    if (!S.canWrite) return;
+    const n = Number(b.dataset.n) || 1, before = S.stash[code]?.skeins || 0;
+    S.recent.add(code); setStash(code, before + n, true);
+    toast(`DMC ${code}: ${n} skein${n > 1 ? "s" : ""} moved to your stash`, () => { S.recent.delete(code); setStash(code, before, true); });
+    setTimeout(() => { S.recent.delete(code); render(); }, 2500);
+  }
+  else if (act === "inc") setStash(code, (S.stash[code]?.skeins || 0) + 1);
+  else if (act === "dec") setStash(code, (S.stash[code]?.skeins || 0) - 1);
+});
+document.addEventListener("click", async e => {
+  if (e.target.id !== "copyList") return;
+  const { buy } = shopping(); const info = threadInfo();
+  const txt = "DMC floss to buy\n" + buy.map(n => `☐ ${n.code}${info[n.code]?.name ? " " + info[n.code].name : ""} × ${n.missing}`).join("\n");
+  try { await navigator.clipboard.writeText(txt); toast("Shopping list copied"); }
+  catch { const ta = document.createElement("textarea"); ta.value = txt; ta.style.cssText = "position:fixed;opacity:0"; document.body.append(ta); ta.select(); try { document.execCommand("copy"); toast("Shopping list copied"); } catch { toast("Couldn't copy. Long-press to select the list instead."); } ta.remove(); }
+});
+document.addEventListener("submit", e => {
+  if (e.target.id !== "quickAdd") return; e.preventDefault();
+  const raw = $("#quickCodes").value; const codes = raw.split(/[\s,;]+/).map(normCode).filter(Boolean);
+  if (!codes.length) { toast("Type DMC numbers like 310 or 3865"); return; }
+  for (const c of codes) setStash(c, (S.stash[c]?.skeins || 0) + 1);
+  toast(`Added ${codes.length} skein${codes.length > 1 ? "s" : ""} to your stash`);
+  $("#quickCodes").value = "";
+});
+document.addEventListener("input", e => { if (e.target.id === "stashSearch") { S.query = e.target.value; S._refocus = true; renderStash(); } });
+
+/* ---------- pattern editor ---------- */
+let ED = null;
+function openEditor(p){
+  ED = p ? { id: p.id, name: p.name, active: !!p.active, w: p.stitchesW || "", h: p.stitchesH || "", threads: (p.threads || []).map(t => ({ ...t })), status: null, busy: false, confirmDel: false, newFiles: [], coverBlob: null }
+         : { id: null, name: "", active: true, w: "", h: "", threads: [], status: null, busy: false, confirmDel: false, newFiles: [], coverBlob: null };
+  $("#sheet").hidden = false; document.body.style.overflow = "hidden"; renderEditor();
+}
+function closeEditor(){ ED?.ctl?.abort(); ED = null; $("#sheet").hidden = true; document.body.style.overflow = VW ? "hidden" : ""; if (VW) renderView(); }
+function renderEditor(){
+  const sh = $("#sheet");
+  const st = ED.status;
+  sh.innerHTML = `<div class="wrap"><header><button class="btn ghost" data-e="cancel">Cancel</button><h2>${ED.id ? "Edit pattern" : "New pattern"}</h2><button class="btn primary" data-e="save" ${ED.busy || !S.canWrite ? "disabled" : ""}>Save</button></header>
+    <div class="field"><label for="pName">Pattern name</label><input id="pName" value="${esc(ED.name)}" placeholder="e.g. Autumn Wreath"></div>
+    <div class="eyebrow" style="margin-bottom:8px">${ED.threads.length ? "Add more threads from" : "Get the thread list from"}</div>
+    <div class="sources">
+      <label class="src ${ED.busy ? "off" : ""}" for="pdfInput" role="button"><svg viewBox="0 0 24 24"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5"/></svg>Pattern PDF<small>reads the floss key</small></label>
+      <label class="src ${ED.busy ? "off" : ""}" for="imgInput" role="button"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="14" rx="2"/><circle cx="12" cy="13" r="3.5"/><path d="M8 6l1.5-2h5L16 6"/></svg>Photo of chart<small>paper patterns</small></label>
+      <button class="src" data-e="type" ${ED.busy ? "disabled" : ""}><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M7 10h1M11 10h1M15 10h1M7 14h10"/></svg>Type codes<small>quick entry</small></button>
+    </div>
+    ${ED.id && (S.patterns.find(p => p.id === ED.id)?.files || []).some(f => f.kind === "pdf") ? `<div style="margin:-2px 0 12px"><button class="btn" data-e="reread" ${ED.busy ? "disabled" : ""}>Re-read threads from the saved PDF</button><p class="note" style="margin:4px 0 0">Adds any colors that were missed. Nothing you already have is removed.</p></div>` : ""}
+    ${ED.newFiles.length ? `<p class="note" style="margin:0 0 10px">${ED.newFiles.length} file${ED.newFiles.length > 1 ? "s" : ""} will be kept with this pattern when you save.</p>` : ""}
+    ${st ? `<div class="status ${st.kind || ""}">${esc(st.text)}${ED.busy ? ` <button class="btn ghost" data-e="stop" style="padding:2px 6px">Stop</button>` : ""}</div>` : ""}
+    <div id="typeBox" ${ED.typeOpen ? "" : "hidden"} class="field"><label for="typeCodes">DMC numbers, separated by spaces or commas</label><textarea id="typeCodes" placeholder="310 321 3865 Blanc 726"></textarea><div id="typePeek" class="ac"></div><div><button class="btn" data-e="addTyped">Add to list</button></div></div>
+    ${ED.threads.length ? `<div class="sectionhead"><h2>${ED.threads.length} threads</h2><span class="eyebrow">check before saving</span></div>
+      <div class="ehead"><span></span><span>DMC</span><span>Color name</span><span>Skeins</span><span></span></div>
+      ${ED.threads.map((t, i) => `<div class="erow">${swatch(goodHex(t.hex))}<input class="c" data-i="${i}" data-f="code" value="${esc(t.code)}" aria-label="DMC number"><input data-i="${i}" data-f="name" value="${esc(t.name || "")}" aria-label="Color name"><input data-i="${i}" data-f="skeins" type="number" min="0" step="1" inputmode="numeric" value="${esc(t.skeins)}" aria-label="Skeins"><button class="x" data-e="del" data-i="${i}" aria-label="Remove">×</button></div>${t.subFor?.code ? `<div class="subnote">Standing in for DMC ${esc(t.subFor.code)}${t.subFor.name ? " " + esc(t.subFor.name) : ""} · <button data-e="unsub" data-i="${i}">Undo swap</button></div>` : ""}`).join("")}
+      <div style="margin-top:8px"><button class="btn" data-e="addRow">+ Add a thread</button></div>
+      <div id="subsBox">${subsHTML()}</div>` : ""}
+    <div class="sectionhead"><h2>Fabric sizes</h2><span class="eyebrow">14ct highlighted</span></div>
+    <div class="field"><label for="pW">Design size in stitches (width × height)</label>
+      <div class="sizes"><input id="pW" type="number" min="1" step="1" inputmode="numeric" placeholder="Width" value="${esc(ED.w)}"><span>×</span><input id="pH" type="number" min="1" step="1" inputmode="numeric" placeholder="Height" value="${esc(ED.h)}"></div></div>
+    <div id="chartBox">${sizeChart(ED.w, ED.h)}</div>
+    <label class="toggle" style="margin-top:16px;display:flex;gap:10px;font-size:14px;color:var(--ink)"><input type="checkbox" id="pActive" ${ED.active ? "checked" : ""} style="width:auto"> Include on the shopping list</label>
+    <div class="foot">${ED.id ? (ED.confirmDel ? `<span style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span>Delete "${esc(ED.name)}"? Your stash stays.</span><button class="btn danger" data-e="delYes">Delete</button><button class="btn ghost" data-e="delNo">Keep</button></span>` : `<button class="btn danger" data-e="delAsk">Delete pattern</button>`) : "<span></span>"}</div>
+  </div>`;
+}
+function subsHTML(){
+  if (!ED || !ED.threads.length) return "";
+  const info = threadInfo();
+  const codes = new Set(ED.threads.map(t => normCode(t.code)).filter(Boolean));
+  const miss = ED.threads.map((t, i) => ({ t, i, code: normCode(t.code) }))
+    .filter(x => x.code && (S.stash[x.code]?.skeins || 0) < Math.max(1, Number(x.t.skeins) || 0));
+  if (!miss.length) return `<div class="sectionhead"><h2>Ready to start</h2></div><div class="status ok">Your stash has every color this pattern needs.</div>`;
+  const rows = miss.map(({ t, i, code }) => {
+    const hex = goodHex(t.hex) || info[code]?.hex;
+    const have = S.stash[code]?.skeins || 0;
+    const ms = stashMatches(hex, codes);
+    const best = ms[0];
+    const bestNote = best ? `${matchLabel(best.d)} · you have ${best.skeins}` : "";
+    return `<div class="subrow">
+      <div class="subfrom">${swatch(hex)}<div class="meta"><div class="code">${esc(code)}</div><div class="nm">${have ? `have ${have} of ${t.skeins}` : "not in stash"}</div></div></div>
+      ${best ? `<div class="arrow">→</div><div class="subto">${swatch(goodHex(best.hex))}<div class="meta"><div class="code">${esc(best.code)}</div><div class="nm" title="${esc(bestNote)}">${esc(bestNote)}</div></div><button class="btn" data-e="usesub" data-i="${i}" data-code="${esc(best.code)}">Use</button></div>
+        ${ms.length > 1 ? `<div class="alts">Also close: ${ms.slice(1).map(m => `<button class="chip" data-e="usesub" data-i="${i}" data-code="${esc(m.code)}" aria-label="Use ${esc(m.code)} instead">${swatch(goodHex(m.hex))}${esc(m.code)}</button>`).join("")}</div>` : ""}`
+      : `<div class="nomatch">${hex ? "Nothing close in your stash." : "This number isn't in the color table, so it can't be matched."}</div>`}
+    </div>`;
+  }).join("");
+  return `<div class="sectionhead"><h2>Missing from your stash</h2><span class="eyebrow">${miss.length} color${miss.length > 1 ? "s" : ""}</span></div>
+    <div class="list">${rows}</div>
+    <p class="note">Screen colors aren't exact. Hold the real skeins side by side before you swap.</p>`;
+}
+
+const sheet = $("#sheet");
+sheet.addEventListener("input", e => {
+  const el = e.target;
+  if (el.id === "pName") ED.name = el.value;
+  else if (el.id === "pActive") ED.active = el.checked;
+  else if (el.id === "pW" || el.id === "pH") { ED[el.id === "pW" ? "w" : "h"] = el.value; $("#chartBox").innerHTML = sizeChart(ED.w, ED.h); }
+  else if (el.id === "typeCodes") { const pk = $("#typePeek"); if (pk) pk.innerHTML = el.value.split(/[\s,;]+/).map(normCode).filter(Boolean).slice(-12).map(c => { const d = dmc(c); return `<span class="chip" title="${esc(d?.name || "not in the color table")}">${swatch(d?.hex || null)}${esc(c)}</span>`; }).join(""); }
+  else if (el.dataset.f) { const t = ED.threads[+el.dataset.i]; t[el.dataset.f] = el.dataset.f === "skeins" ? Math.max(0, Number(el.value) || 0) : el.value; const sb = $("#subsBox"); if (sb) sb.innerHTML = subsHTML(); }
+});
+sheet.addEventListener("change", e => {
+  if (e.target.id === "pActive") ED.active = e.target.checked;
+  // typing a DMC number fills in its name and color from the table
+  if (e.target.dataset.f === "code") {
+    const t = ED.threads[+e.target.dataset.i], c = normCode(t?.code), d = c && dmc(c);
+    if (t && c) { t.code = c; if (d) { t.hex = d.hex; if (!t.name || t.autoName) { t.name = d.name; t.autoName = true; } } renderEditor(); }
+  }
+  if (e.target.dataset.f === "name") { const t = ED.threads[+e.target.dataset.i]; if (t) delete t.autoName; }
+  if (e.target.id === "pMargin") { MARGIN = Number(e.target.value) || 3; try { localStorage.setItem("fl-margin", MARGIN); } catch {} $("#chartBox").innerHTML = sizeChart(ED.w, ED.h); }
+});
+sheet.addEventListener("click", async e => {
+  const b = e.target.closest("[data-e]"); if (!b) return;
+  const a = b.dataset.e;
+  if (a === "cancel") closeEditor();
+  else if (a === "type") { ED.typeOpen = true; const tb = $("#typeBox"); tb.hidden = false; $("#typeCodes").focus(); }
+  else if (a === "addTyped") {
+    const raw = $("#typeCodes").value.split(/[\s,;]+/).filter(Boolean), codes = raw.map(normCode).filter(Boolean), bad = raw.filter(r => !normCode(r));
+    mergeThreads(codes.map(c => ({ code: c, name: "", skeins: 1 })));
+    const unknown = codes.filter(c => !dmc(c));
+    ED.typeOpen = false;
+    ED.status = { kind: bad.length ? "err" : "ok", text: `Added ${codes.length} code${codes.length === 1 ? "" : "s"}.` + (bad.length ? ` Skipped ${bad.join(", ")}: not DMC numbers.` : "") + (unknown.length ? ` ${unknown.join(", ")} ${unknown.length > 1 ? "aren't" : "isn't"} in the color table, so type ${unknown.length > 1 ? "their names" : "its name"} if you like.` : "") };
+    renderEditor();
+  }
+  else if (a === "addRow") { ED.threads.push({ code: "", name: "", skeins: 1 }); renderEditor(); const ins = sheet.querySelectorAll('input[data-f="code"]'); ins[ins.length - 1]?.focus(); }
+  else if (a === "del") { ED.threads.splice(+b.dataset.i, 1); renderEditor(); }
+  else if (a === "stop") ED.ctl?.abort();
+  else if (a === "reread") {
+    const f = (S.patterns.find(p => p.id === ED.id)?.files || []).find(x => x.kind === "pdf"); if (!f) return;
+    ED.busy = true; ED.status = { text: "Opening the saved PDF…" }; renderEditor();
+    try { await readPdfThreads(await getPdf(f.id), "the saved PDF"); }
+    catch (err) { console.error(err); if (ED) { ED.busy = false; ED.status = { kind: "err", text: "Couldn't open the saved PDF. Try attaching it again from the Chart tab." }; renderEditor(); } }
+  }
+  else if (a === "usesub") {
+    const t = ED.threads[+b.dataset.i], sub = b.dataset.code; if (!t || !sub) return;
+    const info = threadInfo();
+    const orig = t.subFor?.code ? t.subFor : { code: normCode(t.code), name: t.name || info[normCode(t.code)]?.name || "", hex: goodHex(t.hex) || info[normCode(t.code)]?.hex || null };
+    t.subFor = orig; t.code = sub; t.name = info[sub]?.name || S.stash[sub]?.name || ""; t.hex = info[sub]?.hex || null;
+    ED.status = { kind: "ok", text: `Using ${sub} in place of ${orig.code}. Save to keep the swap.` }; renderEditor();
+  }
+  else if (a === "unsub") {
+    const t = ED.threads[+b.dataset.i]; if (!t?.subFor) return;
+    const o = t.subFor; t.code = o.code; t.name = o.name || ""; t.hex = o.hex || null; delete t.subFor;
+    ED.status = { text: `Back to ${o.code}. Save to keep it.` }; renderEditor();
+  }
+  else if (a === "delAsk") { ED.confirmDel = true; renderEditor(); }
+  else if (a === "delNo") { ED.confirmDel = false; renderEditor(); }
+  else if (a === "delYes") {
+    const id = ED.id, gone = S.patterns.find(p => p.id === id) || {};
+    const ids = [gone.coverId, ...(gone.files || []).map(f => f.id), ...(gone.photos || []).map(f => f.id)].filter(Boolean);
+    closeEditor(); closeView(); S.patterns = S.patterns.filter(p => p.id !== id); render();
+    try { await S.db.doc("patterns/" + id).delete(); toast("Pattern deleted"); for (const x of new Set(ids)) S.assets?.delete(x).catch(() => {}); } catch (err) { writeFailed(err); }
+  }
+  else if (a === "save") savePattern();
+});
+
+function mergeThreads(list){
+  for (const t of list) {
+    const code = normCode(t.code); if (!code) continue;
+    if (ED.threads.some(x => x.subFor?.code === code)) continue; // already swapped out for a stash color
+    const ex = ED.threads.find(x => normCode(x.code) === code);
+    const d = dmc(code);
+    if (ex) { if (!ex.name && (t.name || d)) ex.name = t.name || d.name; if (d) ex.hex = d.hex; else if (!goodHex(ex.hex) && goodHex(t.hex)) ex.hex = t.hex; }
+    else ED.threads.push({ code, name: String(t.name || d?.name || "").slice(0, 60), skeins: Math.max(1, Math.round(Number(t.skeins) || 1)), hex: d?.hex || goodHex(t.hex) });
+  }
+  ED.threads.sort((a, b) => byCode(normCode(a.code) || "9999", normCode(b.code) || "9999"));
+}
+
+async function savePattern(){
+  const name = ED.name.trim();
+  if (!name) { ED.status = { kind: "err", text: "Give the pattern a name first." }; renderEditor(); $("#pName").focus(); return; }
+  const threads = []; const bad = [];
+  for (const t of ED.threads) {
+    if (!String(t.code).trim()) continue;
+    const code = normCode(t.code); if (!code) { bad.push(t.code); continue; }
+    const ex = threads.find(x => x.code === code);
+    if (ex) ex.skeins += Number(t.skeins) || 0;
+    else {
+      const row = { code, name: String(t.name || "").trim().slice(0, 60), skeins: Math.max(0, Math.round(Number(t.skeins) || 0)), hex: goodHex(t.hex) };
+      const o = t.subFor; if (o && normCode(o.code)) row.subFor = { code: normCode(o.code), name: String(o.name || "").slice(0, 60), hex: goodHex(o.hex) };
+      threads.push(row);
+    }
+  }
+  if (bad.length) { ED.status = { kind: "err", text: `These don't look like DMC numbers: ${bad.join(", ")}. Fix or remove them.` }; renderEditor(); return; }
+  threads.sort((a, b) => byCode(a.code, b.code));
+  const sw = Math.round(Number(ED.w) || 0), shh = Math.round(Number(ED.h) || 0);
+  const body = { name: name.slice(0, 120), active: ED.active, threads, stitchesW: sw > 0 ? sw : null, stitchesH: shh > 0 ? shh : null, updated: Date.now() };
+  const id = ED.id || ("p" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6));
+  ED.busy = true; ED.status = { text: "Saving…" }; renderEditor();
+  try {
+    const prev = S.patterns.find(p => p.id === id), keep = {};
+    if (prev) for (const k of ["coverId", "files", "photos", "preview", "created"]) if (prev[k] !== undefined) keep[k] = prev[k];
+    const extra = await uploadNewFiles(keep);
+    if (!ED) return;
+    await S.db.doc("patterns/" + id).set({ ...keep, ...extra, ...body, created: keep.created || Date.now() });
+    closeEditor(); toast(`Saved "${body.name}" with ${threads.length} colors`);
+  } catch (err) { ED.busy = false; renderEditor(); writeFailed(err); }
+}
+
+/* ---------- reading the floss key from a PDF (on the phone, no internet needed) ---------- */
+// Pattern PDFs list their threads in a key table: rows like "■  310  Black  1". We pull the text out of each page,
+// rebuild the rows, and keep the numbers that are real DMC colors. A row whose printed name agrees with the DMC
+// color table is certain; once a page has a few of those it's the key page, and its other named rows count too.
+const SOFT = new Set("very vy v light lt dark dk medium med md ultra ult ul pale bright deep dull and the of with".split(" "));
+const NOT_NAMES = /^(dmc|anchor|skeins?|strands?|stitch(es)?|full|half|quarter|back|backstitch|cross|french|knots?|symbol|number|name|colou?rs?|total|cotton|floss|thread|key|legend|page|used|in|x)$/;
+const wordsOf = s => String(s).toLowerCase().match(/[a-zà-ÿ]+/g) || [];
+const coreWords = name => wordsOf(name).filter(w => w.length >= 3 && !SOFT.has(w));
+const CODE_RE = /(?:^|[^A-Za-z0-9.,\/])(B5200|Blanc|White|Ecru|E\d{3,4}|\d{1,4})(?=$|[^A-Za-z0-9\/.,]|[.,](?!\d))/gi;
+const SHORT_DMC = /^([1-9]|[12]\d|3[0-5]|E\d{3,4}|B5200|Blanc|Ecru)$/;   // real DMC numbers the color table doesn't list
+
+async function pdfPageLines(pdf, n){
+  const c = await (await pdf.getPage(n)).getTextContent();
+  const items = c.items.filter(it => it.str && it.str.trim()).map(it => ({ x: it.transform[4], y: it.transform[5], h: Math.abs(it.height || it.transform[3]) || 8, s: it.str }));
+  if (!items.length) return [];
+  // Rows: table cells that wrap onto two lines are centred vertically, so a row's pieces sit a little above and below
+  // each other. Text closer together than most of a letter's height belongs to the same row.
+  const hs = items.map(i => i.h).sort((a, b) => a - b), gap = Math.max(2.5, hs[hs.length >> 1] * 0.85);
+  items.sort((a, b) => b.y - a.y);
+  const lines = []; let cur = null;
+  for (const it of items) {
+    if (cur && cur.last - it.y <= gap) { cur.items.push(it); cur.last = it.y; }
+    else { cur = { last: it.y, items: [it] }; lines.push(cur); }
+  }
+  return lines.map(l => l.items.sort((a, b) => (Math.round(a.x) - Math.round(b.x)) || (b.y - a.y)).map(i => i.s).join(" ").replace(/\s+/g, " ").trim()).filter(Boolean);
+}
+
+function parseFlossKey(pages){
+  const rows = [];
+  for (const pg of pages) {
+    const skeinPage = pg.lines.some(l => /skein/i.test(l));
+    for (const raw of pg.lines) {
+      const L = raw.replace(/\bDMC\s*[#:\-]?\s*(?=\d|B5200|E\d)/gi, "DMC ");
+      const cands = [];
+      for (const m of L.matchAll(CODE_RE)) {
+        const code = normCode(m[1]), at = m.index + m[0].length - m[1].length;
+        if (!code) continue;
+        // "White"/"Ecru" are codes only where they stand alone, not as part of a name like "Winter White" or "Snow White"
+        if (/^[a-z]/i.test(m[1]) && /[A-Za-zÀ-ÿ]\s*$/.test(L.slice(0, at))) continue;
+        if (cands.length && cands[cands.length - 1].code === code && /^[a-z]/i.test(m[1])) continue;   // "White  White" = code then name
+        cands.push({ code, at, len: m[1].length, word: /^[a-z]/i.test(m[1]) });
+      }
+      if (!cands.length) continue;
+      cands.forEach((c, i) => { c.seg = L.slice(c.at + c.len, i + 1 < cands.length ? cands[i + 1].at : L.length); c.names = wordsOf(c.seg).filter(w => w.length >= 3 && !NOT_NAMES.test(w)); });
+      rows.push({ page: pg.n, L, cands, skeinPage, only: cands.length === 1 });
+    }
+  }
+  // pass 1: the printed name matches the DMC table
+  const hits = {};
+  for (const r of rows) for (const c of r.cands) {
+    const d = dmc(c.code); if (!d) continue;
+    const cw = coreWords(d.name); if (!cw.length) continue;
+    const near = new Set(wordsOf(c.seg)), line = new Set(wordsOf(r.L));
+    if (cw.some(w => near.has(w)) || (r.only && cw.some(w => line.has(w)))) { c.ok = "sure"; hits[r.page] = (hits[r.page] || 0) + 1; }
+  }
+  // pass 2: on key pages, any DMC number followed by a color name
+  for (const r of rows) {
+    if ((hits[r.page] || 0) < 3) continue;
+    for (const c of r.cands) {
+      if (c.ok || !c.names.length || /^\s*(ct|count|strands?|for|x|in|inch|cm|mm|ply)\b/i.test(c.seg)) continue;
+      if (dmc(c.code)) c.ok = "likely";
+      // numbers the table doesn't know (DMC's newer 1–35) only count right after a chart symbol or the word DMC
+      else if (SHORT_DMC.test(c.code) && /(^|DMC\s*|[^\w\s.,:;()\-'"\/]\s*)$/i.test(r.L.slice(0, c.at))) c.ok = "likely";
+    }
+  }
+  const found = new Map();
+  for (const r of rows) r.cands.forEach((c, i) => {
+    if (!c.ok) return;
+    const d = dmc(c.code), next = r.cands[i + 1];
+    let skeins = 1;
+    if (r.skeinPage && next && !next.ok && /^\d{1,2}$/.test(next.code) && +next.code >= 1 && +next.code <= 20 && !next.names.length
+        && !/^\s*(strands?|ply|st\b|x\b)/i.test(next.seg)) skeins = +next.code;
+    const printed = c.seg.replace(/[^A-Za-zÀ-ÿ' \-]/g, " ").replace(/\s+/g, " ").trim().slice(0, 50);
+    const prev = found.get(c.code);
+    if (prev) { prev.skeins = Math.max(prev.skeins, skeins); return; }
+    found.set(c.code, { code: c.code, name: d?.name || printed, hex: d?.hex || null, skeins, page: r.page, sure: c.ok === "sure" });
+  });
+  return [...found.values()];
+}
+function findDesignSize(pages){
+  for (const pg of pages) for (const l of pg.lines) {
+    if (!/stitch|design|size|count|area|\bw\b/i.test(l)) continue;
+    const m = l.match(/(\d{2,4})\s*(?:w|wide|st(?:itche)?s?)?\s*[x×X*]\s*(\d{2,4})/);
+    if (m) { const w = +m[1], h = +m[2]; if (w >= 5 && h >= 5 && w <= 2000 && h <= 2000) return { w, h }; }
+  }
+  return null;
+}
+
+function loadScript(src){ return new Promise((ok, no) => { const s = document.createElement("script"); s.src = src; s.onload = ok; s.onerror = () => no(new Error("load " + src)); document.head.append(s); }); }
+let pdfReady = null;
+function loadPdfJs(){
+  return pdfReady ||= (async () => {
+    await loadScript("vendor/pdf.min.js");
+    window.pdfjsLib.GlobalWorkerOptions.workerSrc = "vendor/pdf.worker.min.js";
+    return window.pdfjsLib;
+  })().catch(e => { pdfReady = null; throw e; });
+}
+const openPdf = async data => (await loadPdfJs()).getDocument({ data, isEvalSupported: false, disableFontFace: true }).promise;
+
+async function readPdfThreads(pdf, label){
+  ED.busy = true;
+  const pages = []; let chars = 0;
+  for (let i = 1; i <= pdf.numPages; i++) {
+    if (!ED) return;
+    ED.status = { text: `Reading ${label}: page ${i} of ${pdf.numPages}…` }; renderEditor();
+    try { const lines = await pdfPageLines(pdf, i); chars += lines.join("").length; pages.push({ n: i, lines }); } catch (e) { console.warn("page", i, e); }
+  }
+  if (!ED) return;
+  ED.busy = false;
+  if (chars < 150) {
+    ED.typeOpen = true;
+    ED.status = { kind: "err", text: "This PDF is a scanned picture with no text in it, so its numbers can't be read. Type the DMC numbers from its key below. The PDF is still saved with the pattern." };
+    renderEditor(); return;
+  }
+  const list = parseFlossKey(pages);
+  const size = findDesignSize(pages);
+  if (size && !(Number(ED.w) > 0 && Number(ED.h) > 0)) { ED.w = size.w; ED.h = size.h; }
+  const before = ED.threads.length;
+  mergeThreads(list);
+  const added = ED.threads.length - before;
+  const unsure = list.filter(t => !t.sure).map(t => t.code);
+  const keyPages = [...new Set(list.map(t => t.page))].sort((a, b) => a - b);
+  if (!list.length) {
+    ED.typeOpen = true;
+    ED.status = { kind: "err", text: "Couldn't find a floss key in this PDF's text. The key may be printed as a picture. Type the DMC numbers from it below." };
+  } else {
+    ED.status = { kind: "ok", text: `Found ${list.length} DMC color${list.length > 1 ? "s" : ""} on page${keyPages.length > 1 ? "s" : ""} ${keyPages.join(", ")}${added !== list.length ? ` (${added} new)` : ""}. Check them against the pattern's key before saving.` +
+      (unsure.length ? ` Double-check ${unsure.join(", ")}: the printed name didn't match DMC's.` : "") + (size ? ` Design size ${size.w} × ${size.h} stitches.` : "") };
+  }
+  renderEditor();
+}
+
+$("#pdfInput").addEventListener("change", async e => {
+  const f = e.target.files[0]; e.target.value = ""; if (!f || !ED) return;
+  ED.busy = true; ED.status = { text: "Opening the PDF…" }; renderEditor();
+  try {
+    const pdf = await openPdf(new Uint8Array(await f.arrayBuffer()));
+    const pages = pdf.numPages;
+    if (!ED) return;
+    if (f.size <= 60 * 1024 * 1024) ED.newFiles.push({ blob: f, type: "application/pdf", kind: "pdf", name: f.name, pages });
+    else toast("This PDF is over 60 MB, so only its thread list will be saved, not the chart itself.");
+    if (!ED.coverBlob && !S.patterns.find(p => p.id === ED.id)?.coverId) { try { ED.coverBlob = await renderPageBlob(pdf, 1, 900); } catch {} }
+    if (!ED.name.trim()) ED.name = f.name.replace(/\.pdf$/i, "").replace(/[_-]+/g, " ").trim();
+    await readPdfThreads(pdf, "the PDF");
+  } catch (err) {
+    console.error(err);
+    if (ED) { ED.busy = false; ED.status = { kind: "err", text: /password/i.test(err?.name + err?.message) ? "This PDF is password-protected, so it can't be opened. Type the DMC numbers from its key instead." : "Couldn't open that PDF. Try downloading it again, or type the DMC numbers from its key." }; renderEditor(); }
+  }
+});
+$("#imgInput").addEventListener("change", async e => {
+  const files = [...e.target.files]; e.target.value = ""; if (!files.length || !ED) return;
+  let n = 0;
+  for (const f of files) {
+    try { const b = await shrink(f, 2400); if (!ED) return; ED.newFiles.push({ blob: b, type: "image/jpeg", kind: "image", name: f.name || "Photo" }); n++; if (!ED.coverBlob && !S.patterns.find(p => p.id === ED.id)?.coverId) ED.coverBlob = b; } catch {}
+  }
+  ED.typeOpen = true;
+  ED.status = n ? { kind: "ok", text: `${n} photo${n > 1 ? "s" : ""} will be saved with the pattern. Type the DMC numbers from the key below; names and colors fill in on their own.` }
+                : { kind: "err", text: "That picture couldn't be opened. Try a JPEG or PNG." };
+  renderEditor();
+  $("#typeCodes")?.focus();
+});
+
+/* ---------- files & pictures ---------- */
+const blobUrl = id => LocalStore.url(id);
+function loadImg(url){ return new Promise((ok, no) => { const im = new Image(); im.onload = () => ok(im); im.onerror = () => no(new Error("image")); im.src = url; }); }
+async function shrink(file, max){
+  const url = URL.createObjectURL(file);
+  try {
+    const im = await loadImg(url); const W = im.naturalWidth, H = im.naturalHeight, s = Math.min(1, max / Math.max(W, H));
+    const cv = document.createElement("canvas"); cv.width = Math.round(W * s); cv.height = Math.round(H * s);
+    cv.getContext("2d").drawImage(im, 0, 0, cv.width, cv.height);
+    return await new Promise((ok, no) => cv.toBlob(b => b ? ok(b) : no(new Error("encode")), "image/jpeg", .86));
+  } finally { URL.revokeObjectURL(url); }
+}
+async function pageCanvas(pdf, n, width){
+  const pg = await pdf.getPage(n); const v0 = pg.getViewport({ scale: 1 });
+  const vp = pg.getViewport({ scale: width / v0.width });
+  const cv = document.createElement("canvas"); cv.width = Math.round(vp.width); cv.height = Math.round(vp.height);
+  const c = cv.getContext("2d"); c.fillStyle = "#fff"; c.fillRect(0, 0, cv.width, cv.height);
+  await pg.render({ canvasContext: c, viewport: vp }).promise; return cv;
+}
+async function renderPageBlob(pdf, n, width){ const cv = await pageCanvas(pdf, n, width); return new Promise(r => cv.toBlob(r, "image/jpeg", .85)); }
+const pdfCache = new Map();
+function getPdf(id){
+  if (!pdfCache.has(id)) pdfCache.set(id, (async () => {
+    const lib = await loadPdfJs(); const res = await fetch(blobUrl(id)); if (!res.ok) throw new Error("fetch");
+    return lib.getDocument({ data: new Uint8Array(await res.arrayBuffer()), isEvalSupported: false, disableFontFace: true }).promise;
+  })().catch(e => { pdfCache.delete(id); throw e; }));
+  return pdfCache.get(id);
+}
+function assetFailed(e){
+  console.error(e);
+  toast(e?.code === "quota_or_state" ? "Your phone is out of space for Floss List. Delete some old photos or patterns first." : "Couldn't save that file. Try again.");
+}
+const wq = new Map();
+function queueWrite(id, data){
+  const next = (wq.get(id) || Promise.resolve()).then(() => S.db.doc("patterns/" + id).update(data)).catch(writeFailed);
+  wq.set(id, next); return next;
+}
+async function uploadNewFiles(keep){
+  const out = {};
+  if (!ED.newFiles.length && !ED.coverBlob) return out;
+  const files = [...(keep.files || [])]; let coverId = null;
+  for (const nf of ED.newFiles) {
+    ED.status = { text: `Saving ${nf.name}…` }; renderEditor();
+    try {
+      const r = await S.assets.upload(nf.blob, { type: nf.type });
+      files.push({ id: r.id, kind: nf.kind, name: String(nf.name).slice(0, 80), pages: nf.pages || null, added: Date.now() });
+      if (nf.blob === ED.coverBlob) coverId = r.id;
+    } catch (e) { assetFailed(e); }
+  }
+  if (files.length) out.files = files.slice(-40);
+  if (ED.coverBlob && !keep.coverId && !coverId) { try { coverId = (await S.assets.upload(ED.coverBlob, { type: "image/jpeg" })).id; } catch (e) { assetFailed(e); } }
+  if (coverId && !keep.coverId) out.coverId = coverId;
+  return out;
+}
+
+/* ---------- stitched preview ---------- */
+const FABRICS = [["White", "#f7f6f1"], ["Antique white", "#efe5cf"], ["Oatmeal", "#d8cab0"], ["Pale blue", "#cfdde7"], ["Black", "#1d1d21"]];
+function goodCrop(c){
+  if (!c || !(c.w > .02) || !(c.h > .02)) return { x: 0, y: 0, w: 1, h: 1 };
+  const x = Math.min(Math.max(0, +c.x || 0), .98), y = Math.min(Math.max(0, +c.y || 0), .98);
+  return { x, y, w: Math.min(c.w, 1 - x), h: Math.min(c.h, 1 - y) };
+}
+/* Reading a color chart: find the grid's spacing from the regular edges between squares,
+   then take each square's main color (the symbol printed on it is a small minority of its pixels). */
+const toHex = (r, g, b) => "#" + [r, g, b].map(v => Math.round(v).toString(16).padStart(2, "0")).join("");
+function edgeProfile(lum, w, h, alongX, a0, a1){
+  const n = alongX ? w : h, p = new Float32Array(n);
+  const lo = Math.max(0, Math.floor(a0)), hi = Math.min(alongX ? h : w, Math.ceil(a1)), span = Math.max(1, hi - lo);
+  if (alongX) { for (let y = lo; y < hi; y++) { const r = y * w; for (let x = 0; x < w - 1; x++) p[x] += Math.abs(lum[r + x + 1] - lum[r + x]); } }
+  else { for (let y = 0; y < h - 1; y++) { const r = y * w, r2 = r + w; for (let x = lo; x < hi; x++) p[y] += Math.abs(lum[r2 + x] - lum[r + x]); } }
+  for (let i = 0; i < n; i++) p[i] /= span;
+  return p;
+}
+function fitGrid(p){
+  const n = p.length; if (n < 60) return null;
+  let m = 0; for (const v of p) m += v; m /= n;
+  const maxLag = Math.min(120, Math.floor(n / 5)), ac = new Float32Array(maxLag + 2);
+  for (let l = 4; l <= maxLag + 1; l++) { let s = 0; for (let i = 0; i + l < n; i++) s += (p[i] - m) * (p[i + l] - m); ac[l] = s / (n - l); }
+  let top = 0; for (let l = 5; l <= maxLag; l++) top = Math.max(top, ac[l]);
+  if (top <= 0) return null;
+  let L = 0; for (let l = 5; l <= maxLag; l++) if (ac[l] >= .6 * top && ac[l] >= ac[l - 1] && ac[l] >= ac[l + 1]) { L = l; break; }
+  if (!L) return null;
+  let best = { s: -Infinity, P: L, ph: 0 };
+  for (let P = L - 1; P <= L + 1.001; P += .02) for (let ph = 0; ph < P; ph += .5) {
+    let s = 0, c = 0; for (let x = ph; x < n; x += P) { s += p[Math.round(x)] || 0; c++; }
+    s /= c; if (s > best.s) best = { s, P, ph };
+  }
+  const { P, ph } = best, xs = [];
+  for (let x = ph; x < n - 1; x += P) xs.push(x);
+  // how much stronger the edge is on each predicted line than halfway between lines
+  const ev = xs.map(x => { const a = p[Math.round(x)] || 0, b = p[Math.round(x - P / 2)] ?? a, c = p[Math.round(x + P / 2)] ?? a; return a - (b + c) / 2; });
+  const ref = [...ev].sort((a, b) => b - a)[Math.floor(ev.length * .1)] || 0;
+  if (ref <= 0) return null;
+  const th = ref * .25; let run = [0, -1], start = -1, last = -1;
+  for (let k = 0; k < ev.length; k++) if (ev[k] > th) {
+    if (start < 0 || k - last > 2) start = k;
+    last = k; if (k - start > run[1] - run[0]) run = [start, k];
+  }
+  const lines = xs.slice(run[0], run[1] + 1).map(Math.round);
+  return lines.length >= 6 ? { lines, start: lines[0], end: lines[lines.length - 1], P } : null;
+}
+function chartFromCanvas(cv, crop){
+  const W = cv.width, H = cv.height, c = goodCrop(crop);
+  const x0 = Math.round(c.x * W), y0 = Math.round(c.y * H), w = Math.max(10, Math.min(W - x0, Math.round(c.w * W))), h = Math.max(10, Math.min(H - y0, Math.round(c.h * H)));
+  const d = cv.getContext("2d", { willReadFrequently: true }).getImageData(x0, y0, w, h).data;
+  const lum = new Float32Array(w * h);
+  for (let i = 0, a = 0; i < w * h; i++, a += 4) lum[i] = .299 * d[a] + .587 * d[a + 1] + .114 * d[a + 2];
+  let gx = fitGrid(edgeProfile(lum, w, h, true, 0, h)); if (!gx) return null;
+  const gy = fitGrid(edgeProfile(lum, w, h, false, gx.start, gx.end)); if (!gy) return null;
+  gx = fitGrid(edgeProfile(lum, w, h, true, gy.start, gy.end)) || gx;
+  if (Math.abs(gx.P - gy.P) / Math.min(gx.P, gy.P) > .25) return null; // chart squares are square
+  const cols = gx.lines.length - 1, rows = gy.lines.length - 1;
+  if (cols < 5 || rows < 5) return null;
+  const grid = new Int16Array(cols * rows).fill(-1), pal = [], palLab = [];
+  let colored = 0;
+  for (let r = 0; r < rows; r++) for (let q = 0; q < cols; q++) {
+    const xa = gx.lines[q], xb = gx.lines[q + 1], ya = gy.lines[r], yb = gy.lines[r + 1];
+    const ix0 = Math.round(xa + (xb - xa) * .22), ix1 = Math.round(xb - (xb - xa) * .22), iy0 = Math.round(ya + (yb - ya) * .22), iy1 = Math.round(yb - (yb - ya) * .22);
+    const buckets = new Map(); let bestK = -1, bestN = 0;
+    for (let y = iy0; y < iy1; y++) for (let x = ix0; x < ix1; x++) {
+      const a = (y * w + x) * 4, key = (d[a] >> 4) << 8 | (d[a + 1] >> 4) << 4 | (d[a + 2] >> 4);
+      let b = buckets.get(key); if (!b) buckets.set(key, b = [0, 0, 0, 0]);
+      b[0]++; b[1] += d[a]; b[2] += d[a + 1]; b[3] += d[a + 2];
+      if (b[0] > bestN) { bestN = b[0]; bestK = key; }
+    }
+    const b = buckets.get(bestK); if (!b) continue;
+    const R = b[1] / b[0], G = b[2] / b[0], B = b[3] / b[0];
+    if (Math.min(R, G, B) > 222 && Math.max(R, G, B) - Math.min(R, G, B) < 24) continue; // empty square
+    colored++;
+    const Lb = rgbLab(R, G, B); let k = -1, kd = Infinity;
+    for (let j = 0; j < palLab.length; j++) { const dd = (palLab[j][0] - Lb[0]) ** 2 + (palLab[j][1] - Lb[1]) ** 2 + (palLab[j][2] - Lb[2]) ** 2; if (dd < kd) { kd = dd; k = j; } }
+    if ((kd > 30 || k < 0) && pal.length < 120) { k = pal.length; pal.push(toHex(R, G, B)); palLab.push(Lb); }
+    grid[r * cols + q] = k;
+  }
+  // trim empty rows and columns around the design
+  let c0 = cols, c1 = -1, r0 = rows, r1 = -1;
+  for (let r = 0; r < rows; r++) for (let q = 0; q < cols; q++) if (grid[r * cols + q] >= 0) { c0 = Math.min(c0, q); c1 = Math.max(c1, q); r0 = Math.min(r0, r); r1 = Math.max(r1, r); }
+  if (c1 < 0) return { colored: 0 };
+  const gw = c1 - c0 + 1, gh = r1 - r0 + 1, out = new Int16Array(gw * gh);
+  for (let r = 0; r < gh; r++) for (let q = 0; q < gw; q++) out[r * gw + q] = grid[(r + r0) * cols + q + c0];
+  return { gw, gh, grid: out, pal, colored };
+}
+function drawStitches(cv, grid, gw, gh, pal, fabric, cell){
+  cv.width = gw * cell; cv.height = gh * cell;
+  const c = cv.getContext("2d");
+  c.fillStyle = fabric; c.fillRect(0, 0, cv.width, cv.height);
+  if (cell >= 6) { // the little holes of the Aida weave
+    c.fillStyle = hexLab(fabric)[0] < 50 ? "rgba(255,255,255,.12)" : "rgba(0,0,0,.11)";
+    const r = Math.max(.7, cell * .08);
+    for (let y = 0; y <= gh; y++) for (let x = 0; x <= gw; x++) c.fillRect(x * cell - r, y * cell - r, r * 2, r * 2);
+  }
+  const paths = pal.map(() => new Path2D()), ins = cell * .2;
+  for (let y = 0, i = 0; y < gh; y++) for (let x = 0; x < gw; x++, i++) {
+    const k = grid[i]; if (k < 0) continue; const p = paths[k];
+    if (cell < 5) { p.rect(x * cell, y * cell, cell, cell); continue; }
+    const x0 = x * cell + ins, y0 = y * cell + ins, x1 = (x + 1) * cell - ins, y1 = (y + 1) * cell - ins;
+    p.moveTo(x0, y1); p.lineTo(x1, y0); p.moveTo(x0, y0); p.lineTo(x1, y1);
+  }
+  c.lineCap = "round"; c.lineWidth = cell * .32;
+  pal.forEach((h, k) => { if (cell < 5) { c.fillStyle = h; c.fill(paths[k]); } else { c.strokeStyle = h; c.stroke(paths[k]); } });
+  if (cell >= 8) { // a soft sheen along the top stitch
+    c.save(); c.translate(-cell * .04, -cell * .05); c.strokeStyle = "rgba(255,255,255,.18)"; c.lineWidth = cell * .08;
+    paths.forEach(p => c.stroke(p)); c.restore();
+  }
+}
+async function chartCanvas(f, page){
+  if (f.kind === "pdf") { const pdf = await getPdf(f.id); return pageCanvas(pdf, Math.min(Math.max(1, page || 1), pdf.numPages), 1800); }
+  const im = await loadImg(blobUrl(f.id)), s = Math.min(1, 2400 / Math.max(im.naturalWidth, im.naturalHeight));
+  const cv = document.createElement("canvas"); cv.width = Math.round(im.naturalWidth * s); cv.height = Math.round(im.naturalHeight * s);
+  cv.getContext("2d").drawImage(im, 0, 0, cv.width, cv.height); return cv;
+}
+// look through every saved page for the one with the most colored chart squares
+async function findChart(p, onProgress){
+  let best = null;
+  for (const f of p.files || []) {
+    let pages = 1;
+    if (f.kind === "pdf") { try { pages = Math.min(f.pages || (await getPdf(f.id)).numPages, 16); } catch { continue; } }
+    for (let n = 1; n <= pages; n++) {
+      onProgress?.(n, pages);
+      try {
+        const cv = await chartCanvas(f, n), r = chartFromCanvas(cv, null);
+        if (r && r.colored >= 20 && (!best || r.colored > best.res.colored)) best = { fileId: f.id, page: f.kind === "pdf" ? n : null, res: r, cv };
+      } catch {}
+      await new Promise(res => setTimeout(res, 0));
+    }
+  }
+  return best;
+}
+
+/* ---------- pattern view ---------- */
+let VW = null, ZM = null;
+const pv = $("#pview"), zm = $("#zoom");
+const curP = () => VW && S.patterns.find(p => p.id === VW.id);
+const viewSig = p => JSON.stringify([p.name, p.updated, p.active, p.coverId, (p.files || []).length, (p.photos || []).length, p.preview || null, p.stitchesW, p.stitchesH]);
+function openView(p){ VW = { id: p.id, tab: "chart", token: 0, cropping: false, sig: "" }; pv.hidden = false; document.body.style.overflow = "hidden"; renderView(); pv.scrollTop = 0; }
+function closeView(){ VW = null; pv.hidden = true; pv.innerHTML = ""; if (!ED) document.body.style.overflow = ""; }
+function renderView(){
+  const p = curP(); if (!p) return closeView();
+  VW.sig = viewSig(p);
+  const ts = p.threads || [], photos = p.photos || [];
+  const size = p.stitchesW > 0 && p.stitchesH > 0 ? `${p.stitchesW} × ${p.stitchesH} stitches · ${in1(p.stitchesW / 14)} × ${in1(p.stitchesH / 14)} in on 14ct` : "size not set";
+  pv.innerHTML = `<div class="wrap"><header><button class="btn ghost" data-v="close">‹ Back</button><h2 class="vt">${esc(p.name)}</h2>${S.canWrite ? `<button class="btn" data-v="edit">Edit</button>` : "<span></span>"}</header>
+    <div class="hero">${p.coverId ? `<img src="${blobUrl(p.coverId)}" alt="Cover of ${esc(p.name)}" data-v="zoomcover">` : `<div class="noimg">No picture yet.${S.assets ? " Attach the pattern PDF or a photo under Chart." : ""}</div>`}</div>
+    <div class="vmeta"><span>${ts.length} colors · ${esc(size)}</span><button class="toggle" data-v="toggle" aria-pressed="${p.active ? "true" : "false"}" ${S.canWrite ? "" : "disabled"}><span>${p.active ? "Shopping" : "Off"}</span><span class="tr"></span></button></div>
+    <div class="seg" role="tablist">${[["chart", "Chart"], ["preview", "Stitched preview"], ["photos", `My photos${photos.length ? ` (${photos.length})` : ""}`]].map(([k, l]) => `<button role="tab" data-v="tab" data-k="${k}" aria-selected="${VW.tab === k}">${l}</button>`).join("")}</div>
+    <div id="vbody"></div></div>`;
+  renderVBody();
+}
+function renderVBody(){
+  const p = curP(), vb = $("#vbody"); if (!p || !vb) return;
+  const tok = ++VW.token;
+  if (VW.tab === "chart") renderChartTab(p, vb, tok);
+  else if (VW.tab === "preview") renderPreviewTab(p, vb, tok);
+  else renderPhotosTab(p, vb);
+}
+function renderChartTab(p, vb, tok){
+  const files = p.files || [];
+  const attach = S.assets ? `<div class="vbar"><label class="btn" for="attachInput">+ Attach PDF or photos</label><span class="note" style="margin:0">Adds the chart without re-reading the threads.</span></div>` : "";
+  if (!files.length) { vb.innerHTML = attach + `<div class="empty"><h2>No chart saved yet</h2><p>Attach the pattern PDF or photos of the chart pages to read them here while you stitch. Tap a page to zoom in.</p></div>`; return; }
+  const tiles = [];
+  for (const f of files) {
+    if (f.kind === "pdf") { const n = Math.min(f.pages || 1, 80); for (let i = 1; i <= n; i++) tiles.push(`<button class="tile" data-v="zoomfile" data-f="${esc(f.id)}" data-p="${i}"><canvas data-f="${esc(f.id)}" data-p="${i}" width="3" height="4"></canvas><span>${esc(f.name)} · p${i}</span></button>`); }
+    else tiles.push(`<button class="tile" data-v="zoomfile" data-f="${esc(f.id)}"><img src="${blobUrl(f.id)}" alt="" loading="lazy"><span>${esc(f.name)}</span></button>`);
+  }
+  vb.innerHTML = attach + `<div class="tiles">${tiles.join("")}</div>`;
+  (async () => {
+    for (const cv of vb.querySelectorAll("canvas[data-p]")) {
+      if (!VW || tok !== VW.token) return;
+      try {
+        const pdf = await getPdf(cv.dataset.f); const pg = await pdf.getPage(+cv.dataset.p);
+        const v0 = pg.getViewport({ scale: 1 }), vp = pg.getViewport({ scale: 220 * (devicePixelRatio || 1) / v0.width });
+        cv.width = Math.round(vp.width); cv.height = Math.round(vp.height);
+        await pg.render({ canvasContext: cv.getContext("2d"), viewport: vp }).promise;
+      } catch { const d = document.createElement("div"); d.className = "noimg"; d.textContent = "Can't show this page"; cv.replaceWith(d); }
+    }
+  })();
+}
+async function renderPreviewTab(p, vb, tok){
+  const pr = p.preview || {}, fabric = goodHex(pr.fabric) || FABRICS[0][1], files = p.files || [];
+  vb.innerHTML = `<div class="pvctl">
+      <div class="rowc">Fabric ${FABRICS.map(([n, h]) => `<button class="fab" style="background:${h}" title="${n}" aria-label="${n} fabric" aria-pressed="${h === fabric}" data-v="fabric" data-h="${h}"></button>`).join("")}</div>
+      <div class="rowc" id="pvSrcRow"></div></div>
+    <div class="pvwrap" id="pvWrap"><p class="note">Stitching your preview…</p></div><div class="note" id="pvNote"></div>`;
+  const wrap = $("#pvWrap"), live = () => VW && tok === VW.token;
+  if (!files.length) { wrap.innerHTML = `<p class="note">The preview is stitched square by square from the pattern's color chart. Attach the pattern PDF under Chart first.</p>`; return; }
+  let src = pr.src && files.some(f => f.id === pr.src.fileId) ? pr.src : null, found = null;
+  if (!src) {
+    const sig = files.map(f => f.id).join();
+    if (VW.autoTried?.sig === sig) found = VW.autoTried.best;
+    else {
+      wrap.innerHTML = `<p class="note" id="pvProg">Looking for the color chart…</p>`;
+      found = await findChart(p, (n, N) => { const e = $("#pvProg"); if (e && live()) e.textContent = `Looking for the color chart… page ${n} of ${N}`; });
+      if (!live()) return;
+      VW.autoTried = { sig, best: found };
+    }
+    if (!found) { wrap.innerHTML = `<p class="note">Couldn't find a color chart in the saved files. The preview needs a chart drawn with colored squares; black-and-white symbol charts can't be turned into a preview yet. If the pattern has a color chart page, open it under Chart and tap "Use for stitched preview".</p>`; return; }
+    src = { fileId: found.fileId, page: found.page };
+    patchPreview(p, { src, crop: null });
+  }
+  const f = files.find(x => x.id === src.fileId);
+  const label = f.kind === "pdf" ? `page ${src.page || 1} of ${f.name}` : f.name;
+  $("#pvSrcRow").innerHTML = `<span>From ${esc(label)}</span>${S.canWrite ? `<button class="btn" data-v="crop">${VW.cropping ? "Cancel crop" : "Crop to the chart"}</button><button class="btn ghost" data-v="autofind">Find the chart again</button>` : ""}`;
+  const ckey = `${src.fileId}#${src.page || 1}`;
+  if (VW.pageCv?.key !== ckey) {
+    if (found?.cv) VW.pageCv = { key: ckey, cv: found.cv };
+    else {
+      wrap.innerHTML = `<p class="note">Reading the chart…</p>`;
+      try { const cv = await chartCanvas(f, src.page); if (!live()) return; VW.pageCv = { key: ckey, cv }; }
+      catch { if (live()) wrap.innerHTML = `<p class="note">Couldn't open that page. Check your connection and try again.</p>`; return; }
+    }
+  }
+  if (VW.cropping) return renderCropper(p, VW.pageCv.cv);
+  const crop = pr.crop ? goodCrop(pr.crop) : null, rkey = ckey + "|" + JSON.stringify(crop);
+  if (VW.chart?.key !== rkey) VW.chart = { key: rkey, res: chartFromCanvas(VW.pageCv.cv, crop) };
+  const res = VW.chart.res;
+  if (!res || res.colored < 10) { wrap.innerHTML = `<p class="note">Couldn't find colored chart squares on ${esc(label)}. Tap "Crop to the chart" and drag a box around just the grid, or pick another page under Chart. Black-and-white symbol charts can't be turned into a preview yet.</p>`; return; }
+  Object.assign(VW, { grid: res.grid, gw: res.gw, gh: res.gh, pal: res.pal, fabric });
+  const dpr = devicePixelRatio || 1, avail = Math.max(200, wrap.clientWidth - 20);
+  const cell = Math.max(2, Math.min(16, Math.floor(avail * dpr / res.gw)));
+  const cv = document.createElement("canvas"); drawStitches(cv, res.grid, res.gw, res.gh, res.pal, fabric, cell);
+  cv.style.width = Math.min(avail, res.gw * cell / dpr) + "px"; cv.dataset.v = "zoompv";
+  wrap.replaceChildren(cv);
+  const fabName = (FABRICS.find(x => x[1] === fabric) || FABRICS[0])[0].toLowerCase();
+  const sizeBtn = S.canWrite && !(p.stitchesW > 0) ? ` <button class="btn" data-v="usesize" data-w="${res.gw}" data-h="${res.gh}" style="margin-top:6px">Save ${res.gw} × ${res.gh} as the design size</button>` : "";
+  $("#pvNote").innerHTML = `${esc(`Stitched square by square from the color chart: ${res.gw} × ${res.gh} stitches in ${res.pal.length} colors on ${fabName} Aida. Backstitches, french knots and part stitches aren't shown.`)}${crop ? "" : " If it picked up extra squares, such as the color key, crop to just the chart."} Tap to zoom.${sizeBtn}`;
+}
+function renderCropper(p, img){
+  const wrap = $("#pvWrap"), W = img.naturalWidth || img.width, H = img.naturalHeight || img.height;
+  const dpr = devicePixelRatio || 1, maxW = Math.max(200, wrap.clientWidth - 20), sc = Math.min(maxW / W, 520 / H, 1.5);
+  const cv = document.createElement("canvas"); cv.width = Math.round(W * sc * dpr); cv.height = Math.round(H * sc * dpr);
+  cv.style.width = Math.round(W * sc) + "px"; cv.getContext("2d").drawImage(img, 0, 0, cv.width, cv.height);
+  const box = document.createElement("div"); box.className = "cropbox"; const rect = document.createElement("div"); rect.className = "rect"; box.append(cv, rect);
+  let d = VW.cropDraft = goodCrop(p.preview?.crop), start = null;
+  const place = () => Object.assign(rect.style, { left: d.x * 100 + "%", top: d.y * 100 + "%", width: d.w * 100 + "%", height: d.h * 100 + "%" });
+  const frac = e => { const r = box.getBoundingClientRect(); return [Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)), Math.min(1, Math.max(0, (e.clientY - r.top) / r.height))]; };
+  box.addEventListener("pointerdown", e => { e.preventDefault(); box.setPointerCapture(e.pointerId); start = frac(e); d = VW.cropDraft = { x: start[0], y: start[1], w: 0, h: 0 }; place(); });
+  box.addEventListener("pointermove", e => { if (!start) return; const [fx, fy] = frac(e); d = VW.cropDraft = { x: Math.min(start[0], fx), y: Math.min(start[1], fy), w: Math.abs(fx - start[0]), h: Math.abs(fy - start[1]) }; place(); });
+  box.addEventListener("pointerup", () => { start = null; });
+  place(); wrap.replaceChildren(box);
+  $("#pvNote").innerHTML = `<p style="margin:0 0 8px">Drag a box around just the chart grid, leaving out the title, margins and color key.</p><div class="rowc"><button class="btn primary" data-v="cropsave">Save crop</button><button class="btn" data-v="cropall">Use the whole page</button></div>`;
+}
+function renderPhotosTab(p, vb){
+  const photos = (p.photos || []).slice().reverse();
+  vb.innerHTML = (S.assets ? `<div class="vbar"><label class="btn primary" for="photoInput">+ Add photos</label></div>` : "") +
+    (photos.length ? `<div class="tiles photos">${photos.map(ph => `<button class="tile" data-v="zoomphoto" data-id="${esc(ph.id)}"><img src="${blobUrl(ph.id)}" alt="Progress photo" loading="lazy"><span>${esc(new Date(ph.added || Date.now()).toLocaleDateString())}</span></button>`).join("")}</div>`
+      : `<div class="empty"><h2>No progress photos yet</h2><p>Take photos of your work as you go. They stay with this pattern, newest first.</p></div>`);
+}
+function patchPreview(p, part){
+  p.preview = { ...(p.preview || {}), ...part }; VW.sig = viewSig(p);
+  if (S.canWrite && S.db) queueWrite(p.id, { preview: part });
+}
+pv.addEventListener("click", e => {
+  const b = e.target.closest("[data-v]"); if (!b) return;
+  const v = b.dataset.v, p = curP(); if (!p) return;
+  if (v === "close") closeView();
+  else if (v === "edit") openEditor(p);
+  else if (v === "toggle") { if (!S.canWrite) return; p.active = !p.active; queueWrite(p.id, { active: p.active }); render(); renderView(); }
+  else if (v === "tab") { VW.tab = b.dataset.k; VW.cropping = false; renderView(); }
+  else if (v === "zoomcover") openZoom({ kind: "img", url: blobUrl(p.coverId), label: "Cover" });
+  else if (v === "zoomfile") {
+    const f = (p.files || []).find(x => x.id === b.dataset.f); if (!f) return;
+    if (f.kind === "pdf") openZoom({ kind: "pdf", fileId: f.id, name: f.name, page: +b.dataset.p || 1, pages: f.pages || 1 });
+    else openZoom({ kind: "img", url: blobUrl(f.id), label: f.name, fileId: f.id });
+  }
+  else if (v === "zoomphoto") openZoom({ kind: "img", url: blobUrl(b.dataset.id), label: "Progress photo", photoId: b.dataset.id });
+  else if (v === "zoompv") { if (VW.grid) openZoom({ kind: "preview", label: "Stitched preview" }); }
+  else if (v === "fabric") { patchPreview(p, { fabric: b.dataset.h }); renderVBody(); }
+  else if (v === "crop") { VW.cropping = !VW.cropping; renderVBody(); }
+  else if (v === "autofind") { patchPreview(p, { src: null, crop: null }); VW.autoTried = null; VW.cropping = false; renderVBody(); }
+  else if (v === "usesize") { const w = +b.dataset.w, h = +b.dataset.h; if (w > 0 && h > 0) { p.stitchesW = w; p.stitchesH = h; queueWrite(p.id, { stitchesW: w, stitchesH: h }); renderView(); toast(`Design size set to ${w} × ${h} stitches`); } }
+  else if (v === "cropsave") { const c = VW.cropDraft; patchPreview(p, { crop: c && c.w > .02 && c.h > .02 ? c : null }); VW.cropping = false; renderVBody(); }
+  else if (v === "cropall") { patchPreview(p, { crop: null }); VW.cropping = false; renderVBody(); }
+});
+
+/* ---------- full-screen zoom ---------- */
+const ZOOMS = [1, 1.5, 2, 3, 4];
+function openZoom(o){ ZM = { zoom: 1, ...o }; zm.hidden = false; renderZoom(); }
+function closeZoom(){ ZM = null; zm.hidden = true; zm.innerHTML = ""; }
+function renderZoom(){
+  const pdf = ZM.kind === "pdf";
+  const label = pdf ? `${ZM.name} · page ${ZM.page} of ${ZM.pages}` : ZM.label;
+  let foot = "";
+  if (S.canWrite && (pdf || ZM.fileId)) foot = `<button data-z="usepv">Use for stitched preview</button>`;
+  if (ZM.photoId && S.assets) foot = ZM.confirm ? `<span>Delete this photo for good?</span><button class="warn" data-z="delyes">Delete</button><button data-z="delno">Keep</button>` : `<button data-z="delask">Delete photo</button>`;
+  zm.innerHTML = `<div class="zbar"><button data-z="close" aria-label="Close">✕</button><span class="zt">${esc(label)}</span>
+    ${pdf ? `<button data-z="prev" aria-label="Previous page" ${ZM.page <= 1 ? "disabled" : ""}>‹</button><button data-z="next" aria-label="Next page" ${ZM.page >= ZM.pages ? "disabled" : ""}>›</button>` : ""}
+    <button data-z="out" aria-label="Zoom out">−</button><button data-z="in" aria-label="Zoom in">+</button></div>
+    <div class="zbody" id="zbody"><p style="text-align:center;opacity:.7">Loading…</p></div><div class="zfoot">${foot}</div>`;
+  drawZoom();
+}
+async function drawZoom(){
+  const body = $("#zbody"); if (!body || !ZM) return;
+  const tok = ZM.tok = (ZM.tok || 0) + 1, dpr = devicePixelRatio || 1, W = Math.max(200, body.clientWidth - 16) * ZM.zoom;
+  try {
+    if (ZM.kind === "pdf") {
+      const pdf = await getPdf(ZM.fileId); const pg = await pdf.getPage(ZM.page); const v0 = pg.getViewport({ scale: 1 });
+      const s = Math.min(W * dpr / v0.width, Math.sqrt(16e6 / (v0.width * v0.height)));
+      const vp = pg.getViewport({ scale: s }); const cv = document.createElement("canvas");
+      cv.width = Math.round(vp.width); cv.height = Math.round(vp.height); cv.style.width = Math.round(W) + "px";
+      const c = cv.getContext("2d"); c.fillStyle = "#fff"; c.fillRect(0, 0, cv.width, cv.height);
+      await pg.render({ canvasContext: c, viewport: vp }).promise;
+      if (ZM && tok === ZM.tok) body.replaceChildren(cv);
+    } else if (ZM.kind === "img") {
+      const im = new Image(); im.alt = ZM.label || ""; im.src = ZM.url; im.style.width = Math.round(W) + "px"; body.replaceChildren(im);
+    } else if (ZM.kind === "preview" && VW?.grid) {
+      const cell = Math.max(2, Math.min(Math.floor(W * dpr / VW.gw), Math.floor(7000 / Math.max(VW.gw, VW.gh))));
+      const cv = document.createElement("canvas"); drawStitches(cv, VW.grid, VW.gw, VW.gh, VW.pal, VW.fabric, cell);
+      cv.style.width = Math.round(VW.gw * cell / dpr) + "px"; body.replaceChildren(cv);
+    }
+  } catch { if (ZM && tok === ZM.tok) body.innerHTML = `<p style="text-align:center;opacity:.7">Couldn't show this. Check your connection and try again.</p>`; }
+}
+zm.addEventListener("click", e => {
+  const b = e.target.closest("[data-z]"); if (!b || !ZM) return;
+  const z = b.dataset.z, p = curP();
+  if (z === "close") closeZoom();
+  else if (z === "in" || z === "out") { const i = ZOOMS.indexOf(ZM.zoom); ZM.zoom = ZOOMS[Math.max(0, Math.min(ZOOMS.length - 1, i + (z === "in" ? 1 : -1)))]; renderZoom(); }
+  else if (z === "prev" || z === "next") { ZM.page = Math.max(1, Math.min(ZM.pages, ZM.page + (z === "next" ? 1 : -1))); renderZoom(); }
+  else if (z === "usepv" && p) {
+    patchPreview(p, { src: ZM.kind === "pdf" ? { fileId: ZM.fileId, page: ZM.page } : { fileId: ZM.fileId }, crop: null });
+    closeZoom(); VW.tab = "preview"; VW.cropping = false; renderView(); toast("The stitched preview now uses this page.");
+  }
+  else if (z === "delask") { ZM.confirm = true; renderZoom(); }
+  else if (z === "delno") { ZM.confirm = false; renderZoom(); }
+  else if (z === "delyes" && p) {
+    const id = ZM.photoId; closeZoom();
+    p.photos = (p.photos || []).filter(x => x.id !== id); renderView();
+    queueWrite(p.id, { photos: p.photos }).then(() => S.assets?.delete(id).catch(() => {}));
+    toast("Photo deleted");
+  }
+});
+document.addEventListener("keydown", e => { if (e.key !== "Escape") return; if (ZM) closeZoom(); else if (VW && !ED) closeView(); });
+
+$("#photoInput").addEventListener("change", async e => {
+  const files = [...e.target.files]; e.target.value = ""; const p = curP();
+  if (!files.length || !p || !S.assets) return;
+  toast(`Saving ${files.length} photo${files.length > 1 ? "s" : ""}…`);
+  const added = [];
+  for (const f of files) { try { const blob = await shrink(f, 2000); const r = await S.assets.upload(blob, { type: "image/jpeg" }); added.push({ id: r.id, added: Date.now() }); } catch (err) { assetFailed(err); } }
+  if (!added.length) return;
+  const cur = S.patterns.find(x => x.id === p.id) || p;
+  cur.photos = [...(cur.photos || []), ...added];
+  queueWrite(p.id, { photos: cur.photos }); toast(`Added ${added.length} photo${added.length > 1 ? "s" : ""}`);
+  if (VW?.id === p.id) { VW.tab = "photos"; renderView(); }
+});
+$("#attachInput").addEventListener("change", async e => {
+  const files = [...e.target.files]; e.target.value = ""; const p = curP();
+  if (!files.length || !p || !S.assets) return;
+  toast("Saving to the pattern…");
+  const add = []; let cover = p.coverId || null;
+  for (const f of files) {
+    try {
+      if (f.type === "application/pdf" || /\.pdf$/i.test(f.name)) {
+        if (f.size > 60 * 1024 * 1024) { toast(`${f.name} is over 60 MB, so it wasn't saved.`); continue; }
+        let pages = null;
+        try {
+          const pdf = await openPdf(new Uint8Array(await f.arrayBuffer()));
+          pages = pdf.numPages;
+          if (!cover) cover = (await S.assets.upload(await renderPageBlob(pdf, 1, 900), { type: "image/jpeg" })).id;
+        } catch {}
+        const r = await S.assets.upload(f, { type: "application/pdf" });
+        add.push({ id: r.id, kind: "pdf", name: f.name.slice(0, 80), pages, added: Date.now() });
+      } else {
+        const r = await S.assets.upload(await shrink(f, 2400), { type: "image/jpeg" });
+        add.push({ id: r.id, kind: "image", name: (f.name || "Photo").slice(0, 80), added: Date.now() });
+        if (!cover) cover = r.id;
+      }
+    } catch (err) { assetFailed(err); }
+  }
+  if (!add.length) return;
+  const cur = S.patterns.find(x => x.id === p.id) || p;
+  cur.files = [...(cur.files || []), ...add].slice(-40); if (cover) cur.coverId = cover;
+  queueWrite(p.id, { files: cur.files, ...(cover ? { coverId: cover } : {}) });
+  toast(`Added ${add.length} file${add.length > 1 ? "s" : ""}`);
+  if (VW?.id === p.id) renderView();
+});
+
+/* ---------- backup & settings ---------- */
+const lastBackup = () => { try { return Number(localStorage.getItem("fl-backup")) || 0; } catch { return 0; } };
+const backupDue = () => S.patterns.length > 0 && Date.now() - lastBackup() > 30 * 864e5 && Date.now() - (Number(localStorage.getItem("fl-nudge")) || 0) > 3 * 864e5;
+const isInstalled = () => matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+const isIOS = () => /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+let installEvt = null;
+addEventListener("beforeinstallprompt", e => { e.preventDefault(); installEvt = e; if (SET) renderSettings(); });
+let SET = null;
+const mb = n => n < 1048576 ? `${Math.max(1, Math.round(n / 1024))} KB` : `${(n / 1048576).toFixed(1)} MB`;
+function openSettings(){ SET = { busy: false, msg: null, restore: null, usage: null }; $("#settings").hidden = false; document.body.style.overflow = "hidden"; renderSettings();
+  LocalStore.usage().then(u => { if (SET) { SET.usage = u; renderSettings(); } }).catch(() => {}); }
+function closeSettings(){ SET = null; $("#settings").hidden = true; document.body.style.overflow = (ED || VW) ? "hidden" : ""; }
+function renderSettings(){
+  const u = SET.usage, lb = lastBackup(), m = SET.msg;
+  const install = isInstalled() ? "" : `<div class="card"><h3>Put it on the home screen</h3>
+    ${installEvt ? `<p>Installs Floss List like a normal app. It opens full screen and works without internet.</p><div class="btns"><button class="btn primary" data-s="install">Install app</button></div>`
+      : isIOS() ? `<p>In Safari, tap the Share button <b>⎋</b>, then <b>Add to Home Screen</b>. Use the app from the home screen icon from then on: on iPhone, Safari and the home screen app keep separate copies of your lists.</p>`
+      : `<p>Open your browser's menu (⋮) and choose <b>Install app</b> or <b>Add to Home screen</b>. It then opens full screen and works without internet.</p>`}</div>`;
+  $("#settings").innerHTML = `<div class="wrap"><header><button class="btn ghost" data-s="close">‹ Back</button><h2>Backup &amp; settings</h2><span style="width:60px"></span></header>
+    ${m ? `<div class="status ${m.kind || ""}">${esc(m.text)}</div>` : ""}
+    <div class="card"><h3>Where your lists live</h3><p>Everything is saved on this phone only: ${S.patterns.length} pattern${S.patterns.length === 1 ? "" : "s"}, ${Object.values(S.stash).filter(s => s.skeins > 0).length} stash colors${u ? `, ${u.files} saved file${u.files === 1 ? "" : "s"} (${mb(u.bytes)})` : ""}. Nothing is sent anywhere.${u && u.persisted === false && !isInstalled() ? " Add the app to your home screen so the phone doesn't clear it to save space." : ""}</p></div>
+    <div class="card"><h3>Backup</h3><p>${lb ? `Last backup ${new Date(lb).toLocaleDateString()}.` : "No backup yet."} A backup is one file with every pattern, PDF, photo and your stash. Keep it in Files, Google Drive, or email it to yourself.</p>
+      <div class="btns"><button class="btn primary" data-s="backup" ${SET.busy ? "disabled" : ""}>Save a backup</button><label class="btn" for="restoreInput">Restore from a backup</label></div>
+      ${SET.restore ? `<div class="status err" style="margin:12px 0 0">Replace everything on this phone with the backup from ${esc(new Date(SET.restore.obj.exported || Date.now()).toLocaleDateString())}? It has ${SET.restore.patterns} pattern${SET.restore.patterns === 1 ? "" : "s"}. What's here now will be gone.
+        <div class="btns" style="margin-top:8px"><button class="btn danger" data-s="restoreYes">Replace</button><button class="btn ghost" data-s="restoreNo">Cancel</button></div></div>` : ""}</div>
+    ${install}
+    <p class="note">Floss List · works offline · DMC colors are approximate on screen.</p></div>`;
+}
+async function saveBackup(){
+  SET.busy = true; SET.msg = { text: "Packing up your patterns…" }; renderSettings();
+  try {
+    const blob = await LocalStore.exportBackup();
+    const name = `floss-list-backup-${new Date().toISOString().slice(0, 10)}.json`;
+    const file = new File([blob], name, { type: "application/json" });
+    let shared = false;
+    if (navigator.canShare?.({ files: [file] })) {
+      try { await navigator.share({ files: [file], title: "Floss List backup" }); shared = true; }
+      catch (e) { if (e?.name === "AbortError") { SET.busy = false; SET.msg = null; renderSettings(); return; } }
+    }
+    if (!shared) { const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; document.body.append(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 4000); }
+    try { localStorage.setItem("fl-backup", Date.now()); } catch {}
+    if (SET) { SET.msg = { kind: "ok", text: `Backup saved (${mb(blob.size)}).` }; }
+  } catch (e) { console.error(e); if (SET) SET.msg = { kind: "err", text: "Couldn't make the backup. Try again." }; }
+  if (SET) { SET.busy = false; renderSettings(); }
+}
+$("#restoreInput").addEventListener("change", async e => {
+  const f = e.target.files[0]; e.target.value = ""; if (!f || !SET) return;
+  try {
+    const obj = JSON.parse(await f.text());
+    if (obj?.app !== "floss-list" || typeof obj.docs !== "object") throw new Error("not a backup");
+    const patterns = Object.keys(obj.docs).filter(k => k.startsWith("patterns/")).length;
+    SET.restore = { obj, patterns };
+    if (!S.patterns.length && !Object.keys(S.stash).length) return doRestore();
+    SET.msg = null;
+  } catch { SET.msg = { kind: "err", text: "That file isn't a Floss List backup." }; }
+  renderSettings();
+});
+async function doRestore(){
+  const r = SET.restore; SET.restore = null; SET.busy = true; SET.msg = { text: "Restoring…" }; renderSettings();
+  try {
+    pdfCache.clear();
+    const res = await LocalStore.importBackup(r.obj);
+    SET.msg = { kind: "ok", text: `Restored ${res.patterns} pattern${res.patterns === 1 ? "" : "s"} and ${res.files} file${res.files === 1 ? "" : "s"}.` };
+    SET.usage = await LocalStore.usage().catch(() => null);
+  } catch (e) { console.error(e); SET.msg = { kind: "err", text: "Couldn't restore that backup. Nothing was changed if this happened right away; otherwise try again." }; }
+  SET.busy = false; renderSettings();
+}
+$("#openSettings").addEventListener("click", openSettings);
+$("#settings").addEventListener("click", async e => {
+  const b = e.target.closest("[data-s]"); if (!b) return;
+  const a = b.dataset.s;
+  if (a === "close") closeSettings();
+  else if (a === "backup") saveBackup();
+  else if (a === "restoreYes") doRestore();
+  else if (a === "restoreNo") { SET.restore = null; renderSettings(); }
+  else if (a === "install" && installEvt) { installEvt.prompt(); try { await installEvt.userChoice; } catch {} installEvt = null; renderSettings(); }
+});
+document.addEventListener("click", e => { if (e.target.closest('[data-act="settings"]')) try { localStorage.setItem("fl-nudge", Date.now()); } catch {} }, true);
+
+/* ---------- boot ---------- */
+if ("serviceWorker" in navigator && /^https?:$/.test(location.protocol)) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(e => console.warn("offline mode unavailable", e)));
+render();
+(async () => {
+  try { await LocalStore.init(); }
+  catch (e) { console.error(e); S.loaded = true; render(); return; }
+  S.assets = LocalStore.assets;
+  const db = LocalStore.db;
+  S.db = db;
+  let gotP = false, gotS = false;
+  const done = () => { if (gotP && gotS) S.loaded = true; };
+  db.collection("patterns").onSnapshot(snap => {
+    S.patterns = snap.docs.map(d => ({ id: d.id, ...d.data(), threads: (d.data().threads || []).map(t => ({ ...t })) }));
+    if (!snap.metadata.fromCache) gotP = true; done(); render();
+  }, () => { gotP = true; done(); render(); });
+  db.collection("stash").onSnapshot(snap => {
+    const next = {};
+    for (const d of snap.docs) { const v = d.data(); if (v?.code) next[v.code] = { code: v.code, skeins: Number(v.skeins) || 0, name: v.name || "", hex: v.hex || null }; }
+    for (const [c, n] of pendingStash) next[c] = { ...(next[c] || { code: c, name: "", hex: null }), skeins: n };
+    S.stash = next;
+    if (!snap.metadata.fromCache) gotS = true; done(); render();
+  }, () => { gotS = true; done(); render(); });
+})();
+})();
+</script>
+</body>
+</html>
