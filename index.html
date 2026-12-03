@@ -425,8 +425,11 @@ const dmc = c => DMC[c] ? { name: DMC[c][0], hex: DMC[c][1] } : null;
 
 /* ---------- version ---------- */
 // Keep APP_VERSION in step with VERSION in sw.js. Newest first; shown as "What's new" after an update.
-const APP_VERSION = "1.2.0";
+const APP_VERSION = "1.2.1";
 const CHANGES = [
+  { v: "1.2.1", items: [
+    "Fixed: picking a fabric color in the stitched preview now sticks instead of switching back to white"
+  ] },
   { v: "1.2.0", items: [
     "A fresh, warmer look throughout",
     "Stash is now a color wall grouped by color family, with a hue strip to jump around",
@@ -683,7 +686,7 @@ function renderPatterns(){
     h += `<div class="empty stitched"><h2>Add your first pattern</h2><p>Pick the pattern PDF and the app reads the DMC numbers from its floss key. For paper charts, snap a photo and type the numbers. You can fix anything before saving.</p><p><button class="btn primary" data-act="new">Add a pattern</button></p><p class="note">Moving over from the old version? Tap the gear at the top to restore a backup.</p></div>`;
   } else if (S.patterns.length) {
     if (backupDue()) h += `<div class="nudge"><span>${lastBackup() ? "It's been a while since your last backup." : "Your patterns are only on this phone. Save a backup in case it's lost."}</span><button class="btn" data-act="settings">Back up</button></div>`;
-    const ps = [...S.patterns].sort((a, b) => (b.active - a.active) || a.name.localeCompare(b.name));
+    const ps = [...S.patterns].sort((a, b) => (b.active - a.active) || String(a.name || "").localeCompare(String(b.name || "")));
     h += `<div class="pcards">` + ps.map(p => {
       const ts = p.threads || [], r = ts.length ? readiness(p) : null;
       const badge = !ts.length ? `<span class="pill">No threads yet</span>` : !r.missing.length ? `<span class="pill ok">Ready to start</span>` : `<span class="pill">${plural(r.missing.length, "color")} to get</span>`;
@@ -1650,7 +1653,9 @@ function renderPhotosTab(p, vb){
 }
 function patchPreview(p, part){
   p.preview = { ...(p.preview || {}), ...part }; VW.sig = viewSig(p);
-  if (S.canWrite && S.db) queueWrite(p.id, { preview: part });
+  // Save the whole preview object: the store's update() is a shallow merge, so a partial
+  // { preview: { fabric } } would wipe the saved chart page and crop (and vice versa).
+  if (S.canWrite && S.db) queueWrite(p.id, { preview: { ...p.preview } });
 }
 pv.addEventListener("click", e => {
   const b = e.target.closest("[data-v]"); if (!b) return;
