@@ -108,7 +108,7 @@ details.covered summary::-webkit-details-marker{display:none}
 /* tab bar */
 nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--surface);border-top:1px solid var(--line);
   padding-bottom:env(safe-area-inset-bottom,0px);padding-left:max(0px,env(safe-area-inset-left,0px));padding-right:max(0px,env(safe-area-inset-right,0px))}
-nav.tabs .in{max-width:640px;margin:0 auto;display:grid;grid-template-columns:repeat(3,1fr);height:var(--tabh)}
+nav.tabs .in{max-width:640px;margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr);height:var(--tabh)}
 nav.tabs button{border:0;background:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:12px;font-weight:600;color:var(--muted)}
 nav.tabs button svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8}
 nav.tabs button[aria-current="page"]{color:var(--accent)}
@@ -220,6 +220,30 @@ label.btn{cursor:pointer}
 .card .btns{display:flex;gap:8px;flex-wrap:wrap}
 .nudge{display:flex;gap:10px;align-items:center;justify-content:space-between;background:var(--accent-soft);border-radius:12px;padding:10px 12px;margin:0 0 12px;font-size:13px}
 .ac{display:flex;gap:6px;flex-wrap:wrap;margin:-6px 0 12px}
+/* suggestions, tips, updates */
+.tip{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:start;background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:12px;padding:10px 6px 10px 12px;margin:0 0 12px;font-size:13.5px}
+.tip svg.bulb{width:20px;height:20px;stroke:var(--accent);fill:none;stroke-width:1.8;margin-top:1px}
+.tip b{color:var(--ink)}
+.tip .x{border:0;background:none;color:var(--muted);font-size:20px;line-height:1;width:32px;height:28px}
+.tip.new{border-left-color:var(--ok)}
+.tip ul{margin:6px 0 0;padding-left:18px}
+.idea{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:10px}
+.idea h3{font-size:15px;font-weight:600;margin:0 0 4px;font-family:var(--body)}
+.idea p{margin:0;font-size:13px;color:var(--muted)}
+.idea .chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.idea .btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.idea .btn{padding:7px 12px;font-size:13px}
+.ok-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--ok);margin-right:6px;vertical-align:middle}
+.ready{font-size:13px;margin:-6px 2px 12px;color:var(--muted)}
+.ready b{color:var(--ok)}
+details.tips{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:0 0 14px;font-size:13.5px}
+details.tips summary{cursor:pointer;font-weight:600}
+details.tips table{width:100%;border-collapse:collapse;margin-top:8px;font-size:13px}
+details.tips td{padding:5px 4px;border-top:1px solid var(--line);vertical-align:top}
+details.tips td:first-child{color:var(--muted);white-space:nowrap;width:40%}
+.updbar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--tabh) + 12px + env(safe-area-inset-bottom,0px));z-index:45;background:var(--ink);color:var(--bg);border-radius:12px;padding:8px 8px 8px 14px;display:flex;gap:10px;align-items:center;font-size:14px;width:max-content;max-width:calc(100% - 24px);box-shadow:0 6px 24px rgba(0,0,0,.25)}
+.updbar button{border:0;border-radius:9px;padding:7px 12px;font-weight:700;background:var(--accent);color:var(--accent-ink)}
+.updbar button.later{background:none;color:var(--bg);opacity:.7;padding:7px 6px}
 @media (max-width:420px){ .erow,.ehead{grid-template-columns:26px 70px 1fr 52px 28px} .summary .stat b{font-size:20px} }
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -230,6 +254,7 @@ label.btn{cursor:pointer}
     <div><h1 id="viewTitle">Shopping list</h1><p class="sub" id="viewSub">Loading your patterns…</p></div>
     <div class="headr"><div id="headAction"></div><button class="gear" id="openSettings" aria-label="Backup and settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></div>
   </header>
+  <div id="notice"></div>
   <main id="view"></main>
 </div>
 
@@ -237,7 +262,9 @@ label.btn{cursor:pointer}
   <button data-tab="shop" aria-current="page"><svg viewBox="0 0 24 24"><path d="M5 7h14l-1.2 11.2a2 2 0 0 1-2 1.8H8.2a2 2 0 0 1-2-1.8z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg><span>Shop<span class="badge" id="shopBadge" hidden></span></span></button>
   <button data-tab="patterns"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 9.3h16M4 14.6h16M9.3 4v16M14.6 4v16"/></svg><span>Patterns</span></button>
   <button data-tab="stash"><svg viewBox="0 0 24 24"><path d="M7 4h10v3H7zM7 17h10v3H7z"/><path d="M8.5 7v10M15.5 7v10"/><path d="M8.5 9.5c2.3 1 4.7-1 7 0M8.5 12.5c2.3 1 4.7-1 7 0M8.5 15c2.3 1 4.7-1 7 0"/></svg><span>Stash</span></button>
+  <button data-tab="ideas"><svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.6 10.8c.6.5 1 1.2 1.1 2l.1.7h4.8l.1-.7c.1-.8.5-1.5 1.1-2A6 6 0 0 0 12 3z"/></svg><span>Ideas<span class="badge" id="ideasBadge" hidden></span></span></button>
 </div></nav>
+<div class="updbar" id="updbar" hidden><span>A new version of Floss List is ready.</span><button class="later" id="updLater">Later</button><button id="updNow">Update</button></div>
 
 <div class="sheet" id="pview" hidden></div>
 <div class="sheet" id="sheet" hidden></div>
@@ -262,6 +289,25 @@ const CHECK = '<svg viewBox="0 0 24 24" fill="none" stroke-width="3" stroke-line
 const S = { tab: "shop", patterns: [], stash: {}, loaded: false, offline: false, db: null, assets: null, canWrite: true, query: "", recent: new Set(), storeErr: null };
 const DMC = window.DMC || {};
 const dmc = c => DMC[c] ? { name: DMC[c][0], hex: DMC[c][1] } : null;
+
+/* ---------- version ---------- */
+// Keep APP_VERSION in step with VERSION in sw.js. Newest first; shown as "What's new" after an update.
+const APP_VERSION = "1.1.0";
+const CHANGES = [
+  { v: "1.1.0", items: [
+    "New Ideas tab: patterns you can start today or are 1–3 colors away from, with stash swaps",
+    "Shopping suggestions: colors that finish another pattern, colors running low, colors worth keeping on hand",
+    "Stash insights: your most-used colors, colors no pattern uses, and look-alikes that are easy to mix up",
+    "Stitching tips on every pattern: strands, needle and fabric size for your Aida count",
+    "Skein estimates from stitch counts when a pattern's key lists stitches instead of skeins",
+    "Updates arrive on their own: tap Update when the app says a new version is ready",
+  ] },
+  { v: "1.0.0", items: ["First standalone version: works offline, everything stays on your phone"] },
+];
+const cmpVer = (a, b) => { const x = String(a).split(".").map(Number), y = String(b).split(".").map(Number); for (let i = 0; i < 3; i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) - (y[i] || 0); return 0; };
+let SEEN_VER = null; try { SEEN_VER = localStorage.getItem("fl-ver"); } catch {}
+const lastSeenVersion = () => SEEN_VER;
+function markVersionSeen(){ SEEN_VER = APP_VERSION; try { localStorage.setItem("fl-ver", APP_VERSION); } catch {} }
 try { const t = localStorage.getItem("fl-tab"); if (t) S.tab = t; } catch {}
 
 /* ---------- DMC code helpers ---------- */
@@ -371,7 +417,10 @@ function render(){
   if (ED) { const sb = $("#subsBox"); if (sb) sb.innerHTML = subsHTML(); }
   if (VW) { const p = curP(); if (!p) { if (S.loaded) closeView(); } else if (viewSig(p) !== VW.sig) renderView(); }
   if (!S.db && S.loaded) return renderNoDb();
-  ({ shop: renderShop, patterns: renderPatterns, stash: renderStash })[S.tab]();
+  const ib = $("#ideasBadge"), ready = S.patterns.filter(p => (p.threads || []).length && !readiness(p).missing.length).length;
+  ib.hidden = !ready; ib.textContent = ready;
+  renderNotice();
+  (({ shop: renderShop, patterns: renderPatterns, stash: renderStash, ideas: renderIdeas })[S.tab] || renderShop)();
 }
 
 function renderNoDb(){
@@ -398,6 +447,7 @@ function renderShop(){
       <div class="stat"><b>${buy.length}</b><span>colors to buy</span></div>
       <div class="stat"><b>${skeins}</b><span>skeins total</span></div>
       <div class="stat"><b>${covered.length}</b><span>already in stash</span></div></div>`;
+    for (const m of shopIdeas(buy).slice(0, 1)) h += `<div class="tip">${BULB}<div>${m.extra.length ? `Add ${m.extra.map(c => `<b>${esc(c)}</b>`).join(" and ")} and <b>${esc(m.p.name)}</b> is ready too.` : `This list already covers everything <b>${esc(m.p.name)}</b> needs.`} <button class="btn" style="padding:4px 10px;margin-top:6px" data-act="toggle" data-id="${esc(m.p.id)}">Add it to the list</button></div><span></span></div>`;
     if (buy.length) {
       h += `<div class="list">` + buy.map(n => {
         const i = info[n.code] || {}; const done = S.recent.has(n.code);
@@ -469,6 +519,154 @@ function renderStash(){
   if (si && S._refocus) { si.focus(); si.setSelectionRange(si.value.length, si.value.length); S._refocus = false; }
 }
 
+/* ---------- suggestions ---------- */
+const BULB = `<svg class="bulb" viewBox="0 0 24 24"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.6 10.8c.6.5 1 1.2 1.1 2l.1.7h4.8l.1-.7c.1-.8.5-1.5 1.1-2A6 6 0 0 0 12 3z"/></svg>`;
+const hiddenTips = () => { try { return new Set(JSON.parse(localStorage.getItem("fl-tips") || "[]")); } catch { return new Set(); } };
+function hideTip(id){ const s = hiddenTips(); s.add(id); try { localStorage.setItem("fl-tips", JSON.stringify([...s])); } catch {} }
+const tipHTML = (id, html, cls = "") => hiddenTips().has(id) ? "" : `<div class="tip ${cls}">${BULB}<div>${html}</div><button class="x" data-act="hidetip" data-id="${esc(id)}" aria-label="Hide this tip">×</button></div>`;
+const chip = (code, extra = "") => { const i = threadInfo()[code] || dmc(code) || {}; return `<span class="chip" title="${esc(i.name || "")}">${swatch(i.hex || null)}${esc(code)}${extra}</span>`; };
+const plural = (n, w) => `${n} ${w}${n === 1 ? "" : "s"}`;
+
+// what a pattern still needs from the stash (stash isn't reserved per pattern: each pattern is checked on its own)
+function readiness(p){
+  const codes = new Set((p.threads || []).map(t => t.code)), info = threadInfo(), missing = [];
+  for (const t of p.threads || []) {
+    const need = Math.max(1, Number(t.skeins) || 0), have = S.stash[t.code]?.skeins || 0;
+    if (have >= need) continue;
+    const hex = info[t.code]?.hex || goodHex(t.hex);
+    const sub = have === 0 && hex ? stashMatches(hex, codes)[0] : null;
+    missing.push({ code: t.code, short: need - have, have, sub: sub && sub.d < 10 ? sub : null });
+  }
+  return { missing, total: codes.size };
+}
+function usageCounts(){
+  const n = {};
+  for (const p of S.patterns) for (const c of new Set((p.threads || []).map(t => t.code))) n[c] = (n[c] || 0) + 1;
+  return n;
+}
+
+const TAB_TIPS = {
+  shop: "<b>At the store:</b> the list is sorted by DMC number, the way the racks are. Tap the box as each one goes in your basket and it moves into your stash.",
+  patterns: "<b>Adding patterns:</b> pick the pattern PDF and the floss key is read for you. For paper charts, snap a photo and type the numbers. Switch a pattern on to put its threads on the shopping list.",
+  stash: "<b>Counting your stash:</b> type the numbers on your bobbins, separated by spaces. Each number adds one skein; type it twice for two. Use − and + to fix counts.",
+  ideas: "<b>Ideas</b> looks across all your patterns and your stash: what you could start today, what to pick up next time you shop, and colors worth knowing about.",
+};
+const DAILY = [
+  "Separate floss one strand at a time, then put the strands back together. They lie flatter and cover better.",
+  "Start from the middle of the chart and the middle of the fabric, so the design ends up centered.",
+  "For an even number of strands, use a loop start: fold one long strand in half and catch the loop on the back. No knot needed.",
+  "Keep your thread about 18 in (45 cm) long. Longer pieces fray and tangle before you use them up.",
+  "Let the needle dangle every so often so the floss untwists itself.",
+  "Make all your top stitches go the same direction. It's what makes cross stitch look smooth.",
+  "Wind floss onto numbered bobbins as soon as you buy it, so the label never goes missing.",
+  "Stitch color by color in small areas, or row by row (\"parking\") for big confetti-heavy charts.",
+  "Highlight stitched squares on a copy of the chart so you never lose your place.",
+  "Wash finished work in cool water with a little gentle soap, roll it in a towel, and press face down on a fluffy towel.",
+  "A hoop or frame keeps tension even. Take the work out of the hoop when you stop for the day to avoid hoop marks.",
+  "Backstitch last, after all the cross stitches are done, usually with one strand.",
+  "Dark fabric is easier to stitch with a light under it or a white cloth on your lap.",
+  "Skip carrying thread more than 3 squares across the back on light fabric; it shows through.",
+  "Buy every skein of a big background color at once. Dye lots can differ slightly between batches.",
+  "Bind the fabric edges with masking tape or a zigzag stitch before you start so they don't fray.",
+];
+const FABRIC = { 11: ["3 strands", "size 22 tapestry"], 14: ["2 strands", "size 24 tapestry"], 16: ["2 strands", "size 24–26 tapestry"], 18: ["1–2 strands (2 for full coverage)", "size 26 tapestry"], 20: ["1–2 strands", "size 26–28 tapestry"], 22: ["1 strand", "size 28 tapestry"] };
+let PREF_CT = 14; try { PREF_CT = Number(localStorage.getItem("fl-ct")) || 14; } catch {}
+function patternTips(p){
+  const f = FABRIC[PREF_CT] || FABRIC[14], w = p.stitchesW, h = p.stitchesH;
+  const size = w > 0 && h > 0 ? `${in1(w / PREF_CT)} × ${in1(h / PREF_CT)} in` : "set the design size under Edit";
+  const cut = w > 0 && h > 0 ? `${half(w / PREF_CT + 2 * MARGIN)} × ${half(h / PREF_CT + 2 * MARGIN)} in (${MARGIN} in extra each side)` : "—";
+  return `<details class="tips"><summary>Stitching tips for this pattern</summary>
+    <div class="marginrow">Fabric <select id="vCt">${AIDA.map(c => `<option value="${c}" ${c === PREF_CT ? "selected" : ""}>${c}ct Aida</option>`).join("")}</select></div>
+    <table><tr><td>Finished size</td><td>${esc(size)}</td></tr><tr><td>Cut fabric to</td><td>${esc(cut)}</td></tr>
+    <tr><td>Cross stitch</td><td>${f[0]}</td></tr><tr><td>Backstitch</td><td>1 strand (2 for bold outlines)</td></tr><tr><td>Needle</td><td>${f[1]}</td></tr>
+    ${PREF_CT <= 11 ? `<tr><td>Floss</td><td>Larger stitches use more thread: buy an extra skein of the main colors.</td></tr>` : ""}
+    ${PREF_CT >= 18 ? `<tr><td>Good to know</td><td>Fine fabric is easier with a magnifier and good daylight.</td></tr>` : ""}</table></details>`;
+}
+
+function renderNotice(){
+  const n = $("#notice"); let h = "";
+  const prev = lastSeenVersion();
+  if (prev && cmpVer(APP_VERSION, prev) > 0 && !hiddenTips().has("new-" + APP_VERSION)) {
+    const items = CHANGES.filter(c => cmpVer(c.v, prev) > 0).flatMap(c => c.items).slice(0, 6);
+    h += `<div class="tip new">${BULB}<div><b>Updated to version ${APP_VERSION}.</b> What's new:<ul>${items.map(i => `<li>${esc(i)}</li>`).join("")}</ul></div><button class="x" data-act="hidetip" data-id="new-${APP_VERSION}" aria-label="Hide">×</button></div>`;
+  }
+  if (!h && S.loaded && TAB_TIPS[S.tab]) h += tipHTML("tab-" + S.tab, TAB_TIPS[S.tab]);
+  n.innerHTML = h;
+}
+
+// shown on the Shop tab: buying a little more finishes another pattern
+function shopIdeas(buy){
+  const buyCodes = new Set(buy.map(b => b.code)), out = [];
+  for (const p of S.patterns) {
+    if (p.active || !(p.threads || []).length) continue;
+    const miss = readiness(p).missing.map(m => m.code);
+    if (!miss.length) continue;
+    const extra = miss.filter(c => !buyCodes.has(c));
+    if (!extra.length) out.push({ p, extra, d: 0 });
+    else if (extra.length <= 2 && extra.length < miss.length) out.push({ p, extra, d: extra.length });
+  }
+  out.sort((a, b) => a.d - b.d);
+  return out.slice(0, 3);
+}
+
+function renderIdeas(){
+  setHead("Ideas", "Suggestions from your patterns and stash");
+  const info = threadInfo(), uses = usageCounts();
+  const ownCodes = Object.values(S.stash).filter(s => s.skeins > 0).map(s => s.code);
+  let h = "";
+  if (!S.patterns.length && !ownCodes.length) {
+    $("#view").innerHTML = `<div class="empty"><h2>Nothing to suggest yet</h2><p>Add a pattern or two and the colors you own. Ideas will show what you can start, what to buy next, and more.</p><p><button class="btn primary" data-act="new">Add a pattern</button></p></div>` + dailyTip();
+    return;
+  }
+  // 1. what to stitch next
+  const rs = S.patterns.filter(p => (p.threads || []).length).map(p => ({ p, r: readiness(p) }));
+  const ready = rs.filter(x => !x.r.missing.length), almost = rs.filter(x => x.r.missing.length && x.r.missing.length <= 3).sort((a, b) => a.r.missing.length - b.r.missing.length);
+  h += `<div class="sectionhead"><h2>What to stitch next</h2></div>`;
+  if (!ready.length && !almost.length) h += `<p class="note" style="margin:0 2px 8px">No pattern is close yet: each one needs 4 or more colors you don't have.</p>`;
+  for (const { p } of ready) h += `<div class="idea"><h3><span class="ok-dot"></span>${esc(p.name)}</h3><p>Ready to start: your stash has all ${plural((p.threads || []).length, "color")}.</p><div class="btns"><button class="btn" data-act="view" data-id="${esc(p.id)}">Open pattern</button></div></div>`;
+  for (const { p, r } of almost.slice(0, 5)) {
+    const allSwap = r.missing.every(m => m.sub);
+    h += `<div class="idea"><h3>${esc(p.name)}</h3><p>${r.missing.length === 1 ? "Just 1 color" : `${r.missing.length} colors`} short${allSwap ? `, or start today by swapping in stash colors` : ""}:</p>
+      <div class="chips">${r.missing.map(m => chip(m.code, m.have ? ` <small>+${m.short}</small>` : "") + (m.sub ? `<span class="note" style="margin:0;align-self:center">→ ${esc(m.sub.code)} ${matchLabel(m.sub.d)}</span>` : "")).join("")}</div>
+      <div class="btns">${p.active ? `<span class="note" style="margin:0;align-self:center">On your shopping list</span>` : `<button class="btn primary" data-act="toggle" data-id="${esc(p.id)}">Add to shopping list</button>`}${allSwap ? `<button class="btn" data-act="edit" data-id="${esc(p.id)}">Swap colors</button>` : ""}<button class="btn ghost" data-act="view" data-id="${esc(p.id)}">Open</button></div></div>`;
+  }
+  // 2. smarter shopping
+  const { buy } = shopping(), more = shopIdeas(buy);
+  const low = ownCodes.filter(c => S.stash[c].skeins === 1 && (uses[c] || 0) >= 2).sort((a, b) => uses[b] - uses[a]).slice(0, 8);
+  const popular = Object.keys(uses).filter(c => uses[c] >= 3 && !(S.stash[c]?.skeins > 0) && !buy.some(b => b.code === c)).sort((a, b) => uses[b] - uses[a]).slice(0, 8);
+  const est = S.patterns.flatMap(p => (p.threads || []).filter(t => t.stitches > 0).map(t => ({ p, t }))).sort((a, b) => b.t.stitches - a.t.stitches)[0];
+  if (more.length || low.length || popular.length || buy.length) h += `<div class="sectionhead"><h2>Smarter shopping</h2></div>`;
+  if (buy.length) h += `<div class="idea"><h3>Your list: ${plural(buy.length, "color")}, ${plural(buy.reduce((a, b) => a + b.missing, 0), "skein")}</h3><p>For ${S.patterns.filter(p => p.active).map(p => esc(p.name)).join(", ")}.</p><div class="btns"><button class="btn" data-act="gotab" data-tab="shop">See the list</button></div></div>`;
+  for (const m of more) h += `<div class="idea"><h3>${m.extra.length ? `Add ${plural(m.extra.length, "more color")} and ${esc(m.p.name)} is ready too` : `Your list already covers ${esc(m.p.name)}`}</h3>
+      <p>${m.extra.length ? "Everything else it needs is on your list or in your stash." : "Every color it's missing is already on your shopping list."}</p>${m.extra.length ? `<div class="chips">${m.extra.map(c => chip(c)).join("")}</div>` : ""}
+      <div class="btns"><button class="btn primary" data-act="toggle" data-id="${esc(m.p.id)}">Add it to the list</button></div></div>`;
+  if (low.length) h += `<div class="idea"><h3>Running low</h3><p>You have just 1 skein of these, and 2 or more of your patterns use them.</p><div class="chips">${low.map(c => chip(c, ` <small>×${uses[c]}</small>`)).join("")}</div></div>`;
+  if (popular.length) h += `<div class="idea"><h3>Worth having on hand</h3><p>Used in 3 or more of your patterns, and not in your stash yet.</p><div class="chips">${popular.map(c => chip(c, ` <small>×${uses[c]}</small>`)).join("")}</div></div>`;
+  if (est) h += `<div class="idea"><h3>Biggest color: ${esc(est.t.code)} in ${esc(est.p.name)}</h3><p>About ${est.t.stitches.toLocaleString()} stitches, roughly ${plural(skeinsFor(est.t.stitches, 14), "skein")} on 14ct${skeinsFor(est.t.stitches, 11) > skeinsFor(est.t.stitches, 14) ? ` or ${plural(skeinsFor(est.t.stitches, 11), "skein")} on 11ct` : ""}. Buy them together so the dye lot matches.</p></div>`;
+  // 3. stash insights
+  if (ownCodes.length) {
+    const unused = ownCodes.filter(c => !uses[c]).sort(byCode);
+    const top = Object.keys(uses).sort((a, b) => uses[b] - uses[a] || byCode(a, b)).filter(c => uses[c] >= 2).slice(0, 8);
+    const pairs = [];
+    const withHex = ownCodes.filter(c => info[c]?.hex);
+    for (let i = 0; i < withHex.length && pairs.length < 6; i++) for (let j = i + 1; j < withHex.length && pairs.length < 6; j++)
+      if (deltaE(info[withHex[i]].hex, info[withHex[j]].hex) < 3.5) pairs.push([withHex[i], withHex[j]]);
+    h += `<div class="sectionhead"><h2>Stash insights</h2><span class="eyebrow">${plural(ownCodes.length, "color")} · ${plural(ownCodes.reduce((a, c) => a + S.stash[c].skeins, 0), "skein")}</span></div>`;
+    if (top.length) h += `<div class="idea"><h3>Your most-used colors</h3><p>How many of your patterns use each. A green dot means you own it.</p><div class="chips">${top.map(c => chip(c, ` <small>×${uses[c]}</small>${S.stash[c]?.skeins > 0 ? `<span class="ok-dot" style="margin:0 0 0 4px"></span>` : ""}`)).join("")}</div></div>`;
+    if (unused.length) h += `<div class="idea"><h3>${plural(unused.length, "color")} not in any pattern</h3><p>Good candidates for small projects, or for swapping in when a pattern is missing a color.</p><div class="chips">${unused.slice(0, 24).map(c => chip(c)).join("")}${unused.length > 24 ? `<span class="note" style="margin:0">+${unused.length - 24} more</span>` : ""}</div></div>`;
+    if (pairs.length) h += `<div class="idea"><h3>Easy to mix up</h3><p>These look almost the same. Keep them on clearly labeled bobbins.</p><div class="chips">${pairs.map(([a, b]) => `${chip(a)}${chip(b)}<span style="width:8px"></span>`).join("")}</div></div>`;
+  }
+  h += dailyTip();
+  $("#view").innerHTML = h;
+}
+let tipOffset = 0;
+function dailyTip(){
+  const i = (Math.floor(Date.now() / 864e5) + tipOffset) % DAILY.length;
+  return `<div class="sectionhead"><h2>Tip of the day</h2><button class="btn ghost" data-act="nexttip">Another tip</button></div><div class="idea"><p style="color:var(--ink);font-size:14px">${esc(DAILY[i])}</p></div>`;
+}
+// about 1,800 full stitches per skein with 2 strands on 14ct; bigger squares use proportionally more, plus 10% for starts and ends
+const skeinsFor = (stitches, ct) => Math.max(1, Math.ceil(stitches * 1.1 / (1800 * ct / 14)));
+
 /* ---------- toast ---------- */
 let toastTimer;
 function toast(msg, undo){
@@ -519,6 +717,9 @@ document.addEventListener("click", async e => {
   const act = b.dataset.act, code = b.dataset.code;
   if (act === "new") openEditor(null);
   else if (act === "settings") openSettings();
+  else if (act === "hidetip") { hideTip(b.dataset.id); if (b.dataset.id.startsWith("new-")) markVersionSeen(); renderNotice(); }
+  else if (act === "gotab") { S.tab = b.dataset.tab; try { localStorage.setItem("fl-tab", S.tab); } catch {} window.scrollTo(0, 0); render(); }
+  else if (act === "nexttip") { tipOffset++; renderIdeas(); }
   else if (act === "edit") openEditor(S.patterns.find(p => p.id === b.dataset.id));
   else if (act === "view") { const p = S.patterns.find(x => x.id === b.dataset.id); if (p) openView(p); }
   else if (act === "toggle") {
@@ -550,6 +751,11 @@ document.addEventListener("submit", e => {
   for (const c of codes) setStash(c, (S.stash[c]?.skeins || 0) + 1);
   toast(`Added ${codes.length} skein${codes.length > 1 ? "s" : ""} to your stash`);
   $("#quickCodes").value = "";
+});
+document.addEventListener("change", e => {
+  if (e.target.id !== "vCt") return;
+  PREF_CT = Number(e.target.value) || 14; try { localStorage.setItem("fl-ct", PREF_CT); } catch {}
+  const d = e.target.closest("details"); if (d) { const tmp = document.createElement("div"); const p = curP(); if (p) { tmp.innerHTML = patternTips(p); tmp.firstElementChild.open = true; d.replaceWith(tmp.firstElementChild); } }
 });
 document.addEventListener("input", e => { if (e.target.id === "stashSearch") { S.query = e.target.value; S._refocus = true; renderStash(); } });
 
@@ -685,7 +891,7 @@ function mergeThreads(list){
     const ex = ED.threads.find(x => normCode(x.code) === code);
     const d = dmc(code);
     if (ex) { if (!ex.name && (t.name || d)) ex.name = t.name || d.name; if (d) ex.hex = d.hex; else if (!goodHex(ex.hex) && goodHex(t.hex)) ex.hex = t.hex; }
-    else ED.threads.push({ code, name: String(t.name || d?.name || "").slice(0, 60), skeins: Math.max(1, Math.round(Number(t.skeins) || 1)), hex: d?.hex || goodHex(t.hex) });
+    else ED.threads.push({ code, name: String(t.name || d?.name || "").slice(0, 60), skeins: Math.max(1, Math.round(Number(t.skeins) || 1)), hex: d?.hex || goodHex(t.hex), ...(t.stitches > 0 ? { stitches: Math.round(t.stitches) } : {}) });
   }
   ED.threads.sort((a, b) => byCode(normCode(a.code) || "9999", normCode(b.code) || "9999"));
 }
@@ -701,6 +907,7 @@ async function savePattern(){
     if (ex) ex.skeins += Number(t.skeins) || 0;
     else {
       const row = { code, name: String(t.name || "").trim().slice(0, 60), skeins: Math.max(0, Math.round(Number(t.skeins) || 0)), hex: goodHex(t.hex) };
+      if (t.stitches > 0) row.stitches = Math.round(t.stitches);
       const o = t.subFor; if (o && normCode(o.code)) row.subFor = { code: normCode(o.code), name: String(o.name || "").slice(0, 60), hex: goodHex(o.hex) };
       threads.push(row);
     }
@@ -752,6 +959,7 @@ function parseFlossKey(pages){
   const rows = [];
   for (const pg of pages) {
     const skeinPage = pg.lines.some(l => /skein/i.test(l));
+    const stitchCol = pg.lines.some(l => /\bstitch(es| count)\b/i.test(l) && /\b(dmc|symbol|colou?r|name|floss)\b/i.test(l));
     for (const raw of pg.lines) {
       const L = raw.replace(/\bDMC\s*[#:\-]?\s*(?=\d|B5200|E\d)/gi, "DMC ");
       const cands = [];
@@ -765,7 +973,7 @@ function parseFlossKey(pages){
       }
       if (!cands.length) continue;
       cands.forEach((c, i) => { c.seg = L.slice(c.at + c.len, i + 1 < cands.length ? cands[i + 1].at : L.length); c.names = wordsOf(c.seg).filter(w => w.length >= 3 && !NOT_NAMES.test(w)); });
-      rows.push({ page: pg.n, L, cands, skeinPage, only: cands.length === 1 });
+      rows.push({ page: pg.n, L, cands, skeinPage, stitchCol, only: cands.length === 1 });
     }
   }
   // pass 1: the printed name matches the DMC table
@@ -790,13 +998,17 @@ function parseFlossKey(pages){
   for (const r of rows) r.cands.forEach((c, i) => {
     if (!c.ok) return;
     const d = dmc(c.code), next = r.cands[i + 1];
-    let skeins = 1;
+    let skeins = 1, fromSkeinCol = false;
     if (r.skeinPage && next && !next.ok && /^\d{1,2}$/.test(next.code) && +next.code >= 1 && +next.code <= 20 && !next.names.length
-        && !/^\s*(strands?|ply|st\b|x\b)/i.test(next.seg)) skeins = +next.code;
+        && !/^\s*(strands?|ply|st\b|x\b)/i.test(next.seg)) { skeins = +next.code; fromSkeinCol = true; }
     const printed = c.seg.replace(/[^A-Za-zÀ-ÿ' \-]/g, " ").replace(/\s+/g, " ").trim().slice(0, 50);
     const prev = found.get(c.code);
-    if (prev) { prev.skeins = Math.max(prev.skeins, skeins); return; }
-    found.set(c.code, { code: c.code, name: d?.name || printed, hex: d?.hex || null, skeins, page: r.page, sure: c.ok === "sure" });
+    // stitch counts ("1,534 stitches", or a Stitches column) give a skein estimate when the key has no skein column
+    const sm = c.seg.match(/(\d{1,3}(?:,\d{3})+|\d{2,6})\s*(?:stitches|sts)\b/i) || (r.stitchCol ? c.seg.match(/(\d{1,3}(?:,\d{3})+|\d{2,6})\s*$/) : null);
+    const stitches = sm ? Number(sm[1].replace(/,/g, "")) : 0;
+    if (stitches >= 20 && !fromSkeinCol) skeins = skeinsFor(stitches, 14);
+    if (prev) { prev.skeins = Math.max(prev.skeins, skeins); if (stitches >= 20) prev.stitches = (prev.stitches || 0) + stitches; return; }
+    found.set(c.code, { code: c.code, name: d?.name || printed, hex: d?.hex || null, skeins, stitches: stitches >= 20 ? stitches : 0, page: r.page, sure: c.ok === "sure" });
   });
   return [...found.values()];
 }
@@ -848,7 +1060,7 @@ async function readPdfThreads(pdf, label){
     ED.status = { kind: "err", text: "Couldn't find a floss key in this PDF's text. The key may be printed as a picture. Type the DMC numbers from it below." };
   } else {
     ED.status = { kind: "ok", text: `Found ${list.length} DMC color${list.length > 1 ? "s" : ""} on page${keyPages.length > 1 ? "s" : ""} ${keyPages.join(", ")}${added !== list.length ? ` (${added} new)` : ""}. Check them against the pattern's key before saving.` +
-      (unsure.length ? ` Double-check ${unsure.join(", ")}: the printed name didn't match DMC's.` : "") + (size ? ` Design size ${size.w} × ${size.h} stitches.` : "") };
+      (unsure.length ? ` Double-check ${unsure.join(", ")}: the printed name didn't match DMC's.` : "") + (size ? ` Design size ${size.w} × ${size.h} stitches.` : "") + (list.some(t => t.stitches) ? " Skeins are estimated from the stitch counts for 14ct." : "") };
   }
   renderEditor();
 }
@@ -1076,7 +1288,7 @@ async function findChart(p, onProgress){
 let VW = null, ZM = null;
 const pv = $("#pview"), zm = $("#zoom");
 const curP = () => VW && S.patterns.find(p => p.id === VW.id);
-const viewSig = p => JSON.stringify([p.name, p.updated, p.active, p.coverId, (p.files || []).length, (p.photos || []).length, p.preview || null, p.stitchesW, p.stitchesH]);
+const viewSig = p => JSON.stringify([readiness(p).missing.length, p.name, p.updated, p.active, p.coverId, (p.files || []).length, (p.photos || []).length, p.preview || null, p.stitchesW, p.stitchesH]);
 function openView(p){ VW = { id: p.id, tab: "chart", token: 0, cropping: false, sig: "" }; pv.hidden = false; document.body.style.overflow = "hidden"; renderView(); pv.scrollTop = 0; }
 function closeView(){ VW = null; pv.hidden = true; pv.innerHTML = ""; if (!ED) document.body.style.overflow = ""; }
 function renderView(){
@@ -1087,6 +1299,8 @@ function renderView(){
   pv.innerHTML = `<div class="wrap"><header><button class="btn ghost" data-v="close">‹ Back</button><h2 class="vt">${esc(p.name)}</h2>${S.canWrite ? `<button class="btn" data-v="edit">Edit</button>` : "<span></span>"}</header>
     <div class="hero">${p.coverId ? `<img src="${blobUrl(p.coverId)}" alt="Cover of ${esc(p.name)}" data-v="zoomcover">` : `<div class="noimg">No picture yet.${S.assets ? " Attach the pattern PDF or a photo under Chart." : ""}</div>`}</div>
     <div class="vmeta"><span>${ts.length} colors · ${esc(size)}</span><button class="toggle" data-v="toggle" aria-pressed="${p.active ? "true" : "false"}" ${S.canWrite ? "" : "disabled"}><span>${p.active ? "Shopping" : "Off"}</span><span class="tr"></span></button></div>
+    ${(() => { if (!ts.length) return ""; const r = readiness(p); return `<p class="ready">${r.missing.length ? `Missing ${plural(r.missing.length, "color")} from your stash${r.missing.every(m => m.sub) ? ", but you have close swaps for all of them" : ""}.` : `<b>✓ Ready to start:</b> your stash has every color.`}</p>`; })()}
+    ${patternTips(p)}
     <div class="seg" role="tablist">${[["chart", "Chart"], ["preview", "Stitched preview"], ["photos", `My photos${photos.length ? ` (${photos.length})` : ""}`]].map(([k, l]) => `<button role="tab" data-v="tab" data-k="${k}" aria-selected="${VW.tab === k}">${l}</button>`).join("")}</div>
     <div id="vbody"></div></div>`;
   renderVBody();
@@ -1328,9 +1542,9 @@ let installEvt = null;
 addEventListener("beforeinstallprompt", e => { e.preventDefault(); installEvt = e; if (SET) renderSettings(); });
 let SET = null;
 const mb = n => n < 1048576 ? `${Math.max(1, Math.round(n / 1024))} KB` : `${(n / 1048576).toFixed(1)} MB`;
-function openSettings(){ SET = { busy: false, msg: null, restore: null, usage: null }; $("#settings").hidden = false; document.body.style.overflow = "hidden"; renderSettings();
+function openSettings(){ SET = { busy: false, msg: null, restore: null, usage: null }; $("#settings").hidden = false; $("#updbar").hidden = true; document.body.style.overflow = "hidden"; renderSettings();
   LocalStore.usage().then(u => { if (SET) { SET.usage = u; renderSettings(); } }).catch(() => {}); }
-function closeSettings(){ SET = null; $("#settings").hidden = true; document.body.style.overflow = (ED || VW) ? "hidden" : ""; }
+function closeSettings(){ SET = null; $("#settings").hidden = true; if (UPD.waiting && !UPD.applying && !sessionStorage.getItem("fl-upd-later")) $("#updbar").hidden = false; document.body.style.overflow = (ED || VW) ? "hidden" : ""; }
 function renderSettings(){
   const u = SET.usage, lb = lastBackup(), m = SET.msg;
   const install = isInstalled() ? "" : `<div class="card"><h3>Put it on the home screen</h3>
@@ -1345,7 +1559,12 @@ function renderSettings(){
       ${SET.restore ? `<div class="status err" style="margin:12px 0 0">Replace everything on this phone with the backup from ${esc(new Date(SET.restore.obj.exported || Date.now()).toLocaleDateString())}? It has ${SET.restore.patterns} pattern${SET.restore.patterns === 1 ? "" : "s"}. What's here now will be gone.
         <div class="btns" style="margin-top:8px"><button class="btn danger" data-s="restoreYes">Replace</button><button class="btn ghost" data-s="restoreNo">Cancel</button></div></div>` : ""}</div>
     ${install}
-    <p class="note">Floss List · works offline · DMC colors are approximate on screen.</p></div>`;
+    <div class="card"><h3>Updates</h3><p>Version ${APP_VERSION}. New versions download on their own; you choose when to switch. Your patterns and stash are never touched.</p>
+      ${UPD.note ? `<div class="status ${UPD.note.kind || ""}" style="margin:0 0 10px">${esc(UPD.note.text)}</div>` : ""}
+      <div class="btns">${UPD.waiting ? `<button class="btn primary" data-s="update">Update now</button>` : `<button class="btn" data-s="check" ${UPD.checking ? "disabled" : ""}>Check for updates</button>`}</div>
+      <details style="margin-top:10px"><summary class="note" style="margin:0;cursor:pointer">What's new</summary>${CHANGES.slice(0, 3).map(c => `<p style="margin:8px 0 2px"><b>${esc(c.v)}</b></p><ul style="margin:0;padding-left:18px;font-size:13px;color:var(--muted)">${c.items.map(i => `<li>${esc(i)}</li>`).join("")}</ul>`).join("")}</details></div>
+    <div class="card"><h3>Tips</h3><p>Hidden ${plural(hiddenTips().size, "tip")}.</p><div class="btns"><button class="btn" data-s="tips" ${hiddenTips().size ? "" : "disabled"}>Show all tips again</button></div></div>
+    <p class="note">Floss List ${APP_VERSION} · works offline · DMC colors are approximate on screen.</p></div>`;
 }
 async function saveBackup(){
   SET.busy = true; SET.msg = { text: "Packing up your patterns…" }; renderSettings();
@@ -1394,12 +1613,56 @@ $("#settings").addEventListener("click", async e => {
   else if (a === "backup") saveBackup();
   else if (a === "restoreYes") doRestore();
   else if (a === "restoreNo") { SET.restore = null; renderSettings(); }
+  else if (a === "check") checkForUpdate(true);
+  else if (a === "update") applyUpdate();
+  else if (a === "tips") { try { localStorage.removeItem("fl-tips"); } catch {} markVersionSeen(); renderSettings(); render(); }
   else if (a === "install" && installEvt) { installEvt.prompt(); try { await installEvt.userChoice; } catch {} installEvt = null; renderSettings(); }
 });
 document.addEventListener("click", e => { if (e.target.closest('[data-act="settings"]')) try { localStorage.setItem("fl-nudge", Date.now()); } catch {} }, true);
 
+/* ---------- updates ---------- */
+// A new version downloads in the background (checked when the app opens, when she comes back to it, and every few hours).
+// It waits until she taps Update, so nothing changes under her mid-edit. Her data is never part of an update.
+const UPD = { reg: null, waiting: null, applying: false, checking: false, note: null };
+function updateReady(w){ UPD.waiting = w; $("#updbar").hidden = !!SET || !!sessionStorage.getItem("fl-upd-later"); if (SET) renderSettings(); }
+function applyUpdate(){
+  if (!UPD.waiting) return;
+  if (ED?.busy) { toast("Finish what you're doing first, then tap Update."); return; }
+  UPD.applying = true; $("#updbar").hidden = true; toast("Updating…");
+  UPD.waiting.postMessage("skipWaiting");
+  setTimeout(() => location.reload(), 4000);   // fallback if the switch-over event doesn't arrive
+}
+async function checkForUpdate(manual){
+  if (!UPD.reg) { if (manual) { UPD.note = { kind: "err", text: "Updates aren't available in this browser window. Open the installed app." }; if (SET) renderSettings(); } return; }
+  UPD.checking = true; if (manual && SET) { UPD.note = { text: "Checking…" }; renderSettings(); }
+  try {
+    await UPD.reg.update();
+    const nw = UPD.reg.installing;
+    if (nw) await new Promise(r => { const t = setTimeout(r, 30000); nw.addEventListener("statechange", () => { if (nw.state !== "installing") { clearTimeout(t); r(); } }); });
+    if (UPD.reg.waiting && navigator.serviceWorker.controller) updateReady(UPD.reg.waiting);
+    if (manual) UPD.note = UPD.waiting ? { kind: "ok", text: "A new version is ready. Tap Update now." } : { kind: "ok", text: "You have the latest version." };
+  } catch { if (manual) UPD.note = { kind: "err", text: "Couldn't check right now. Updates need an internet connection." }; }
+  UPD.checking = false; if (SET) renderSettings();
+}
+if ("serviceWorker" in navigator && /^https?:$/.test(location.protocol)) {
+  addEventListener("load", async () => {
+    try {
+      const reg = UPD.reg = await navigator.serviceWorker.register("sw.js");
+      if (reg.waiting && navigator.serviceWorker.controller) updateReady(reg.waiting);
+      reg.addEventListener("updatefound", () => {
+        const nw = reg.installing;
+        nw?.addEventListener("statechange", () => { if (nw.state === "installed" && navigator.serviceWorker.controller) updateReady(nw); });
+      });
+    } catch (e) { console.warn("offline mode unavailable", e); }
+  });
+  navigator.serviceWorker.addEventListener("controllerchange", () => { if (UPD.applying) location.reload(); });
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") checkForUpdate(false); });
+  setInterval(() => checkForUpdate(false), 4 * 3600e3);
+}
+$("#updNow").addEventListener("click", applyUpdate);
+$("#updLater").addEventListener("click", () => { $("#updbar").hidden = true; try { sessionStorage.setItem("fl-upd-later", "1"); } catch {} toast("You can update any time from the gear menu."); });
+
 /* ---------- boot ---------- */
-if ("serviceWorker" in navigator && /^https?:$/.test(location.protocol)) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(e => console.warn("offline mode unavailable", e)));
 render();
 (async () => {
   try { await LocalStore.init(); }
@@ -1408,7 +1671,12 @@ render();
   const db = LocalStore.db;
   S.db = db;
   let gotP = false, gotS = false;
-  const done = () => { if (gotP && gotS) S.loaded = true; };
+  const done = () => {
+    if (!(gotP && gotS) || S.loaded) return;
+    S.loaded = true;
+    // someone already using 1.0 (which didn't record a version) gets "What's new"; a brand-new install doesn't
+    if (!SEEN_VER) { if (S.patterns.length || Object.keys(S.stash).length) { SEEN_VER = "1.0.0"; try { localStorage.setItem("fl-ver", "1.0.0"); } catch {} } else markVersionSeen(); }
+  };
   db.collection("patterns").onSnapshot(snap => {
     S.patterns = snap.docs.map(d => ({ id: d.id, ...d.data(), threads: (d.data().threads || []).map(t => ({ ...t })) }));
     if (!snap.metadata.fromCache) gotP = true; done(); render();

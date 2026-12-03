@@ -19,3 +19,11 @@ Open the site, then:
 - `sw.js` — offline support. Bump `VERSION` in it whenever you publish a change.
 
 Run it locally with any static server, e.g. `python -m http.server 8820`.
+
+## Releasing an update
+
+1. Bump the version in **both** `sw.js` (`VERSION`) and `index.html` (`APP_VERSION`), using the same number.
+2. Add an entry at the top of `CHANGES` in `index.html` — it's shown to her as "What's new" after she updates.
+3. Commit and push to `main`. GitHub Pages republishes in about a minute.
+
+Phones download the new version in the background (when the app opens, when she switches back to it, and every few hours) and show **"A new version of Floss List is ready — Update"**. Nothing changes until she taps it; patterns, stash and files are never part of an update. Settings → Updates also has **Check for updates**.
