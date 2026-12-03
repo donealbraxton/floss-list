@@ -48,7 +48,7 @@ window.LocalStore = (() => {
     for (const cb of subs.get(col) || []) { try { cb({ docs: list, metadata: { fromCache: false } }); } catch (e) { console.error(e); } }
   }
   async function put(path, val){
-    if (!/^(patterns|stash)\/[A-Za-z0-9_\-]+$/.test(path)) throw Object.assign(new Error("bad path"), { code: "invalid_argument" });
+    if (!/^(patterns|stash|fabric)\/[A-Za-z0-9_\-]+$/.test(path)) throw Object.assign(new Error("bad path"), { code: "invalid_argument" });
     await write("docs", s => val === undefined ? s.delete(path) : s.put(val, path));
     if (val === undefined) docs.delete(path); else docs.set(path, val);
     emit(colOf(path));
@@ -92,7 +92,7 @@ window.LocalStore = (() => {
   }
   async function importBackup(obj){
     if (!obj || obj.app !== "floss-list" || typeof obj.docs !== "object") throw new Error("not a Floss List backup");
-    const entries = Object.entries(obj.docs).filter(([p, v]) => /^(patterns|stash)\/[A-Za-z0-9_\-]+$/.test(p) && v && typeof v === "object");
+    const entries = Object.entries(obj.docs).filter(([p, v]) => /^(patterns|stash|fabric)\/[A-Za-z0-9_\-]+$/.test(p) && v && typeof v === "object");
     const blobs = [];
     for (const [id, v] of Object.entries(obj.blobs || {})) {
       if (!/^[A-Za-z0-9_\-]+$/.test(id) || typeof v?.data !== "string" || !v.data.startsWith("data:")) continue;
@@ -105,7 +105,7 @@ window.LocalStore = (() => {
     docs.clear(); urls.clear();
     for (const [p, v] of entries) docs.set(p, v);
     for (const [id, v] of blobs) urls.set(id, URL.createObjectURL(v.blob));
-    emit("patterns"); emit("stash");
+    emit("patterns"); emit("stash"); emit("fabric");
     return { patterns: entries.filter(([p]) => p.startsWith("patterns/")).length, files: blobs.length };
   }
   async function usage(){

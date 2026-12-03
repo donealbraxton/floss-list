@@ -364,7 +364,7 @@ details.covered summary{font-weight:600}
 /* thread detail bottom sheet */
 .tsheet{position:fixed;inset:0;z-index:55;display:flex;align-items:flex-end;justify-content:center}
 .tback{position:absolute;inset:0;background:rgba(30,20,22,.45)}
-#tpanel{position:relative;width:100%;max-width:520px;background:var(--surface);border-radius:22px 22px 0 0;overflow:hidden;max-height:85vh;overflow-y:auto;
+#tpanel,#mpanel{position:relative;width:100%;max-width:520px;background:var(--surface);border-radius:22px 22px 0 0;overflow:hidden;max-height:85vh;overflow-y:auto;
   padding-bottom:env(safe-area-inset-bottom,0px);box-shadow:0 -10px 40px rgba(0,0,0,.25);animation:up .22s ease}
 @keyframes up{from{transform:translateY(40px);opacity:.4}to{transform:none;opacity:1}}
 .tsw{height:130px;background:var(--c);color:var(--t);display:flex;flex-direction:column;justify-content:flex-end;padding:14px 18px;position:relative;
@@ -377,7 +377,87 @@ details.covered summary{font-weight:600}
 .tlinks{display:flex;flex-wrap:wrap;gap:6px}
 .tlinks .chip{font-family:var(--body);font-weight:600;padding:5px 11px;font-size:13px}
 .tlinks .chip .sw{width:16px;height:16px}
-@media (prefers-reduced-motion:reduce){#tpanel{animation:none}}
+@media (prefers-reduced-motion:reduce){#tpanel,#mpanel{animation:none}}
+#msheet{z-index:58}
+
+/* 1.3: status, tags, gallery, fabric */
+.st{display:inline-flex;align-items:center;gap:3px;font-size:12px;font-weight:700;border-radius:999px;padding:4px 10px;border:0;background:var(--sunk);color:var(--muted);white-space:nowrap}
+.st svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.st-wish{background:#ece4f3;color:#6b4c8a}
+.st-kit{background:#fbe7cf;color:#94540f}
+.st-wip{background:var(--accent-soft);color:var(--accent)}
+.st-done{background:var(--ok-soft);color:var(--ok)}
+.st-frog{background:var(--sunk);color:var(--muted)}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .st-wish{background:#3a2f47;color:#cdb6e6}:root:not([data-theme="light"]) .st-kit{background:#46341c;color:#f0c58d}}
+.stchips{display:flex;flex-wrap:wrap;gap:6px}
+.stchips .st{padding:7px 12px;font-size:13px;opacity:.5}
+.stchips .st[aria-pressed="true"]{opacity:1;box-shadow:inset 0 0 0 2px currentColor}
+.fchips{display:flex;gap:6px;overflow-x:auto;padding:2px 2px 4px;margin:0 0 8px;scrollbar-width:none}
+.fchips::-webkit-scrollbar{display:none}
+.fchip{flex:none;border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:6px 12px;font-size:13px;font-weight:600;color:var(--ink)}
+.fchip small{color:var(--muted);font-weight:600;margin-left:2px}
+.fchip[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.fchip[aria-pressed="true"] small{color:inherit;opacity:.75}
+.fchip.tag{font-weight:500;font-size:12.5px;padding:4px 10px}
+.ptags{display:flex;flex-wrap:wrap;gap:4px;margin-top:2px}
+.tagc{font-size:11.5px;color:var(--muted);background:var(--sunk);border-radius:6px;padding:1px 6px}
+.vstat{margin:2px 0 8px}
+.vtags{display:flex;flex-wrap:wrap;gap:4px;margin:0 0 10px}
+.tagsugg{display:flex;flex-wrap:wrap;gap:5px}
+.tagsugg button{border:1px dashed var(--line);background:none;border-radius:999px;padding:3px 10px;font-size:12.5px;color:var(--muted)}
+.gallery{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.gtile{position:relative;aspect-ratio:4/5;border:0;padding:0;border-radius:16px;overflow:hidden;background:var(--sunk);box-shadow:var(--shadow);text-align:left}
+.gtile img{width:100%;height:100%;object-fit:cover;display:block}
+.gnone{position:absolute;inset:0;display:flex;align-items:center;padding:14px}
+.gnone .strip{flex:1;height:22px}
+.gcap{position:absolute;left:0;right:0;bottom:0;padding:28px 10px 9px;background:linear-gradient(transparent,rgba(20,12,14,.75));color:#fff;display:flex;flex-direction:column}
+.gcap b{font-family:var(--display);font-size:15px;font-weight:600;line-height:1.2}
+.gcap small{font-size:11.5px;opacity:.85}
+.ghero .hero-t b{font-size:22px}
+.fcard{display:grid;grid-template-columns:96px 1fr;gap:12px;background:var(--ok-soft);border-radius:16px;padding:10px;margin:0 0 12px;align-items:start}
+.fcard img,.fcard .noimg{width:96px;height:120px;object-fit:cover;border-radius:10px;display:block}
+.fcard .noimg{background:var(--sunk)}
+.fcard b{display:block;color:var(--ok);margin-bottom:2px}
+.fcard p{margin:3px 0;font-size:13px}
+.fcard .btn{margin-top:6px;padding:5px 10px;font-size:13px}
+.mhead{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:16px 18px 6px}
+.mhead h2{font-family:var(--display);font-size:20px;margin:0}
+.mhead .tx{position:static;flex:none;background:var(--sunk);color:var(--ink)}
+.mbody{padding:8px 18px 22px}
+.stlist{display:flex;flex-direction:column;gap:6px}
+.stopt{display:grid;grid-template-columns:96px 1fr 20px;gap:10px;align-items:center;text-align:left;border:1px solid var(--line);background:var(--surface);border-radius:14px;padding:10px 12px;color:var(--ink)}
+.stopt .st{justify-self:start}
+.stopt small{color:var(--muted);font-size:12.5px}
+.stopt svg{width:18px;height:18px;stroke:var(--ok)}
+.stopt.on{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.fphoto{border-radius:16px;overflow:hidden;background:var(--sunk);aspect-ratio:4/3;display:grid;place-items:center}
+.fphoto img{width:100%;height:100%;object-fit:cover;display:block}
+.fphoto .noimg{color:var(--muted);font-size:14px;padding:12px;text-align:center}
+.fthumbs{display:flex;gap:6px;overflow-x:auto;padding:3px}
+.fthumbs button{flex:none;width:64px;height:64px;border:0;padding:0;border-radius:10px;overflow:hidden;box-shadow:inset 0 0 0 1px var(--line)}
+.fthumbs button[aria-pressed="true"]{outline:3px solid var(--accent);outline-offset:1px}
+.fthumbs img{width:100%;height:100%;object-fit:cover;display:block}
+label.check{display:flex;gap:8px;align-items:center;font-weight:500;font-size:13.5px;margin-top:4px}
+label.check input{width:auto}
+.fabs{display:flex;flex-direction:column;gap:10px}
+.fab-card{display:grid;grid-template-columns:88px 1fr;gap:12px;text-align:left;border:0;background:var(--surface);border-radius:16px;padding:10px;box-shadow:var(--shadow);align-items:center;color:var(--ink)}
+.fabsw,.fabprev{background-color:var(--c);color:var(--t);border-radius:12px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.12);
+  background-image:repeating-linear-gradient(0deg,rgba(0,0,0,.08) 0 1px,transparent 1px 4px),repeating-linear-gradient(90deg,rgba(0,0,0,.08) 0 1px,transparent 1px 4px)}
+.fabsw{height:88px;display:flex;flex-direction:column;justify-content:flex-end;padding:8px}
+.fabsw b{font-family:var(--mono);font-size:18px;line-height:1}
+.fabsw small{font-size:11px;font-weight:600;opacity:.85}
+.fabtx{display:flex;flex-direction:column;gap:2px;min-width:0}
+.fabtx .t{font-family:var(--display);font-size:17px;font-weight:600}
+.fabtx .s{font-size:12.5px;color:var(--muted)}
+.fabtx .s.ok{color:var(--ok);font-weight:600}
+.fabprev{height:84px;display:flex;align-items:flex-end;padding:10px 12px;margin-bottom:14px;font-size:15px}
+.fabcols{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:6px}
+.fabline{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:13.5px;margin:2px 0 12px}
+.fsw{width:26px;height:20px;border-radius:5px;background-color:var(--c);box-shadow:inset 0 0 0 1px rgba(0,0,0,.18);flex:none;
+  background-image:repeating-linear-gradient(0deg,rgba(0,0,0,.12) 0 1px,transparent 1px 3px),repeating-linear-gradient(90deg,rgba(0,0,0,.12) 0 1px,transparent 1px 3px)}
+.mbody select{font:inherit;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 11px;width:100%}
+.fsw.none{background:var(--sunk)}
+.linkbtn{border:0;background:none;padding:0;color:var(--accent);font-weight:600;text-decoration:underline;font-size:inherit}
 </style>
 </head>
 <body>
@@ -408,6 +488,8 @@ details.covered summary{font-weight:600}
 <input type="file" id="imgInput" class="vh" accept="image/*" multiple tabindex="-1">
 <input type="file" id="restoreInput" class="vh" accept="application/json,.json" tabindex="-1">
 <div class="sheet" id="settings" hidden></div>
+<div class="tsheet" id="msheet" hidden><div class="tback" data-m="close"></div><div id="mpanel" role="dialog" aria-modal="true"></div></div>
+<input type="file" id="finishInput" class="vh" accept="image/*" tabindex="-1">
 <div class="tsheet" id="tsheet" hidden><div class="tback" data-act="tclose"></div><div id="tpanel" role="dialog" aria-modal="true" aria-label="Thread details"></div></div>
 
 <script src="dmc.js"></script>
@@ -425,8 +507,14 @@ const dmc = c => DMC[c] ? { name: DMC[c][0], hex: DMC[c][1] } : null;
 
 /* ---------- version ---------- */
 // Keep APP_VERSION in step with VERSION in sw.js. Newest first; shown as "What's new" after an update.
-const APP_VERSION = "1.2.1";
+const APP_VERSION = "1.3.0";
 const CHANGES = [
+  { v: "1.3.0", items: [
+    "Every pattern has a status: Wishlist, Kitting, Stitching, Finished or Frogged. Kitting patterns fill the shopping list (patterns that were switched on are now Kitting)",
+    "Tags on patterns (like Christmas or gift), and filters at the top of Patterns",
+    "Gallery: mark a pattern Finished, add a photo, date and notes, and see all your finishes by year",
+    "Fabric stash under Stash → Fabric: save your Aida and linen pieces, and each pattern tells you which one it fits on"
+  ] },
   { v: "1.2.1", items: [
     "Fixed: picking a fabric color in the stitched preview now sticks instead of switching back to white"
   ] },
@@ -535,7 +623,7 @@ function threadInfo(){
 }
 function shopping(){
   const need = {};
-  for (const p of S.patterns) if (p.active) for (const t of p.threads || []) {
+  for (const p of S.patterns) if (onList(p)) for (const t of p.threads || []) {
     const n = need[t.code] ||= { code: t.code, skeins: 0, from: [] };
     n.skeins += Math.max(0, Number(t.skeins) || 0);
     if (!n.from.includes(p.name)) n.from.push(p.name);
@@ -561,7 +649,7 @@ function render(){
   if (ED) { const sb = $("#subsBox"); if (sb) sb.innerHTML = subsHTML(); }
   if (VW) { const p = curP(); if (!p) { if (S.loaded) closeView(); } else if (viewSig(p) !== VW.sig) renderView(); }
   if (!S.db && S.loaded) return renderNoDb();
-  const ib = $("#ideasBadge"), ready = S.patterns.filter(p => (p.threads || []).length && !readiness(p).missing.length).length;
+  const ib = $("#ideasBadge"), ready = S.patterns.filter(p => (p.threads || []).length && ["wish", "kit"].includes(statusOf(p)) && !readiness(p).missing.length).length;
   ib.hidden = !ready; ib.textContent = ready;
   renderNotice();
   if (TS) renderThread();
@@ -622,7 +710,7 @@ function ring(done, total){
 function renderShop(){
   const { buy, covered } = shopping();
   const info = threadInfo();
-  const active = S.patterns.filter(p => p.active);
+  const active = S.patterns.filter(onList);
   for (const c of Object.keys(BASKET)) if (!buy.some(b => b.code === c)) delete BASKET[c];
   const inB = buy.filter(b => BASKET[b.code]), toGet = buy.filter(b => !BASKET[b.code]);
   const sorter = SHOP_SORT === "color" ? (a, b) => byColor(info[a.code]?.hex, info[b.code]?.hex) || byCode(a.code, b.code) : (a, b) => byCode(a.code, b.code);
@@ -642,14 +730,14 @@ function renderShop(){
   } else if (active.length) {
     h += `<div class="empty stitched"><h2>Nothing to buy</h2><p>Your stash already covers every thread for ${active.length > 1 ? "these patterns" : esc(active[0].name)}. Happy stitching!</p></div>`;
   } else {
-    h += `<div class="empty stitched"><h2>Nothing on the list</h2><p>Switch on the patterns you're shopping for and their missing threads appear here.</p><p><button class="btn primary" data-act="gotab" data-tab="patterns">Choose patterns</button></p></div>`;
+    h += `<div class="empty stitched"><h2>Nothing on the list</h2><p>Set a pattern to <b>Kitting</b> and the threads it's missing appear here.</p><p><button class="btn primary" data-act="gotab" data-tab="patterns">Choose patterns</button></p></div>`;
   }
-  for (const m of shopIdeas(buy).slice(0, 1)) h += `<div class="tip">${BULB}<div>${m.extra.length ? `Add ${m.extra.map(c => `<b>${esc(c)}</b>`).join(" and ")} and <b>${esc(m.p.name)}</b> is ready too.` : `This list already covers everything <b>${esc(m.p.name)}</b> needs.`} <button class="btn" style="padding:4px 10px;margin-top:6px" data-act="toggle" data-id="${esc(m.p.id)}">Add it to the list</button></div><span></span></div>`;
+  for (const m of shopIdeas(buy).slice(0, 1)) h += `<div class="tip">${BULB}<div>${m.extra.length ? `Add ${m.extra.map(c => `<b>${esc(c)}</b>`).join(" and ")} and <b>${esc(m.p.name)}</b> is ready too.` : `This list already covers everything <b>${esc(m.p.name)}</b> needs.`} <button class="btn" style="padding:4px 10px;margin-top:6px" data-act="setstatus" data-s="kit" data-id="${esc(m.p.id)}">Add it to the list</button></div><span></span></div>`;
   const tile = n => {
     const i = info[n.code] || {}, hex = i.hex, inb = !!BASKET[n.code];
     let hint = "";
     if (!inb && !n.owned && hex) {
-      const ex = new Set(); for (const p of S.patterns) if (p.active && (p.threads || []).some(t => t.code === n.code)) for (const t of p.threads) ex.add(t.code);
+      const ex = new Set(); for (const p of S.patterns) if (onList(p) && (p.threads || []).some(t => t.code === n.code)) for (const t of p.threads) ex.add(t.code);
       const m = stashMatches(hex, ex)[0]; if (m && m.d < 10) hint = `<span class="bhint">≈ ${esc(m.code)} in your stash</span>`;
     }
     return `<button class="bt ${inb ? "in" : ""}" data-act="basket" data-code="${esc(n.code)}" aria-pressed="${inb}" aria-label="DMC ${esc(n.code)}, ${n.missing} skein${n.missing > 1 ? "s" : ""}${inb ? ", in basket" : ""}">
@@ -676,33 +764,289 @@ function doneShopping(){
   toast(`${plural(moved.length, "color")} added to your stash`, () => { for (const [c, n] of Object.entries(before)) setStash(c, n); BASKET = basketBefore; saveBasket(); render(); });
 }
 
-/* ---------- patterns ---------- */
+/* ---------- pattern status and tags ---------- */
+const STATUSES = [["wish", "Wishlist"], ["kit", "Kitting"], ["wip", "Stitching"], ["done", "Finished"], ["frog", "Frogged"]];
+const ST_LABEL = Object.fromEntries(STATUSES);
+const ST_HINT = {
+  wish: "Someday. Not on the shopping list yet.",
+  kit: "Gathering supplies: the threads it's missing go on the shopping list.",
+  wip: "On the hoop right now.",
+  done: "Finished! It goes in the gallery.",
+  frog: "Ripped out or set aside for good.",
+};
+const ST_ORDER = { wip: 0, kit: 1, wish: 2, done: 3, frog: 4 };
+// patterns saved before 1.3 only have the old on/off switch: on = Kitting, off = Wishlist
+const statusOf = p => ST_LABEL[p?.status] ? p.status : (p?.active ? "kit" : "wish");
+const onList = p => statusOf(p) === "kit";
+const tagsOf = p => Array.isArray(p?.tags) ? p.tags.filter(t => typeof t === "string" && t.trim()) : [];
+function allTags(){
+  const m = new Map();
+  for (const p of S.patterns) for (const t of tagsOf(p)) { const k = t.toLowerCase(); if (!m.has(k)) m.set(k, { t, n: 0 }); m.get(k).n++; }
+  return [...m.values()].sort((a, b) => b.n - a.n || a.t.localeCompare(b.t));
+}
+function cleanTags(raw){
+  const out = [], seen = new Set();
+  for (let t of String(raw || "").split(",")) {
+    t = t.trim().replace(/^#+/, "").replace(/\s+/g, " ").slice(0, 30);
+    const k = t.toLowerCase(); if (t && !seen.has(k)) { seen.add(k); out.push(t); }
+  }
+  return out.slice(0, 12);
+}
+function tagSuggHTML(){
+  if (!ED) return "";
+  const have = new Set(cleanTags(ED.tags).map(t => t.toLowerCase()));
+  return allTags().filter(x => !have.has(x.t.toLowerCase())).slice(0, 12).map(x => `<button type="button" data-e="addtag" data-t="${esc(x.t)}">+ ${esc(x.t)}</button>`).join("");
+}
+const CHEV = '<svg viewBox="0 0 24 24"><path d="M7 10l5 5 5-5"/></svg>';
+const stPill = (p, btn) => { const s = statusOf(p); return btn && S.canWrite ? `<button class="st st-${s}" data-act="status" data-id="${esc(p.id)}" aria-label="Status: ${ST_LABEL[s]}. Tap to change">${ST_LABEL[s]}${CHEV}</button>` : `<span class="st st-${s}">${ST_LABEL[s]}</span>`; };
+const fmtDate = d => { const t = new Date(String(d) + "T12:00:00"); return isNaN(t) ? String(d) : t.toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" }); };
+const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
+
+function setStatus(p, s){
+  if (!p || !S.canWrite || !ST_LABEL[s]) return;
+  const was = statusOf(p);
+  if (s === was) { if (s === "done") openFinish(p); return; }
+  if (s === "done") return openFinish(p);
+  const before = { status: p.status, active: p.active };
+  p.status = s; p.active = s === "kit"; render();
+  queueWrite(p.id, { status: s, active: s === "kit" });
+  toast(`${p.name}: ${ST_LABEL[s]}${s === "kit" ? " · missing threads are on the shopping list" : ""}`, () => {
+    p.status = before.status; p.active = before.active;
+    queueWrite(p.id, { status: statusOf(p), active: !!before.active }); render();
+  });
+}
+
+/* ---------- patterns tab: list with filters, or the gallery of finished work ---------- */
+let PVIEW = "list"; try { PVIEW = localStorage.getItem("fl-pview") || "list"; } catch {}
+const PF = { st: "all", tag: "" };
 function renderPatterns(){
-  const info = threadInfo();
-  setHead("Patterns", `${plural(S.patterns.length, "pattern")} · ${S.patterns.filter(p => p.active).length} on the shopping list`,
-    S.canWrite ? `<button class="btn primary" data-act="new">+ Add</button>` : "");
+  const counts = {}; for (const p of S.patterns) { const k = statusOf(p); counts[k] = (counts[k] || 0) + 1; }
+  const bits = [plural(S.patterns.length, "pattern")];
+  if (counts.wip) bits.push(`${counts.wip} stitching`); if (counts.kit) bits.push(`${counts.kit} kitting`); if (counts.done) bits.push(`${counts.done} finished`);
+  setHead("Patterns", bits.join(" · "), S.canWrite ? `<button class="btn primary" data-act="new">+ Add</button>` : "");
   let h = loadingNote();
   if (!S.patterns.length && S.loaded) {
     h += `<div class="empty stitched"><h2>Add your first pattern</h2><p>Pick the pattern PDF and the app reads the DMC numbers from its floss key. For paper charts, snap a photo and type the numbers. You can fix anything before saving.</p><p><button class="btn primary" data-act="new">Add a pattern</button></p><p class="note">Moving over from the old version? Tap the gear at the top to restore a backup.</p></div>`;
   } else if (S.patterns.length) {
-    if (backupDue()) h += `<div class="nudge"><span>${lastBackup() ? "It's been a while since your last backup." : "Your patterns are only on this phone. Save a backup in case it's lost."}</span><button class="btn" data-act="settings">Back up</button></div>`;
-    const ps = [...S.patterns].sort((a, b) => (b.active - a.active) || String(a.name || "").localeCompare(String(b.name || "")));
-    h += `<div class="pcards">` + ps.map(p => {
-      const ts = p.threads || [], r = ts.length ? readiness(p) : null;
-      const badge = !ts.length ? `<span class="pill">No threads yet</span>` : !r.missing.length ? `<span class="pill ok">Ready to start</span>` : `<span class="pill">${plural(r.missing.length, "color")} to get</span>`;
-      return `<div class="pcard"><button class="pthumb" data-act="view" data-id="${esc(p.id)}" aria-label="Open ${esc(p.name)}">${p.coverId ? `<img src="${blobUrl(p.coverId)}" alt="" loading="lazy">` : `<svg viewBox="0 0 24 24"><path d="M6 6l4 4M10 6l-4 4M14 14l4 4M18 14l-4 4"/></svg>`}</button>
-        <div class="pbody"><button class="t" data-act="view" data-id="${esc(p.id)}">${esc(p.name)}</button>
-          <div class="s">${plural(ts.length, "color")}${p.stitchesW > 0 && p.stitchesH > 0 ? ` · ${in1(p.stitchesW / 14)} × ${in1(p.stitchesH / 14)} in on 14ct` : ""}</div>
-          <div class="pfoot">${badge}<button class="toggle" data-act="toggle" data-id="${esc(p.id)}" aria-pressed="${p.active ? "true" : "false"}" ${S.canWrite ? "" : "disabled"}><span>${p.active ? "Shopping" : "Shop"}</span><span class="tr"></span></button></div></div>
-        ${ts.length ? strip(ts.map(t => t.code).sort((a, b) => byColor(hexOf(a), hexOf(b)))) : ""}</div>`;
-    }).join("") + `</div><p class="note">Switch a pattern on to add its threads to the shopping list.</p>`;
+    h += `<div class="ctlrow"><div class="pills" role="group" aria-label="Show"><button data-act="pview" data-m="list" aria-pressed="${PVIEW !== "gallery"}">Patterns</button><button data-act="pview" data-m="gallery" aria-pressed="${PVIEW === "gallery"}">Gallery${counts.done ? ` · ${counts.done}` : ""}</button></div></div>`;
+    if (PVIEW === "gallery") h += galleryHTML();
+    else {
+      if (backupDue()) h += `<div class="nudge"><span>${lastBackup() ? "It's been a while since your last backup." : "Your patterns are only on this phone. Save a backup in case it's lost."}</span><button class="btn" data-act="settings">Back up</button></div>`;
+      const tags = allTags();
+      if (PF.st !== "all" && !counts[PF.st]) PF.st = "all";
+      if (PF.tag && !tags.some(t => t.t.toLowerCase() === PF.tag.toLowerCase())) PF.tag = "";
+      if (S.patterns.length > 1 || tags.length) {
+        h += `<div class="fchips" role="group" aria-label="Filter by status">${[["all", "All", S.patterns.length], ...STATUSES.filter(([k]) => counts[k]).map(([k, l]) => [k, l, counts[k]])].map(([k, l, n]) => `<button class="fchip" data-act="pfilter" data-s="${k}" aria-pressed="${PF.st === k}">${l} <small>${n}</small></button>`).join("")}</div>`;
+        if (tags.length) h += `<div class="fchips" role="group" aria-label="Filter by tag">${tags.map(t => `<button class="fchip tag" data-act="ptag" data-t="${esc(t.t)}" aria-pressed="${PF.tag.toLowerCase() === t.t.toLowerCase()}">#${esc(t.t)}</button>`).join("")}</div>`;
+      }
+      const ps = S.patterns.filter(p => (PF.st === "all" || statusOf(p) === PF.st) && (!PF.tag || tagsOf(p).some(t => t.toLowerCase() === PF.tag.toLowerCase())))
+        .sort((a, b) => ST_ORDER[statusOf(a)] - ST_ORDER[statusOf(b)] || String(a.name || "").localeCompare(String(b.name || "")));
+      h += `<div class="pcards">` + ps.map(p => {
+        const ts = p.threads || [], st = statusOf(p), open = !["done", "frog"].includes(st), r = ts.length && open ? readiness(p) : null;
+        const badge = !open ? "" : !ts.length ? `<span class="pill">No threads yet</span>` : !r.missing.length ? `<span class="pill ok">Ready to start</span>` : `<span class="pill">${plural(r.missing.length, "color")} to get</span>`;
+        const img = st === "done" ? finishImg(p) : p.coverId;
+        return `<div class="pcard"><button class="pthumb" data-act="view" data-id="${esc(p.id)}" aria-label="Open ${esc(p.name)}">${img ? `<img src="${blobUrl(img)}" alt="" loading="lazy">` : `<svg viewBox="0 0 24 24"><path d="M6 6l4 4M10 6l-4 4M14 14l4 4M18 14l-4 4"/></svg>`}</button>
+          <div class="pbody"><button class="t" data-act="view" data-id="${esc(p.id)}">${esc(p.name)}</button>
+            <div class="s">${plural(ts.length, "color")}${p.stitchesW > 0 && p.stitchesH > 0 ? ` · ${in1(p.stitchesW / 14)} × ${in1(p.stitchesH / 14)} in on 14ct` : ""}${st === "done" && p.finish?.date ? ` · finished ${esc(fmtDate(p.finish.date))}` : ""}</div>
+            ${tagsOf(p).length ? `<div class="ptags">${tagsOf(p).map(t => `<span class="tagc">#${esc(t)}</span>`).join("")}</div>` : ""}
+            <div class="pfoot">${stPill(p, true)}${badge}</div></div>
+          ${ts.length ? strip(ts.map(t => t.code).sort((a, b) => byColor(hexOf(a), hexOf(b)))) : ""}</div>`;
+      }).join("") + `</div>`;
+      if (!ps.length) h += `<p class="note">No patterns match. <button class="linkbtn" data-act="pfilter" data-s="all">Show all</button></p>`;
+      h += `<p class="note">Set a pattern to <b>Kitting</b> and the threads it's missing go on the shopping list.</p>`;
+    }
   }
   $("#view").innerHTML = h;
 }
+// the finished photo, else the newest progress photo, else the cover
+function finishImg(p){
+  if (p.finish?.photoId && blobUrl(p.finish.photoId)) return p.finish.photoId;
+  const ph = (p.photos || []).filter(x => blobUrl(x.id)); if (ph.length) return ph[ph.length - 1].id;
+  return p.coverId || null;
+}
+function galleryHTML(){
+  const done = S.patterns.filter(p => statusOf(p) === "done")
+    .sort((a, b) => String(b.finish?.date || "").localeCompare(String(a.finish?.date || "")) || String(a.name || "").localeCompare(String(b.name || "")));
+  if (!done.length) return `<div class="empty stitched"><h2>Nothing finished yet</h2><p>When you finish a piece, set its status to <b>Finished</b> and add a photo. It shows up here, sorted by year.</p></div>`;
+  const yr = String(new Date().getFullYear()), thisYr = done.filter(p => String(p.finish?.date || "").startsWith(yr)).length;
+  let h = `<div class="shero stitched ghero"><div class="hero-t"><b>${thisYr ? `${plural(thisYr, "piece")} finished in ${yr}` : `${plural(done.length, "finished piece")}`}</b><span>${thisYr && done.length > thisYr ? `${done.length} in all · tap` : "Tap"} one for its details</span></div></div>`;
+  const byYear = new Map();
+  for (const p of done) { const y = String(p.finish?.date || "").slice(0, 4) || "No date"; if (!byYear.has(y)) byYear.set(y, []); byYear.get(y).push(p); }
+  for (const [y, ps] of byYear) {
+    h += `<div class="sectionhead"><h2>${esc(y)}</h2><span class="eyebrow">${ps.length}</span></div><div class="gallery">${ps.map(p => {
+      const img = finishImg(p);
+      return `<button class="gtile" data-act="view" data-id="${esc(p.id)}" aria-label="${esc(p.name)}">${img ? `<img src="${blobUrl(img)}" alt="" loading="lazy">` : `<span class="gnone">${strip((p.threads || []).map(t => t.code).sort((a, b) => byColor(hexOf(a), hexOf(b))))}</span>`}<span class="gcap"><b>${esc(p.name)}</b><small>${p.finish?.date ? esc(fmtDate(p.finish.date)) : "Finished"}</small></span></button>`;
+    }).join("")}</div>`;
+  }
+  return h;
+}
+function finishCard(p){
+  if (statusOf(p) !== "done") return "";
+  const f = p.finish || {}, img = finishImg(p);
+  return `<div class="fcard">${img ? `<img src="${blobUrl(img)}" alt="Finished ${esc(p.name)}" data-v="zoomfinish">` : `<div class="noimg"></div>`}<div>
+    <b>Finished${f.date ? ` ${esc(fmtDate(f.date))}` : ""}</b>${f.fabric ? `<p>On ${esc(f.fabric)}</p>` : ""}${f.note ? `<p>${esc(f.note)}</p>` : ""}
+    ${S.canWrite ? `<button class="btn" data-v="finish">${f.date || f.photoId ? "Edit finish details" : "Add a photo and date"}</button>` : ""}</div></div>`;
+}
+
+/* ---------- fabric stash ---------- */
+const FAB_COLORS = [["White", "#f7f6f1"], ["Antique white", "#efe5cf"], ["Ivory", "#f3ecd9"], ["Cream", "#eadfc4"], ["Oatmeal", "#d8cab0"], ["Pale blue", "#cfdde7"], ["Pale pink", "#f0d9dc"], ["Light gray", "#d6d6d3"], ["Navy", "#232c4a"], ["Black", "#1d1d21"]];
+const FAB_KINDS = [["aida", "Aida"], ["evenweave", "Evenweave"], ["linen", "Linen"]];
+const FAB_COUNTS = { aida: [11, 14, 16, 18, 20, 22, 25, 28], evenweave: [25, 28, 32, 36, 40], linen: [25, 28, 32, 36, 40] };
+const kindName = k => (FAB_KINDS.find(x => x[0] === k) || FAB_KINDS[0])[1];
+const effCt = f => f.kind === "aida" ? Number(f.count) : Number(f.count) / 2;   // evenweave and linen are stitched over two threads
+const fabricName = f => `${f.count}ct ${f.color ? f.color + " " : ""}${kindName(f.kind)}${f.w > 0 && f.h > 0 ? ` · ${half(f.w)} × ${half(f.h)} in` : ""}`;
+const fabricable = p => !["done", "frog"].includes(statusOf(p)) && p.stitchesW > 0 && p.stitchesH > 0;
+const needFor = (p, f) => { const c = effCt(f); return [p.stitchesW / c + 2 * MARGIN, p.stitchesH / c + 2 * MARGIN]; };
+function fits(f, p){
+  if (!(p.stitchesW > 0 && p.stitchesH > 0 && f.w > 0 && f.h > 0 && effCt(f) > 0)) return false;
+  const [w, h] = needFor(p, f); return (w <= f.w && h <= f.h) || (w <= f.h && h <= f.w);
+}
+function fabricLine(p){
+  if (!fabricable(p)) return "";
+  const ok = S.fabric.filter(f => fits(f, p)).sort((a, b) => Math.abs(effCt(a) - PREF_CT) - Math.abs(effCt(b) - PREF_CT) || a.w * a.h - b.w * b.h);
+  if (ok.length) return `<p class="fabline"><span class="fsw" style="--c:${esc(ok[0].hex)}"></span><span>Fits your ${esc(fabricName(ok[0]))}${ok.length > 1 ? ` and ${plural(ok.length - 1, "other piece")}` : ""}.</span></p>`;
+  const [w, h] = needFor(p, { kind: "aida", count: PREF_CT });
+  return `<p class="fabline"><span class="fsw none"></span><span>${S.fabric.length ? "None of your fabric is big enough." : "No fabric saved yet."} On ${PREF_CT}ct Aida, cut ${half(w)} × ${half(h)} in. <button class="linkbtn" data-act="gofabric">${S.fabric.length ? "See your fabric" : "Add fabric"}</button></span></p>`;
+}
+function renderFabric(){
+  setHead("Stash", S.fabric.length ? `${plural(S.fabric.length, "piece")} of fabric` : "Your fabric");
+  let h = loadingNote() + `<div class="ctlrow">${wallPills()}</div>`;
+  if (S.canWrite) h += `<button class="btn primary big" data-act="addfabric" style="margin-bottom:14px">+ Add a piece of fabric</button>`;
+  if (!S.fabric.length) h += `<div class="empty stitched"><h2>No fabric yet</h2><p>Add the pieces of Aida, evenweave or linen you have, with their size. Each pattern then tells you which piece it fits on, with ${MARGIN} in to spare on every side for framing.</p></div>`;
+  else h += `<div class="fabs">${[...S.fabric].sort((a, b) => effCt(a) - effCt(b) || b.w * b.h - a.w * a.h).map(f => {
+    const fp = S.patterns.filter(p => fabricable(p) && fits(f, p));
+    return `<button class="fab-card" data-act="editfabric" data-id="${esc(f.id)}"><span class="fabsw" style="--c:${esc(f.hex)};--t:${inkOn(f.hex)}"><b>${esc(f.count)}ct</b><small>${esc(kindName(f.kind))}</small></span>
+      <span class="fabtx"><span class="t">${esc(f.color || kindName(f.kind))}</span><span class="s">${half(f.w)} × ${half(f.h)} in${f.kind !== "aida" ? ` · ${effCt(f)} stitches per inch over 2` : ""}</span>
+      <span class="s ${fp.length ? "ok" : ""}">${fp.length ? `Fits ${fp.map(p => esc(p.name)).join(", ")}` : "None of your open patterns fit"}</span>${f.note ? `<span class="s">${esc(f.note)}</span>` : ""}</span></button>`;
+  }).join("")}</div><p class="note">"Fits" leaves ${MARGIN} in extra on each side for framing. Change that in a pattern's Edit screen under Fabric sizes.</p>`;
+  $("#view").innerHTML = h;
+}
+
+/* ---------- small bottom sheet: status picker, finish details, fabric piece ---------- */
+let MS = null;
+const msh = $("#msheet"), mpanel = $("#mpanel");
+function openM(o){ MS = o; msh.hidden = false; renderM(); }
+function closeM(){ if (MS?.photoUrl) URL.revokeObjectURL(MS.photoUrl); MS = null; msh.hidden = true; mpanel.innerHTML = ""; }
+function renderM(){ if (MS) mpanel.innerHTML = ({ status: mStatus, finish: mFinish, fabric: mFabric })[MS.kind](); }
+const mHead = t => `<div class="mhead"><h2>${esc(t)}</h2><button class="tx" data-m="close" aria-label="Close">×</button></div>`;
+const openStatus = p => openM({ kind: "status", id: p.id });
+function mStatus(){
+  const p = S.patterns.find(x => x.id === MS.id); if (!p) return "";
+  const cur = statusOf(p);
+  return mHead(p.name) + `<div class="mbody"><div class="stlist">${STATUSES.map(([k, l]) => `<button class="stopt ${k === cur ? "on" : ""}" data-m="pick" data-s="${k}"><span class="st st-${k}">${l}</span><small>${esc(ST_HINT[k])}</small>${k === cur ? CHECK : "<span></span>"}</button>`).join("")}</div></div>`;
+}
+function openFinish(p, fresh){
+  if (!p || !S.canWrite) return;
+  const f = p.finish || {};
+  openM({ kind: "finish", id: p.id, date: f.date || today(), note: f.note || "", fabric: f.fabric || "", fabricId: "", removeFabric: false,
+    photoId: f.photoId || null, photoBlob: null, photoUrl: null, busy: false, editing: !fresh && statusOf(p) === "done" });
+}
+function mFinish(){
+  const p = S.patterns.find(x => x.id === MS.id); if (!p) return "";
+  const photos = (p.photos || []).filter(x => blobUrl(x.id)).slice(-10).reverse();
+  const img = MS.photoUrl || (MS.photoId ? blobUrl(MS.photoId) : "");
+  return mHead(MS.editing ? "Finish details" : `Finished ${p.name}!`) + `<div class="mbody">
+    <div class="fphoto">${img ? `<img src="${img}" alt="Finished piece">` : `<div class="noimg">Add a photo of the finished piece for your gallery</div>`}</div>
+    <div class="rowc" style="margin:10px 0 4px"><label class="btn ${img ? "" : "primary"}" for="finishInput" role="button">${img ? "Change photo" : "Take or pick a photo"}</label></div>
+    ${photos.length ? `<div class="eyebrow" style="margin:10px 0 6px">Or use one of your progress photos</div><div class="fthumbs">${photos.map(ph => `<button data-m="usephoto" data-id="${esc(ph.id)}" aria-pressed="${MS.photoId === ph.id && !MS.photoBlob}" aria-label="Use this photo"><img src="${blobUrl(ph.id)}" alt=""></button>`).join("")}</div>` : ""}
+    <div class="field" style="margin-top:14px"><label for="fDate">Finished on</label><input id="fDate" type="date" value="${esc(MS.date)}" max="${today()}"></div>
+    <div class="field"><label for="fFab">Fabric</label>
+      ${S.fabric.length ? `<select id="fFabPick" aria-label="Pick from your fabric"><option value="">Pick from your fabric, or type below</option>${S.fabric.map(f => `<option value="${esc(f.id)}" ${MS.fabricId === f.id ? "selected" : ""}>${esc(fabricName(f))}</option>`).join("")}</select>` : ""}
+      <input id="fFab" value="${esc(MS.fabric)}" placeholder="e.g. 14ct antique white Aida">
+      ${MS.fabricId ? `<label class="check"><input type="checkbox" id="fRemove" ${MS.removeFabric ? "checked" : ""}> I used this piece up: take it out of my fabric stash</label>` : ""}</div>
+    <div class="field"><label for="fNote">Notes</label><textarea id="fNote" rows="3" placeholder="Who it's for, how it was framed, what you'd change…">${esc(MS.note)}</textarea></div>
+    <button class="btn primary big" data-m="savefinish" ${MS.busy ? "disabled" : ""}>${MS.busy ? "Saving…" : MS.editing ? "Save" : "Add to my gallery"}</button>
+  </div>`;
+}
+async function saveFinish(){
+  const p = S.patterns.find(x => x.id === MS.id); if (!p || MS.busy) return;
+  MS.busy = true; renderM();
+  try {
+    let photoId = MS.photoId;
+    if (MS.photoBlob) photoId = (await S.assets.upload(MS.photoBlob, { type: "image/jpeg" })).id;
+    if (!MS) return;
+    const finish = { date: MS.date || today() };
+    if (photoId) finish.photoId = photoId;
+    if (MS.fabric.trim()) finish.fabric = MS.fabric.trim().slice(0, 80);
+    if (MS.note.trim()) finish.note = MS.note.trim().slice(0, 600);
+    const old = p.finish?.photoId, first = statusOf(p) !== "done", fabricId = MS.removeFabric ? MS.fabricId : "";
+    p.status = "done"; p.active = false; p.finish = finish;
+    queueWrite(p.id, { status: "done", active: false, finish });
+    // a replaced finish photo that isn't also a progress photo is no longer used anywhere
+    if (old && old !== photoId && !(p.photos || []).some(x => x.id === old)) S.assets?.delete(old).catch(() => {});
+    if (fabricId) S.db.doc("fabric/" + fabricId).delete().catch(writeFailed);
+    closeM(); render();
+    toast(first ? `${p.name} is in your gallery` : "Saved");
+  } catch (err) { if (MS) { MS.busy = false; renderM(); } assetFailed(err); }
+}
+function openFabric(f){
+  if (!S.canWrite) return;
+  openM({ kind: "fabric", id: f?.id || null, confirmDel: false,
+    f: f ? { kind: f.kind || "aida", count: Number(f.count) || 14, color: f.color || "", hex: goodHex(f.hex) || "#f7f6f1", w: f.w || "", h: f.h || "", note: f.note || "" }
+         : { kind: "aida", count: PREF_CT, color: "White", hex: "#f7f6f1", w: "", h: "", note: "" } });
+}
+function mFabric(){
+  const f = MS.f, counts = FAB_COUNTS[f.kind] || FAB_COUNTS.aida;
+  return mHead(MS.id ? "Edit fabric" : "Add fabric") + `<div class="mbody">
+    <div class="fabprev" id="fabPrev" style="--c:${esc(f.hex)};--t:${inkOn(f.hex)}"><b>${esc(fabricName({ ...f, w: Number(f.w), h: Number(f.h) }))}</b></div>
+    <div class="field"><label>Type</label><div><div class="pills">${FAB_KINDS.map(([k, l]) => `<button type="button" data-m="fkind" data-k="${k}" aria-pressed="${f.kind === k}">${l}</button>`).join("")}</div></div></div>
+    <div class="field"><label for="fbCount">Count</label><select id="fbCount">${counts.map(c => `<option value="${c}" ${c === Number(f.count) ? "selected" : ""}>${c} count${f.kind !== "aida" ? `, stitched over 2 (like ${c / 2}ct Aida)` : ""}</option>`).join("")}</select></div>
+    <div class="field"><label for="fbColor">Color</label><div class="fabcols">${FAB_COLORS.map(([n, hx]) => `<button type="button" class="fab" style="background:${hx}" data-m="fcol" data-n="${esc(n)}" data-h="${hx}" aria-pressed="${f.hex === hx}" title="${esc(n)}" aria-label="${esc(n)}"></button>`).join("")}</div><input id="fbColor" value="${esc(f.color)}" placeholder="Color name, e.g. Summer Khaki"></div>
+    <div class="field"><label for="fbW">Size in inches (width × height)</label><div class="sizes"><input id="fbW" type="number" min="1" step="0.5" inputmode="decimal" value="${esc(f.w)}" placeholder="Width"><span>×</span><input id="fbH" type="number" min="1" step="0.5" inputmode="decimal" value="${esc(f.h)}" placeholder="Height"></div><p class="note" style="margin:2px 0 0">A fat quarter is about 18 × 21 in.</p></div>
+    <div class="field"><label for="fbNote">Notes</label><input id="fbNote" value="${esc(f.note)}" placeholder="Brand, where it's kept…"></div>
+    <button class="btn primary big" data-m="savefabric">${MS.id ? "Save" : "Add fabric"}</button>
+    ${MS.id ? `<div style="margin-top:12px;display:flex;gap:8px;justify-content:center;align-items:center;flex-wrap:wrap">${MS.confirmDel ? `<span>Delete this piece?</span><button class="btn danger" data-m="fdelyes">Delete</button><button class="btn ghost" data-m="fdelno">Keep</button>` : `<button class="btn ghost" data-m="fdelask">Delete this piece</button>`}</div>` : ""}
+  </div>`;
+}
+async function saveFabric(){
+  const f = MS.f, w = Number(f.w), h = Number(f.h);
+  if (!(w > 0 && h > 0)) { toast("Enter the fabric's width and height in inches."); $("#fbW")?.focus(); return; }
+  const id = MS.id || ("f" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6)), isNew = !MS.id;
+  const body = { kind: FAB_COUNTS[f.kind] ? f.kind : "aida", count: Number(f.count) || 14, color: String(f.color || "").trim().slice(0, 40), hex: goodHex(f.hex) || "#f7f6f1",
+    w: Math.round(w * 4) / 4, h: Math.round(h * 4) / 4, note: String(f.note || "").trim().slice(0, 120), updated: Date.now() };
+  closeM();
+  try { await S.db.doc("fabric/" + id).set(body); toast(isNew ? "Fabric added" : "Fabric saved"); } catch (err) { writeFailed(err); }
+}
+const fabPrevUpdate = () => { const e = $("#fabPrev b"); if (e && MS?.f) e.textContent = fabricName({ ...MS.f, w: Number(MS.f.w), h: Number(MS.f.h) }); };
+msh.addEventListener("click", e => {
+  const b = e.target.closest("[data-m]"); if (!b || !MS) return;
+  const m = b.dataset.m;
+  if (m === "close") closeM();
+  else if (m === "pick") { const p = S.patterns.find(x => x.id === MS.id); closeM(); setStatus(p, b.dataset.s); }
+  else if (m === "usephoto") { if (MS.photoUrl) URL.revokeObjectURL(MS.photoUrl); MS.photoBlob = null; MS.photoUrl = null; MS.photoId = b.dataset.id; renderM(); }
+  else if (m === "savefinish") saveFinish();
+  else if (m === "fkind") { MS.f.kind = b.dataset.k; if (!FAB_COUNTS[MS.f.kind].includes(Number(MS.f.count))) MS.f.count = MS.f.kind === "aida" ? 14 : 28; renderM(); }
+  else if (m === "fcol") { MS.f.color = b.dataset.n; MS.f.hex = b.dataset.h; renderM(); }
+  else if (m === "savefabric") saveFabric();
+  else if (m === "fdelask") { MS.confirmDel = true; renderM(); }
+  else if (m === "fdelno") { MS.confirmDel = false; renderM(); }
+  else if (m === "fdelyes") { const id = MS.id; closeM(); S.db.doc("fabric/" + id).delete().then(() => toast("Fabric deleted")).catch(writeFailed); }
+});
+msh.addEventListener("input", e => {
+  if (!MS) return; const el = e.target;
+  if (MS.kind === "finish") { if (el.id === "fDate") MS.date = el.value; else if (el.id === "fNote") MS.note = el.value; else if (el.id === "fFab") MS.fabric = el.value; }
+  else if (MS.kind === "fabric") { const k = { fbW: "w", fbH: "h", fbNote: "note", fbColor: "color" }[el.id]; if (k) { MS.f[k] = el.value; fabPrevUpdate(); } }
+});
+msh.addEventListener("change", e => {
+  if (!MS) return; const el = e.target;
+  if (el.id === "fFabPick") { MS.fabricId = el.value; const f = S.fabric.find(x => x.id === el.value); if (f) MS.fabric = fabricName(f).replace(/ · .*$/, ""); MS.removeFabric = false; renderM(); }
+  else if (el.id === "fRemove") MS.removeFabric = el.checked;
+  else if (el.id === "fbCount") { MS.f.count = Number(el.value); fabPrevUpdate(); }
+});
+$("#finishInput").addEventListener("change", async e => {
+  const file = e.target.files[0]; e.target.value = ""; if (!file || MS?.kind !== "finish") return;
+  try {
+    const b = await shrink(file, 1600); if (MS?.kind !== "finish") return;
+    if (MS.photoUrl) URL.revokeObjectURL(MS.photoUrl);
+    MS.photoBlob = b; MS.photoUrl = URL.createObjectURL(b); MS.photoId = null; renderM();
+  } catch { toast("Couldn't open that photo. Try another one."); }
+});
 
 /* ---------- stash: a color wall grouped by color family ---------- */
 let WALL = "mine"; try { WALL = localStorage.getItem("fl-wall") || "mine"; } catch {}
+const wallPills = () => `<div class="pills" role="group" aria-label="Show"><button data-act="wallmode" data-m="mine" aria-pressed="${WALL === "mine"}">My stash</button><button data-act="wallmode" data-m="all" aria-pressed="${WALL === "all"}">All DMC</button><button data-act="wallmode" data-m="fabric" aria-pressed="${WALL === "fabric"}">Fabric</button></div>`;
 function renderStash(){
+  if (WALL === "fabric") return renderFabric();
   const info = threadInfo();
   const owned = Object.values(S.stash).filter(s => s.skeins > 0);
   const q = S.query.trim().toLowerCase();
@@ -720,11 +1064,11 @@ function renderStash(){
       <div class="huestrip">${fams.map(x => `<button data-act="jump" data-fam="${x.i}" style="flex:${x.items.length}" aria-label="${esc(x.f)}: ${x.items.length}">${x.items.sort((a, b) => byColor(hexOf(a.code), hexOf(b.code))).map(s => `<i style="background:${hexOf(s.code)}"></i>`).join("")}</button>`).join("")}</div></div>`;
   }
   if (S.canWrite) h += `<form class="quickadd" id="quickAdd"><input id="quickCodes" placeholder="Add numbers you own: 310 321 3865" autocomplete="off" inputmode="text"><button class="btn primary" type="submit">Add</button></form>`;
-  h += `<div class="ctlrow"><div class="pills" role="group" aria-label="Show"><button data-act="wallmode" data-m="mine" aria-pressed="${WALL === "mine"}">My stash</button><button data-act="wallmode" data-m="all" aria-pressed="${WALL === "all"}">All DMC colors</button></div>
+  h += `<div class="ctlrow">${wallPills()}
     ${owned.length || WALL === "all" ? `<input class="search" id="stashSearch" type="search" placeholder="Number, name or color" value="${esc(S.query)}">` : ""}</div>`;
   if (WALL === "all") h += `<p class="note" style="margin:-4px 2px 10px">Faded colors are ones you don't have. Tap any color to add it or change how many you own.</p>`;
   if (!owned.length && WALL === "mine" && S.loaded) {
-    h += `<div class="empty stitched"><h2>Your stash is empty</h2><p>Type the numbers on your bobbins above, or switch to <b>All DMC colors</b> and tap the ones you own as you go through your floss box.</p><p><button class="btn" data-act="wallmode" data-m="all">Show all DMC colors</button></p></div>`;
+    h += `<div class="empty stitched"><h2>Your stash is empty</h2><p>Type the numbers on your bobbins above, or switch to <b>All DMC</b> and tap the ones you own as you go through your floss box.</p><p><button class="btn" data-act="wallmode" data-m="all">Show all DMC colors</button></p></div>`;
   } else if (list.length) {
     const groups = new Map();
     for (const s of list) { const f = familyOf(s.hex); if (!groups.has(f)) groups.set(f, []); groups.get(f).push(s); }
@@ -786,7 +1130,7 @@ function usageCounts(){
 
 const TAB_TIPS = {
   shop: "<b>At the store:</b> the list is sorted by DMC number, the way the racks are. Tap the box as each one goes in your basket and it moves into your stash.",
-  patterns: "<b>Adding patterns:</b> pick the pattern PDF and the floss key is read for you. For paper charts, snap a photo and type the numbers. Switch a pattern on to put its threads on the shopping list.",
+  patterns: "<b>Adding patterns:</b> pick the pattern PDF and the floss key is read for you. For paper charts, snap a photo and type the numbers. Set a pattern to Kitting to put its missing threads on the shopping list.",
   stash: "<b>Counting your stash:</b> type the numbers on your bobbins, separated by spaces. Each number adds one skein; type it twice for two. Use − and + to fix counts.",
   ideas: "<b>Ideas</b> looks across all your patterns and your stash: what you could start today, what to pick up next time you shop, and colors worth knowing about.",
 };
@@ -837,7 +1181,7 @@ function renderNotice(){
 function shopIdeas(buy){
   const buyCodes = new Set(buy.map(b => b.code)), out = [];
   for (const p of S.patterns) {
-    if (p.active || !(p.threads || []).length) continue;
+    if (statusOf(p) !== "wish" || !(p.threads || []).length) continue;
     const miss = readiness(p).missing.map(m => m.code);
     if (!miss.length) continue;
     const extra = miss.filter(c => !buyCodes.has(c));
@@ -858,7 +1202,7 @@ function renderIdeas(){
     return;
   }
   // 1. what to stitch next
-  const rs = S.patterns.filter(p => (p.threads || []).length).map(p => ({ p, r: readiness(p) }));
+  const rs = S.patterns.filter(p => (p.threads || []).length && ["wish", "kit"].includes(statusOf(p))).map(p => ({ p, r: readiness(p) }));
   const ready = rs.filter(x => !x.r.missing.length), almost = rs.filter(x => x.r.missing.length && x.r.missing.length <= 3).sort((a, b) => a.r.missing.length - b.r.missing.length);
   h += `<div class="sectionhead"><h2>What to stitch next</h2></div>`;
   if (!ready.length && !almost.length) h += `<p class="note" style="margin:0 2px 8px">No pattern is close yet: each one needs 4 or more colors you don't have.</p>`;
@@ -867,7 +1211,7 @@ function renderIdeas(){
     const allSwap = r.missing.every(m => m.sub);
     h += `<div class="idea"><h3>${esc(p.name)}</h3><p>${r.missing.length === 1 ? "Just 1 color" : `${r.missing.length} colors`} short${allSwap ? `, or start today by swapping in stash colors` : ""}:</p>
       <div class="chips">${r.missing.map(m => chip(m.code, m.have ? ` <small>+${m.short}</small>` : "") + (m.sub ? `<span class="note" style="margin:0;align-self:center">→ ${esc(m.sub.code)} ${matchLabel(m.sub.d)}</span>` : "")).join("")}</div>
-      <div class="btns">${p.active ? `<span class="note" style="margin:0;align-self:center">On your shopping list</span>` : `<button class="btn primary" data-act="toggle" data-id="${esc(p.id)}">Add to shopping list</button>`}${allSwap ? `<button class="btn" data-act="edit" data-id="${esc(p.id)}">Swap colors</button>` : ""}<button class="btn ghost" data-act="view" data-id="${esc(p.id)}">Open</button></div></div>`;
+      <div class="btns">${onList(p) ? `<span class="note" style="margin:0;align-self:center">On your shopping list</span>` : `<button class="btn primary" data-act="setstatus" data-s="kit" data-id="${esc(p.id)}">Add to shopping list</button>`}${allSwap ? `<button class="btn" data-act="edit" data-id="${esc(p.id)}">Swap colors</button>` : ""}<button class="btn ghost" data-act="view" data-id="${esc(p.id)}">Open</button></div></div>`;
   }
   // 2. smarter shopping
   const { buy } = shopping(), more = shopIdeas(buy);
@@ -875,10 +1219,10 @@ function renderIdeas(){
   const popular = Object.keys(uses).filter(c => uses[c] >= 3 && !(S.stash[c]?.skeins > 0) && !buy.some(b => b.code === c)).sort((a, b) => uses[b] - uses[a]).slice(0, 8);
   const est = S.patterns.flatMap(p => (p.threads || []).filter(t => t.stitches > 0).map(t => ({ p, t }))).sort((a, b) => b.t.stitches - a.t.stitches)[0];
   if (more.length || low.length || popular.length || buy.length) h += `<div class="sectionhead"><h2>Smarter shopping</h2></div>`;
-  if (buy.length) h += `<div class="idea"><h3>Your list: ${plural(buy.length, "color")}, ${plural(buy.reduce((a, b) => a + b.missing, 0), "skein")}</h3><p>For ${S.patterns.filter(p => p.active).map(p => esc(p.name)).join(", ")}.</p><div class="btns"><button class="btn" data-act="gotab" data-tab="shop">See the list</button></div></div>`;
+  if (buy.length) h += `<div class="idea"><h3>Your list: ${plural(buy.length, "color")}, ${plural(buy.reduce((a, b) => a + b.missing, 0), "skein")}</h3><p>For ${S.patterns.filter(onList).map(p => esc(p.name)).join(", ")}.</p><div class="btns"><button class="btn" data-act="gotab" data-tab="shop">See the list</button></div></div>`;
   for (const m of more) h += `<div class="idea"><h3>${m.extra.length ? `Add ${plural(m.extra.length, "more color")} and ${esc(m.p.name)} is ready too` : `Your list already covers ${esc(m.p.name)}`}</h3>
       <p>${m.extra.length ? "Everything else it needs is on your list or in your stash." : "Every color it's missing is already on your shopping list."}</p>${m.extra.length ? `<div class="chips">${m.extra.map(c => chip(c)).join("")}</div>` : ""}
-      <div class="btns"><button class="btn primary" data-act="toggle" data-id="${esc(m.p.id)}">Add it to the list</button></div></div>`;
+      <div class="btns"><button class="btn primary" data-act="setstatus" data-s="kit" data-id="${esc(m.p.id)}">Add it to the list</button></div></div>`;
   if (low.length) h += `<div class="idea"><h3>Running low</h3><p>You have just 1 skein of these, and 2 or more of your patterns use them.</p><div class="chips">${low.map(c => chip(c, ` <small>×${uses[c]}</small>`)).join("")}</div></div>`;
   if (popular.length) h += `<div class="idea"><h3>Worth having on hand</h3><p>Used in 3 or more of your patterns, and not in your stash yet.</p><div class="chips">${popular.map(c => chip(c, ` <small>×${uses[c]}</small>`)).join("")}</div></div>`;
   if (est) h += `<div class="idea"><h3>Biggest color: ${esc(est.t.code)} in ${esc(est.p.name)}</h3><p>About ${est.t.stitches.toLocaleString()} stitches, roughly ${plural(skeinsFor(est.t.stitches, 14), "skein")} on 14ct${skeinsFor(est.t.stitches, 11) > skeinsFor(est.t.stitches, 14) ? ` or ${plural(skeinsFor(est.t.stitches, 11), "skein")} on 11ct` : ""}. Buy them together so the dye lot matches.</p></div>`;
@@ -969,11 +1313,14 @@ document.addEventListener("click", async e => {
   else if (act === "nexttip") { tipOffset++; renderIdeas(); }
   else if (act === "edit") openEditor(S.patterns.find(p => p.id === b.dataset.id));
   else if (act === "view") { const p = S.patterns.find(x => x.id === b.dataset.id); if (p) openView(p); }
-  else if (act === "toggle") {
-    const p = S.patterns.find(x => x.id === b.dataset.id); if (!p || !S.canWrite) return;
-    p.active = !p.active; render();
-    try { await S.db.doc("patterns/" + p.id).update({ active: p.active }); } catch (err) { p.active = !p.active; render(); writeFailed(err); }
-  }
+  else if (act === "setstatus") setStatus(S.patterns.find(x => x.id === b.dataset.id), b.dataset.s);
+  else if (act === "status") { const p = S.patterns.find(x => x.id === b.dataset.id); if (p) openStatus(p); }
+  else if (act === "pview") { PVIEW = b.dataset.m; try { localStorage.setItem("fl-pview", PVIEW); } catch {} renderPatterns(); }
+  else if (act === "pfilter") { PF.st = b.dataset.s; renderPatterns(); }
+  else if (act === "ptag") { const t = b.dataset.t; PF.tag = PF.tag.toLowerCase() === t.toLowerCase() ? "" : t; renderPatterns(); }
+  else if (act === "addfabric") openFabric(null);
+  else if (act === "editfabric") { const f = S.fabric.find(x => x.id === b.dataset.id); if (f) openFabric(f); }
+  else if (act === "gofabric") { closeView(); S.tab = "stash"; WALL = "fabric"; try { localStorage.setItem("fl-tab", S.tab); localStorage.setItem("fl-wall", WALL); } catch {} window.scrollTo(0, 0); render(); }
   else if (act === "bought") {
     if (!S.canWrite) return;
     const n = Number(b.dataset.n) || 1, before = S.stash[code]?.skeins || 0;
@@ -1009,8 +1356,8 @@ document.addEventListener("input", e => { if (e.target.id === "stashSearch") { S
 /* ---------- pattern editor ---------- */
 let ED = null;
 function openEditor(p){
-  ED = p ? { id: p.id, name: p.name, active: !!p.active, w: p.stitchesW || "", h: p.stitchesH || "", threads: (p.threads || []).map(t => ({ ...t })), status: null, busy: false, confirmDel: false, newFiles: [], coverBlob: null }
-         : { id: null, name: "", active: true, w: "", h: "", threads: [], status: null, busy: false, confirmDel: false, newFiles: [], coverBlob: null };
+  ED = p ? { id: p.id, name: p.name, pst: statusOf(p), tags: tagsOf(p).join(", "), w: p.stitchesW || "", h: p.stitchesH || "", threads: (p.threads || []).map(t => ({ ...t })), status: null, busy: false, confirmDel: false, newFiles: [], coverBlob: null }
+         : { id: null, name: "", pst: "kit", tags: "", w: "", h: "", threads: [], status: null, busy: false, confirmDel: false, newFiles: [], coverBlob: null };
   $("#sheet").hidden = false; document.body.style.overflow = "hidden"; renderEditor();
 }
 function closeEditor(){ ED?.ctl?.abort(); ED = null; $("#sheet").hidden = true; document.body.style.overflow = VW ? "hidden" : ""; if (VW) renderView(); }
@@ -1019,6 +1366,8 @@ function renderEditor(){
   const st = ED.status;
   sh.innerHTML = `<div class="wrap"><header><button class="btn ghost" data-e="cancel">Cancel</button><h2>${ED.id ? "Edit pattern" : "New pattern"}</h2><button class="btn primary" data-e="save" ${ED.busy || !S.canWrite ? "disabled" : ""}>Save</button></header>
     <div class="field"><label for="pName">Pattern name</label><input id="pName" value="${esc(ED.name)}" placeholder="e.g. Autumn Wreath"></div>
+    <div class="field"><label>Status</label><div class="stchips" role="group" aria-label="Status">${STATUSES.map(([k, l]) => `<button class="st st-${k}" data-e="pst" data-s="${k}" aria-pressed="${ED.pst === k}">${l}</button>`).join("")}</div><p class="note" style="margin:0">${esc(ST_HINT[ED.pst])}</p></div>
+    <div class="field"><label for="pTags">Tags <span style="font-weight:400;color:var(--muted)">(separate with commas)</span></label><input id="pTags" value="${esc(ED.tags)}" placeholder="e.g. Christmas, gift, floral" autocomplete="off"><div class="tagsugg" id="tagSugg">${tagSuggHTML()}</div></div>
     <div class="eyebrow" style="margin-bottom:8px">${ED.threads.length ? "Add more threads from" : "Get the thread list from"}</div>
     <div class="sources">
       <label class="src ${ED.busy ? "off" : ""}" for="pdfInput" role="button"><svg viewBox="0 0 24 24"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5"/></svg>Pattern PDF<small>reads the floss key</small></label>
@@ -1038,7 +1387,6 @@ function renderEditor(){
     <div class="field"><label for="pW">Design size in stitches (width × height)</label>
       <div class="sizes"><input id="pW" type="number" min="1" step="1" inputmode="numeric" placeholder="Width" value="${esc(ED.w)}"><span>×</span><input id="pH" type="number" min="1" step="1" inputmode="numeric" placeholder="Height" value="${esc(ED.h)}"></div></div>
     <div id="chartBox">${sizeChart(ED.w, ED.h)}</div>
-    <label class="toggle" style="margin-top:16px;display:flex;gap:10px;font-size:14px;color:var(--ink)"><input type="checkbox" id="pActive" ${ED.active ? "checked" : ""} style="width:auto"> Include on the shopping list</label>
     <div class="foot">${ED.id ? (ED.confirmDel ? `<span style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span>Delete "${esc(ED.name)}"? Your stash stays.</span><button class="btn danger" data-e="delYes">Delete</button><button class="btn ghost" data-e="delNo">Keep</button></span>` : `<button class="btn danger" data-e="delAsk">Delete pattern</button>`) : "<span></span>"}</div>
   </div>`;
 }
@@ -1071,13 +1419,12 @@ const sheet = $("#sheet");
 sheet.addEventListener("input", e => {
   const el = e.target;
   if (el.id === "pName") ED.name = el.value;
-  else if (el.id === "pActive") ED.active = el.checked;
+  else if (el.id === "pTags") { ED.tags = el.value; const ts = $("#tagSugg"); if (ts) ts.innerHTML = tagSuggHTML(); }
   else if (el.id === "pW" || el.id === "pH") { ED[el.id === "pW" ? "w" : "h"] = el.value; $("#chartBox").innerHTML = sizeChart(ED.w, ED.h); }
   else if (el.id === "typeCodes") { const pk = $("#typePeek"); if (pk) pk.innerHTML = el.value.split(/[\s,;]+/).map(normCode).filter(Boolean).slice(-12).map(c => { const d = dmc(c); return `<span class="chip" title="${esc(d?.name || "not in the color table")}">${swatch(d?.hex || null)}${esc(c)}</span>`; }).join(""); }
   else if (el.dataset.f) { const t = ED.threads[+el.dataset.i]; t[el.dataset.f] = el.dataset.f === "skeins" ? Math.max(0, Number(el.value) || 0) : el.value; const sb = $("#subsBox"); if (sb) sb.innerHTML = subsHTML(); }
 });
 sheet.addEventListener("change", e => {
-  if (e.target.id === "pActive") ED.active = e.target.checked;
   // typing a DMC number fills in its name and color from the table
   if (e.target.dataset.f === "code") {
     const t = ED.threads[+e.target.dataset.i], c = normCode(t?.code), d = c && dmc(c);
@@ -1090,6 +1437,8 @@ sheet.addEventListener("click", async e => {
   const b = e.target.closest("[data-e]"); if (!b) return;
   const a = b.dataset.e;
   if (a === "cancel") closeEditor();
+  else if (a === "pst") { ED.pst = b.dataset.s; renderEditor(); }
+  else if (a === "addtag") { ED.tags = cleanTags(ED.tags + "," + b.dataset.t).join(", "); const ti = $("#pTags"); if (ti) ti.value = ED.tags; const ts = $("#tagSugg"); if (ts) ts.innerHTML = tagSuggHTML(); }
   else if (a === "type") { ED.typeOpen = true; const tb = $("#typeBox"); tb.hidden = false; $("#typeCodes").focus(); }
   else if (a === "addTyped") {
     const raw = $("#typeCodes").value.split(/[\s,;]+/).filter(Boolean), codes = raw.map(normCode).filter(Boolean), bad = raw.filter(r => !normCode(r));
@@ -1124,7 +1473,7 @@ sheet.addEventListener("click", async e => {
   else if (a === "delNo") { ED.confirmDel = false; renderEditor(); }
   else if (a === "delYes") {
     const id = ED.id, gone = S.patterns.find(p => p.id === id) || {};
-    const ids = [gone.coverId, ...(gone.files || []).map(f => f.id), ...(gone.photos || []).map(f => f.id)].filter(Boolean);
+    const ids = [gone.coverId, gone.finish?.photoId, ...(gone.files || []).map(f => f.id), ...(gone.photos || []).map(f => f.id)].filter(Boolean);
     closeEditor(); closeView(); S.patterns = S.patterns.filter(p => p.id !== id); render();
     try { await S.db.doc("patterns/" + id).delete(); toast("Pattern deleted"); for (const x of new Set(ids)) S.assets?.delete(x).catch(() => {}); } catch (err) { writeFailed(err); }
   }
@@ -1162,16 +1511,18 @@ async function savePattern(){
   if (bad.length) { ED.status = { kind: "err", text: `These don't look like DMC numbers: ${bad.join(", ")}. Fix or remove them.` }; renderEditor(); return; }
   threads.sort((a, b) => byCode(a.code, b.code));
   const sw = Math.round(Number(ED.w) || 0), shh = Math.round(Number(ED.h) || 0);
-  const body = { name: name.slice(0, 120), active: ED.active, threads, stitchesW: sw > 0 ? sw : null, stitchesH: shh > 0 ? shh : null, updated: Date.now() };
+  const body = { name: name.slice(0, 120), status: ED.pst, active: ED.pst === "kit", tags: cleanTags(ED.tags), threads, stitchesW: sw > 0 ? sw : null, stitchesH: shh > 0 ? shh : null, updated: Date.now() };
   const id = ED.id || ("p" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6));
   ED.busy = true; ED.status = { text: "Saving…" }; renderEditor();
   try {
     const prev = S.patterns.find(p => p.id === id), keep = {};
-    if (prev) for (const k of ["coverId", "files", "photos", "preview", "created"]) if (prev[k] !== undefined) keep[k] = prev[k];
+    if (prev) for (const k of ["coverId", "files", "photos", "preview", "created", "finish"]) if (prev[k] !== undefined) keep[k] = prev[k];
     const extra = await uploadNewFiles(keep);
     if (!ED) return;
     await S.db.doc("patterns/" + id).set({ ...keep, ...extra, ...body, created: keep.created || Date.now() });
     closeEditor(); toast(`Saved "${body.name}" with ${threads.length} colors`);
+    const np = S.patterns.find(x => x.id === id);
+    if (np && body.status === "done" && !np.finish) openFinish(np, true);
   } catch (err) { ED.busy = false; renderEditor(); writeFailed(err); }
 }
 
@@ -1535,7 +1886,7 @@ async function findChart(p, onProgress){
 let VW = null, ZM = null;
 const pv = $("#pview"), zm = $("#zoom");
 const curP = () => VW && S.patterns.find(p => p.id === VW.id);
-const viewSig = p => JSON.stringify([readiness(p).missing.length, p.name, p.updated, p.active, p.coverId, (p.files || []).length, (p.photos || []).length, p.preview || null, p.stitchesW, p.stitchesH]);
+const viewSig = p => JSON.stringify([readiness(p).missing.length, p.name, p.updated, statusOf(p), tagsOf(p), p.finish || null, S.fabric.map(f => [f.id, f.kind, f.count, f.w, f.h, f.color]), p.coverId, (p.files || []).length, (p.photos || []).length, p.preview || null, p.stitchesW, p.stitchesH]);
 function openView(p){ VW = { id: p.id, tab: "chart", token: 0, cropping: false, sig: "" }; pv.hidden = false; document.body.style.overflow = "hidden"; renderView(); pv.scrollTop = 0; }
 function closeView(){ VW = null; pv.hidden = true; pv.innerHTML = ""; if (!ED) document.body.style.overflow = ""; }
 function renderView(){
@@ -1545,8 +1896,12 @@ function renderView(){
   const size = p.stitchesW > 0 && p.stitchesH > 0 ? `${p.stitchesW} × ${p.stitchesH} stitches · ${in1(p.stitchesW / 14)} × ${in1(p.stitchesH / 14)} in on 14ct` : "size not set";
   pv.innerHTML = `<div class="wrap"><header><button class="btn ghost" data-v="close">‹ Back</button><h2 class="vt">${esc(p.name)}</h2>${S.canWrite ? `<button class="btn" data-v="edit">Edit</button>` : "<span></span>"}</header>
     <div class="hero">${p.coverId ? `<img src="${blobUrl(p.coverId)}" alt="Cover of ${esc(p.name)}" data-v="zoomcover">` : `<div class="noimg">No picture yet.${S.assets ? " Attach the pattern PDF or a photo under Chart." : ""}</div>`}</div>
-    <div class="vmeta"><span>${ts.length} colors · ${esc(size)}</span><button class="toggle" data-v="toggle" aria-pressed="${p.active ? "true" : "false"}" ${S.canWrite ? "" : "disabled"}><span>${p.active ? "Shopping" : "Off"}</span><span class="tr"></span></button></div>
-    ${(() => { if (!ts.length) return ""; const r = readiness(p); return `<p class="ready">${r.missing.length ? `Missing ${plural(r.missing.length, "color")} from your stash${r.missing.every(m => m.sub) ? ", but you have close swaps for all of them" : ""}.` : `<b>✓ Ready to start:</b> your stash has every color.`}</p>`; })()}
+    <div class="vmeta"><span>${ts.length} colors · ${esc(size)}</span></div>
+    <div class="vstat">${S.canWrite ? `<div class="stchips" role="group" aria-label="Status">${STATUSES.map(([k, l]) => `<button class="st st-${k}" data-v="status" data-s="${k}" aria-pressed="${statusOf(p) === k}">${l}</button>`).join("")}</div>` : stPill(p)}</div>
+    ${tagsOf(p).length ? `<div class="vtags">${tagsOf(p).map(t => `<span class="tagc">#${esc(t)}</span>`).join("")}</div>` : ""}
+    ${finishCard(p)}
+    ${(() => { if (!ts.length || ["done", "frog"].includes(statusOf(p))) return ""; const r = readiness(p); return `<p class="ready">${r.missing.length ? `Missing ${plural(r.missing.length, "color")} from your stash${r.missing.every(m => m.sub) ? ", but you have close swaps for all of them" : ""}.` : `<b>✓ Ready to start:</b> your stash has every color.`}${r.missing.length && statusOf(p) === "wip" && S.canWrite ? ` <button class="linkbtn" data-v="status" data-s="kit">Put them on the shopping list</button>` : ""}</p>`; })()}
+    ${fabricLine(p)}
     ${patternTips(p)}
     <div class="seg" role="tablist">${[["chart", "Chart"], ["preview", "Stitched preview"], ["photos", `My photos${photos.length ? ` (${photos.length})` : ""}`]].map(([k, l]) => `<button role="tab" data-v="tab" data-k="${k}" aria-selected="${VW.tab === k}">${l}</button>`).join("")}</div>
     <div id="vbody"></div></div>`;
@@ -1662,7 +2017,9 @@ pv.addEventListener("click", e => {
   const v = b.dataset.v, p = curP(); if (!p) return;
   if (v === "close") closeView();
   else if (v === "edit") openEditor(p);
-  else if (v === "toggle") { if (!S.canWrite) return; p.active = !p.active; queueWrite(p.id, { active: p.active }); render(); renderView(); }
+  else if (v === "status") setStatus(p, b.dataset.s);
+  else if (v === "finish") openFinish(p);
+  else if (v === "zoomfinish") { const id = finishImg(p); if (id) openZoom({ kind: "img", url: blobUrl(id), label: "Finished" }); }
   else if (v === "tab") { VW.tab = b.dataset.k; VW.cropping = false; renderView(); }
   else if (v === "zoomcover") openZoom({ kind: "img", url: blobUrl(p.coverId), label: "Cover" });
   else if (v === "zoomfile") {
@@ -1736,7 +2093,7 @@ zm.addEventListener("click", e => {
     toast("Photo deleted");
   }
 });
-document.addEventListener("keydown", e => { if (e.key !== "Escape") return; if (TS) closeThread(); else if (ZM) closeZoom(); else if (VW && !ED) closeView(); });
+document.addEventListener("keydown", e => { if (e.key !== "Escape") return; if (MS) closeM(); else if (TS) closeThread(); else if (ZM) closeZoom(); else if (VW && !ED) closeView(); });
 
 $("#photoInput").addEventListener("change", async e => {
   const files = [...e.target.files]; e.target.value = ""; const p = curP();
@@ -1912,6 +2269,7 @@ $("#updNow").addEventListener("click", applyUpdate);
 $("#updLater").addEventListener("click", () => { $("#updbar").hidden = true; try { sessionStorage.setItem("fl-upd-later", "1"); } catch {} toast("You can update any time from the gear menu."); });
 
 /* ---------- boot ---------- */
+S.fabric = [];
 render();
 (async () => {
   try { await LocalStore.init(); }
@@ -1930,6 +2288,10 @@ render();
     S.patterns = snap.docs.map(d => ({ id: d.id, ...d.data(), threads: (d.data().threads || []).map(t => ({ ...t })) }));
     if (!snap.metadata.fromCache) gotP = true; done(); render();
   }, () => { gotP = true; done(); render(); });
+  db.collection("fabric").onSnapshot(snap => {
+    S.fabric = snap.docs.map(d => ({ id: d.id, ...d.data() })).filter(f => f && Number(f.count) > 0);
+    render();
+  }, () => {});
   db.collection("stash").onSnapshot(snap => {
     const next = {};
     for (const d of snap.docs) { const v = d.data(); if (v?.code) next[v.code] = { code: v.code, skeins: Number(v.skeins) || 0, name: v.name || "", hex: v.hex || null }; }
