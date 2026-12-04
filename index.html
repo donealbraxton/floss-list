@@ -153,6 +153,9 @@ table.chart td{padding:10px 12px;border-top:1px solid var(--line);white-space:no
 table.chart tr:first-child td{border-top:0}
 table.chart td:first-child{font-family:var(--mono);font-weight:700}
 table.chart tr.hl td{background:var(--accent-soft)}
+table.chart tr.ctrow{cursor:pointer}
+table.chart .rdot{display:inline-block;width:16px;height:16px;border-radius:50%;border:2px solid var(--muted);vertical-align:-3px;margin-right:4px}
+table.chart tr.hl .rdot{border-color:var(--accent);background:radial-gradient(circle,var(--accent) 0 45%,transparent 50%)}
 table.chart td small{color:var(--muted);font-size:12px}
 .marginrow{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted);margin:8px 0}
 .marginrow select{font:inherit;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:5px 8px}
@@ -540,8 +543,12 @@ const dmc = c => DMC[c] ? { name: DMC[c][0], hex: DMC[c][1] } : null;
 
 /* ---------- version ---------- */
 // Keep APP_VERSION in step with VERSION in sw.js. Newest first; shown as "What's new" after an update.
-const APP_VERSION = "1.6.0";
+const APP_VERSION = "1.6.1";
 const CHANGES = [
+  { v: "1.6.1", items: [
+    "Each pattern now remembers its own fabric count: in Edit, tap any row under Fabric sizes (11ct to 22ct) and Save",
+    "The pattern's size, cut size, fabric matches and stitching tips all follow the count you picked"
+  ] },
   { v: "1.6.0", items: [
     "New Stash swaps tab on every pattern: for each color you're missing, the closest colors you already own",
     "Tap Use to switch the pattern to a swap (or use the closest match for all of them at once), and Undo to go back"
@@ -624,16 +631,18 @@ const docId = c => c.replace(/[^A-Za-z0-9_\-]/g, "_");
 
 /* ---------- fabric size chart ---------- */
 const AIDA = [11, 14, 16, 18, 20, 22];
+const ctOf = p => AIDA.includes(Number(p?.ct)) ? Number(p.ct) : PREF_CT;
 let MARGIN = 3; try { MARGIN = Number(localStorage.getItem("fl-margin")) || 3; } catch {}
 const in1 = n => (Math.round(n * 10) / 10).toFixed(1);
 const half = n => { const r = Math.ceil(n * 2) / 2; return r % 1 ? r.toFixed(1) : String(r); };
-function sizeChart(w, h){
+function sizeChart(w, h, sel){
+  sel = AIDA.includes(Number(sel)) ? Number(sel) : 14;
   w = Math.round(Number(w) || 0); h = Math.round(Number(h) || 0);
   if (!(w > 0 && h > 0)) return `<p class="note">Enter the design size in stitches to see how big it comes out on each fabric. It's usually printed on the cover as "Stitch count" or "Design size".</p>`;
   return `<div class="marginrow"><label for="pMargin">Extra fabric on each side for framing</label><select id="pMargin">${[2, 3, 4].map(m => `<option value="${m}" ${m === MARGIN ? "selected" : ""}>${m} in</option>`).join("")}</select></div>
-  <div class="chartwrap"><table class="chart"><thead><tr><th>Aida</th><th>Finished size</th><th>Metric</th><th>Cut fabric to</th></tr></thead><tbody>${
+  <div class="chartwrap"><table class="chart"><thead><tr><th>Aida</th><th>Finished size</th><th>Cut fabric to</th></tr></thead><tbody>${
     AIDA.map(ct => { const wi = w / ct, hi = h / ct;
-      return `<tr class="${ct === 14 ? "hl" : ""}"><td>${ct}ct</td><td>${in1(wi)} × ${in1(hi)} in</td><td><small>${in1(wi * 2.54)} × ${in1(hi * 2.54)} cm</small></td><td>${half(wi + 2 * MARGIN)} × ${half(hi + 2 * MARGIN)} in</td></tr>`; }).join("")
+      return `<tr class="ctrow ${ct === sel ? "hl" : ""}" data-e="ct" data-ct="${ct}" role="radio" aria-checked="${ct === sel}" tabindex="0"><td><span class="rdot"></span> ${ct}ct</td><td>${in1(wi)} × ${in1(hi)} in<br><small>${in1(wi * 2.54)} × ${in1(hi * 2.54)} cm</small></td><td>${half(wi + 2 * MARGIN)} × ${half(hi + 2 * MARGIN)} in</td></tr>`; }).join("")
   }</tbody></table></div>
   <p class="note">Evenweave or linen stitched over two threads comes out the same as half its count: 28ct matches 14ct Aida, 32ct matches 16ct, and 36ct matches 18ct. Lower counts like 11ct use more floss per stitch, so buy an extra skein of the main colors.</p>`;
 }
@@ -985,10 +994,10 @@ function fits(f, p){
 }
 function fabricLine(p){
   if (!fabricable(p)) return "";
-  const ok = S.fabric.filter(f => fits(f, p)).sort((a, b) => Math.abs(effCt(a) - PREF_CT) - Math.abs(effCt(b) - PREF_CT) || a.w * a.h - b.w * b.h);
+  const ct = ctOf(p), ok = S.fabric.filter(f => fits(f, p)).sort((a, b) => Math.abs(effCt(a) - ct) - Math.abs(effCt(b) - ct) || a.w * a.h - b.w * b.h);
   if (ok.length) return `<p class="fabline"><span class="fsw" style="--c:${esc(ok[0].hex)}"></span><span>Fits your ${esc(fabricName(ok[0]))}${ok.length > 1 ? ` and ${plural(ok.length - 1, "other piece")}` : ""}.</span></p>`;
-  const [w, h] = needFor(p, { kind: "aida", count: PREF_CT });
-  return `<p class="fabline"><span class="fsw none"></span><span>${S.fabric.length ? "None of your fabric is big enough." : "No fabric saved yet."} On ${PREF_CT}ct Aida, cut ${half(w)} × ${half(h)} in. <button class="linkbtn" data-act="gofabric">${S.fabric.length ? "See your fabric" : "Add fabric"}</button></span></p>`;
+  const [w, h] = needFor(p, { kind: "aida", count: ct });
+  return `<p class="fabline"><span class="fsw none"></span><span>${S.fabric.length ? "None of your fabric is big enough." : "No fabric saved yet."} On ${ct}ct Aida, cut ${half(w)} × ${half(h)} in. <button class="linkbtn" data-act="gofabric">${S.fabric.length ? "See your fabric" : "Add fabric"}</button></span></p>`;
 }
 function renderFabric(){
   setHead("Stash", S.fabric.length ? `${plural(S.fabric.length, "piece")} of fabric` : "Your fabric");
@@ -1238,16 +1247,17 @@ const DAILY = [
 ];
 const FABRIC = { 11: ["3 strands", "size 22 tapestry"], 14: ["2 strands", "size 24 tapestry"], 16: ["2 strands", "size 24–26 tapestry"], 18: ["1–2 strands (2 for full coverage)", "size 26 tapestry"], 20: ["1–2 strands", "size 26–28 tapestry"], 22: ["1 strand", "size 28 tapestry"] };
 let PREF_CT = 14; try { PREF_CT = Number(localStorage.getItem("fl-ct")) || 14; } catch {}
+// each pattern keeps its own fabric count (chosen in Edit); older patterns use the last count she picked
 function patternTips(p){
-  const f = FABRIC[PREF_CT] || FABRIC[14], w = p.stitchesW, h = p.stitchesH;
-  const size = w > 0 && h > 0 ? `${in1(w / PREF_CT)} × ${in1(h / PREF_CT)} in` : "set the design size under Edit";
-  const cut = w > 0 && h > 0 ? `${half(w / PREF_CT + 2 * MARGIN)} × ${half(h / PREF_CT + 2 * MARGIN)} in (${MARGIN} in extra each side)` : "—";
+  const ct = ctOf(p), f = FABRIC[ct] || FABRIC[14], w = p.stitchesW, h = p.stitchesH;
+  const size = w > 0 && h > 0 ? `${in1(w / ct)} × ${in1(h / ct)} in` : "set the design size under Edit";
+  const cut = w > 0 && h > 0 ? `${half(w / ct + 2 * MARGIN)} × ${half(h / ct + 2 * MARGIN)} in (${MARGIN} in extra each side)` : "—";
   return `<details class="tips"><summary>Stitching tips for this pattern</summary>
-    <div class="marginrow">Fabric <select id="vCt">${AIDA.map(c => `<option value="${c}" ${c === PREF_CT ? "selected" : ""}>${c}ct Aida</option>`).join("")}</select></div>
+    <div class="marginrow">Fabric <select id="vCt">${AIDA.map(c => `<option value="${c}" ${c === ct ? "selected" : ""}>${c}ct Aida</option>`).join("")}</select></div>
     <table><tr><td>Finished size</td><td>${esc(size)}</td></tr><tr><td>Cut fabric to</td><td>${esc(cut)}</td></tr>
     <tr><td>Cross stitch</td><td>${f[0]}</td></tr><tr><td>Backstitch</td><td>1 strand (2 for bold outlines)</td></tr><tr><td>Needle</td><td>${f[1]}</td></tr>
-    ${PREF_CT <= 11 ? `<tr><td>Floss</td><td>Larger stitches use more thread: buy an extra skein of the main colors.</td></tr>` : ""}
-    ${PREF_CT >= 18 ? `<tr><td>Good to know</td><td>Fine fabric is easier with a magnifier and good daylight.</td></tr>` : ""}</table></details>`;
+    ${ct <= 11 ? `<tr><td>Floss</td><td>Larger stitches use more thread: buy an extra skein of the main colors.</td></tr>` : ""}
+    ${ct >= 18 ? `<tr><td>Good to know</td><td>Fine fabric is easier with a magnifier and good daylight.</td></tr>` : ""}</table></details>`;
 }
 
 function renderNotice(){
@@ -1435,6 +1445,7 @@ document.addEventListener("submit", e => {
 document.addEventListener("change", e => {
   if (e.target.id !== "vCt") return;
   PREF_CT = Number(e.target.value) || 14; try { localStorage.setItem("fl-ct", PREF_CT); } catch {}
+  const cp = curP(); if (cp && S.canWrite && cp.ct !== PREF_CT) { cp.ct = PREF_CT; queueWrite(cp.id, { ct: PREF_CT }); const vm = document.querySelector(".vmeta span"); if (vm) vm.textContent = vmetaText(cp); const fl = document.querySelector(".fabline"); if (fl) fl.outerHTML = fabricLine(cp); }
   const d = e.target.closest("details"); if (d) { const tmp = document.createElement("div"); const p = curP(); if (p) { tmp.innerHTML = patternTips(p); tmp.firstElementChild.open = true; d.replaceWith(tmp.firstElementChild); } }
 });
 document.addEventListener("input", e => { if (e.target.id === "stashSearch") { S.query = e.target.value; S._refocus = true; renderStash(); } });
@@ -1442,8 +1453,8 @@ document.addEventListener("input", e => { if (e.target.id === "stashSearch") { S
 /* ---------- pattern editor ---------- */
 let ED = null;
 function openEditor(p){
-  ED = p ? { id: p.id, name: p.name, pst: statusOf(p), tags: tagsOf(p).join(", "), w: p.stitchesW || "", h: p.stitchesH || "", threads: (p.threads || []).map(t => ({ ...t })), status: null, busy: false, confirmDel: false, newFiles: [], coverBlob: null }
-         : { id: null, name: "", pst: "kit", tags: "", w: "", h: "", threads: [], status: null, busy: false, confirmDel: false, newFiles: [], coverBlob: null };
+  ED = p ? { id: p.id, name: p.name, pst: statusOf(p), tags: tagsOf(p).join(", "), w: p.stitchesW || "", h: p.stitchesH || "", ct: ctOf(p), threads: (p.threads || []).map(t => ({ ...t })), status: null, busy: false, confirmDel: false, newFiles: [], coverBlob: null }
+         : { id: null, name: "", pst: "kit", tags: "", w: "", h: "", ct: PREF_CT, threads: [], status: null, busy: false, confirmDel: false, newFiles: [], coverBlob: null };
   $("#sheet").hidden = false; document.body.style.overflow = "hidden"; renderEditor();
 }
 function closeEditor(){ ED?.ctl?.abort(); ED = null; $("#sheet").hidden = true; document.body.style.overflow = VW ? "hidden" : ""; if (VW) renderView(); }
@@ -1469,10 +1480,10 @@ function renderEditor(){
       ${ED.threads.map((t, i) => `<div class="erow">${swatch(goodHex(t.hex))}<input class="c" data-i="${i}" data-f="code" value="${esc(t.code)}" aria-label="DMC number"><input data-i="${i}" data-f="name" value="${esc(t.name || "")}" aria-label="Color name"><input data-i="${i}" data-f="skeins" type="number" min="0" step="1" inputmode="numeric" value="${esc(t.skeins)}" aria-label="Skeins"><button class="x" data-e="del" data-i="${i}" aria-label="Remove">×</button></div>${t.subFor?.code ? `<div class="subnote">Standing in for DMC ${esc(t.subFor.code)}${t.subFor.name ? " " + esc(t.subFor.name) : ""} · <button data-e="unsub" data-i="${i}">Undo swap</button></div>` : ""}`).join("")}
       <div style="margin-top:8px"><button class="btn" data-e="addRow">+ Add a thread</button></div>
       <div id="subsBox">${subsHTML()}</div>` : ""}
-    <div class="sectionhead"><h2>Fabric sizes</h2><span class="eyebrow">14ct highlighted</span></div>
+    <div class="sectionhead"><h2>Fabric sizes</h2><span class="eyebrow">tap your fabric</span></div>
     <div class="field"><label for="pW">Design size in stitches (width × height)</label>
       <div class="sizes"><input id="pW" type="number" min="1" step="1" inputmode="numeric" placeholder="Width" value="${esc(ED.w)}"><span>×</span><input id="pH" type="number" min="1" step="1" inputmode="numeric" placeholder="Height" value="${esc(ED.h)}"></div></div>
-    <div id="chartBox">${sizeChart(ED.w, ED.h)}</div>
+    <div id="chartBox">${sizeChart(ED.w, ED.h, ED.ct)}</div>
     <div class="foot">${ED.id ? (ED.confirmDel ? `<span style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span>Delete "${esc(ED.name)}"? Your stash stays.</span><button class="btn danger" data-e="delYes">Delete</button><button class="btn ghost" data-e="delNo">Keep</button></span>` : `<button class="btn danger" data-e="delAsk">Delete pattern</button>`) : "<span></span>"}</div>
   </div>`;
 }
@@ -1506,7 +1517,7 @@ sheet.addEventListener("input", e => {
   const el = e.target;
   if (el.id === "pName") ED.name = el.value;
   else if (el.id === "pTags") { ED.tags = el.value; const ts = $("#tagSugg"); if (ts) ts.innerHTML = tagSuggHTML(); }
-  else if (el.id === "pW" || el.id === "pH") { ED[el.id === "pW" ? "w" : "h"] = el.value; $("#chartBox").innerHTML = sizeChart(ED.w, ED.h); }
+  else if (el.id === "pW" || el.id === "pH") { ED[el.id === "pW" ? "w" : "h"] = el.value; $("#chartBox").innerHTML = sizeChart(ED.w, ED.h, ED.ct); }
   else if (el.id === "typeCodes") { const pk = $("#typePeek"); if (pk) pk.innerHTML = el.value.split(/[\s,;]+/).map(normCode).filter(Boolean).slice(-12).map(c => { const d = dmc(c); return `<span class="chip" title="${esc(d?.name || "not in the color table")}">${swatch(d?.hex || null)}${esc(c)}</span>`; }).join(""); }
   else if (el.dataset.f) { const t = ED.threads[+el.dataset.i]; t[el.dataset.f] = el.dataset.f === "skeins" ? Math.max(0, Number(el.value) || 0) : el.value; const sb = $("#subsBox"); if (sb) sb.innerHTML = subsHTML(); }
 });
@@ -1517,10 +1528,11 @@ sheet.addEventListener("change", e => {
     if (t && c) { t.code = c; if (d) { t.hex = d.hex; if (!t.name || t.autoName) { t.name = d.name; t.autoName = true; } } renderEditor(); }
   }
   if (e.target.dataset.f === "name") { const t = ED.threads[+e.target.dataset.i]; if (t) delete t.autoName; }
-  if (e.target.id === "pMargin") { MARGIN = Number(e.target.value) || 3; try { localStorage.setItem("fl-margin", MARGIN); } catch {} $("#chartBox").innerHTML = sizeChart(ED.w, ED.h); }
+  if (e.target.id === "pMargin") { MARGIN = Number(e.target.value) || 3; try { localStorage.setItem("fl-margin", MARGIN); } catch {} $("#chartBox").innerHTML = sizeChart(ED.w, ED.h, ED.ct); }
 });
 sheet.addEventListener("click", async e => {
   const b = e.target.closest("[data-e]"); if (!b) return;
+  if (b.dataset.e === "ct") { ED.ct = Number(b.dataset.ct) || 14; $("#chartBox").innerHTML = sizeChart(ED.w, ED.h, ED.ct); return; }
   const a = b.dataset.e;
   if (a === "cancel") closeEditor();
   else if (a === "pst") { ED.pst = b.dataset.s; renderEditor(); }
@@ -1597,7 +1609,7 @@ async function savePattern(){
   if (bad.length) { ED.status = { kind: "err", text: `These don't look like DMC numbers: ${bad.join(", ")}. Fix or remove them.` }; renderEditor(); return; }
   threads.sort((a, b) => byCode(a.code, b.code));
   const sw = Math.round(Number(ED.w) || 0), shh = Math.round(Number(ED.h) || 0);
-  const body = { name: name.slice(0, 120), status: ED.pst, active: ED.pst === "kit", tags: cleanTags(ED.tags), threads, stitchesW: sw > 0 ? sw : null, stitchesH: shh > 0 ? shh : null, updated: Date.now() };
+  const body = { name: name.slice(0, 120), status: ED.pst, active: ED.pst === "kit", tags: cleanTags(ED.tags), threads, stitchesW: sw > 0 ? sw : null, stitchesH: shh > 0 ? shh : null, ct: AIDA.includes(ED.ct) ? ED.ct : 14, updated: Date.now() };
   const id = ED.id || ("p" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6));
   ED.busy = true; ED.status = { text: "Saving…" }; renderEditor();
   try {
@@ -1972,17 +1984,19 @@ async function findChart(p, onProgress){
 let VW = null, ZM = null;
 const pv = $("#pview"), zm = $("#zoom");
 const curP = () => VW && S.patterns.find(p => p.id === VW.id);
-const viewSig = p => JSON.stringify([readiness(p).missing.length, p.name, p.updated, statusOf(p), tagsOf(p), p.finish || null, S.fabric.map(f => [f.id, f.kind, f.count, f.w, f.h, f.color]), p.coverId, (p.files || []).length, (p.photos || []).length, p.preview || null, p.stitchesW, p.stitchesH]);
+const vmetaSize = p => { const ct = ctOf(p); return p.stitchesW > 0 && p.stitchesH > 0 ? `${p.stitchesW} × ${p.stitchesH} stitches · ${in1(p.stitchesW / ct)} × ${in1(p.stitchesH / ct)} in on ${ct}ct` : "size not set"; };
+const vmetaText = p => `${(p.threads || []).length} colors · ${vmetaSize(p)}`;
+const viewSig = p => JSON.stringify([readiness(p).missing.length, p.name, p.updated, statusOf(p), tagsOf(p), p.finish || null, S.fabric.map(f => [f.id, f.kind, f.count, f.w, f.h, f.color]), p.coverId, (p.files || []).length, (p.photos || []).length, p.preview || null, p.stitchesW, p.stitchesH, ctOf(p)]);
 function openView(p){ VW = { id: p.id, tab: "chart", token: 0, cropping: false, sig: "" }; pv.hidden = false; document.body.style.overflow = "hidden"; renderView(); pv.scrollTop = 0; }
 function closeView(){ VW = null; pv.hidden = true; pv.innerHTML = ""; if (!ED) document.body.style.overflow = ""; }
 function renderView(){
   const p = curP(); if (!p) return closeView();
   VW.sig = viewSig(p);
   const ts = p.threads || [], photos = p.photos || [];
-  const size = p.stitchesW > 0 && p.stitchesH > 0 ? `${p.stitchesW} × ${p.stitchesH} stitches · ${in1(p.stitchesW / 14)} × ${in1(p.stitchesH / 14)} in on 14ct` : "size not set";
+  const size = vmetaSize(p);
   pv.innerHTML = `<div class="wrap"><header><button class="btn ghost" data-v="close">‹ Back</button><h2 class="vt">${esc(p.name)}</h2>${S.canWrite ? `<button class="btn" data-v="edit">Edit</button>` : "<span></span>"}</header>
     <div class="hero">${p.coverId ? `<img src="${blobUrl(p.coverId)}" alt="Cover of ${esc(p.name)}" data-v="zoomcover">` : `<div class="noimg">No picture yet.${S.assets ? " Attach the pattern PDF or a photo under Chart." : ""}</div>`}</div>
-    <div class="vmeta"><span>${ts.length} colors · ${esc(size)}</span></div>
+    <div class="vmeta"><span>${esc(vmetaText(p))}</span></div>
     <div class="vstat">${S.canWrite ? `<div class="stchips" role="group" aria-label="Status">${STATUSES.map(([k, l]) => `<button class="st st-${k}" data-v="status" data-s="${k}" aria-pressed="${statusOf(p) === k}">${l}</button>`).join("")}</div>` : stPill(p)}</div>
     ${tagsOf(p).length ? `<div class="vtags">${tagsOf(p).map(t => `<span class="tagc">#${esc(t)}</span>`).join("")}</div>` : ""}
     ${finishCard(p)}
@@ -2466,7 +2480,7 @@ async function saveMade(){
     const id = "p" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), now = Date.now();
     const threads = r.pal.map(p => ({ code: p.code, name: dmc(p.code)?.name || "", hex: p.hex, skeins: skeinsFor(p.n, ct), stitches: p.n })).sort((a, b) => byCode(a.code, b.code));
     await S.db.doc("patterns/" + id).set({
-      name: name.slice(0, 120), status: "kit", active: true, tags: [], threads, stitchesW: r.w, stitchesH: r.h,
+      name: name.slice(0, 120), status: "kit", active: true, tags: [], threads, stitchesW: r.w, stitchesH: r.h, ct,
       chart: { v: 1, w: r.w, h: r.h, ct, pal: r.pal.map(p => p.code), cells: encodeCells(r.grid) },
       coverId: cover.id, files: [{ id: photo.id, kind: "image", name: "Original photo", added: now }], preview: { fabric: MK.fabric }, created: now, updated: now,
     });

@@ -4,6 +4,11 @@
       "status": "done",
       "v": "1.6.0",
       "note": "Open any pattern and tap the new Stash swaps tab. It lists the closest colors you own for each missing one; tap Use to swap, Undo to go back."
+    },
+    "cn1d0m4p": {
+      "status": "done",
+      "v": "1.6.1",
+      "note": "In Edit, tap any row under Fabric sizes to pick that count, then Save. The pattern's size, cut size and tips then use it."
     }
   }
 }
