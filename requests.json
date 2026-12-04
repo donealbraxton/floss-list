@@ -1,3 +1,9 @@
 {
-  "items": {}
+  "items": {
+    "c0djtni9": {
+      "status": "done",
+      "v": "1.6.0",
+      "note": "Open any pattern and tap the new Stash swaps tab. It lists the closest colors you own for each missing one; tap Use to swap, Undo to go back."
+    }
+  }
 }

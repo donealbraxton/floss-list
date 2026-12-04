@@ -182,7 +182,7 @@ table.chart td small{color:var(--muted);font-size:12px}
 .hero img{max-width:100%;max-height:300px;display:block;cursor:zoom-in}
 .noimg{padding:24px 16px;color:var(--muted);text-align:center;font-size:13px}
 .vmeta{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin:10px 2px 14px;font-size:13px;color:var(--muted)}
-.seg{display:grid;grid-template-columns:repeat(3,1fr);background:var(--sunk);border-radius:12px;padding:4px;gap:4px;margin-bottom:14px}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;background:var(--sunk);border-radius:12px;padding:4px;gap:4px;margin-bottom:14px}
 .seg button{border:0;background:none;border-radius:9px;padding:8px 4px;font-weight:600;font-size:13px;color:var(--muted)}
 .seg button[aria-selected="true"]{background:var(--surface);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.1)}
 .tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px}
@@ -540,8 +540,12 @@ const dmc = c => DMC[c] ? { name: DMC[c][0], hex: DMC[c][1] } : null;
 
 /* ---------- version ---------- */
 // Keep APP_VERSION in step with VERSION in sw.js. Newest first; shown as "What's new" after an update.
-const APP_VERSION = "1.5.0";
+const APP_VERSION = "1.6.0";
 const CHANGES = [
+  { v: "1.6.0", items: [
+    "New Stash swaps tab on every pattern: for each color you're missing, the closest colors you already own",
+    "Tap Use to switch the pattern to a swap (or use the closest match for all of them at once), and Undo to go back"
+  ] },
   { v: "1.5.0", items: [
     "Requests & comments: ask for a change, report a problem or leave a comment from the Ideas tab or the gear menu",
     "Each one you send shows its status (Read, Planned, Done) and a short reply when there is one"
@@ -1985,7 +1989,7 @@ function renderView(){
     ${(() => { if (!ts.length || ["done", "frog"].includes(statusOf(p))) return ""; const r = readiness(p); return `<p class="ready">${r.missing.length ? `Missing ${plural(r.missing.length, "color")} from your stash${r.missing.every(m => m.sub) ? ", but you have close swaps for all of them" : ""}.` : `<b>✓ Ready to start:</b> your stash has every color.`}${r.missing.length && statusOf(p) === "wip" && S.canWrite ? ` <button class="linkbtn" data-v="status" data-s="kit">Put them on the shopping list</button>` : ""}</p>`; })()}
     ${fabricLine(p)}
     ${patternTips(p)}
-    <div class="seg" role="tablist">${[["chart", "Chart"], ["preview", "Stitched preview"], ["photos", `My photos${photos.length ? ` (${photos.length})` : ""}`]].map(([k, l]) => `<button role="tab" data-v="tab" data-k="${k}" aria-selected="${VW.tab === k}">${l}</button>`).join("")}</div>
+    <div class="seg" role="tablist">${[["chart", "Chart"], ["preview", "Stitched preview"], ...(ts.length ? [["swaps", `Stash swaps${swapCount(p) ? ` (${swapCount(p)})` : ""}`]] : []), ["photos", `My photos${photos.length ? ` (${photos.length})` : ""}`]].map(([k, l]) => `<button role="tab" data-v="tab" data-k="${k}" aria-selected="${VW.tab === k}">${l}</button>`).join("")}</div>
     <div id="vbody"></div></div>`;
   renderVBody();
 }
@@ -1994,8 +1998,61 @@ function renderVBody(){
   const tok = ++VW.token;
   if (VW.tab === "chart") renderChartTab(p, vb, tok);
   else if (VW.tab === "preview") renderPreviewTab(p, vb, tok);
+  else if (VW.tab === "swaps") renderSwapsTab(p, vb);
   else renderPhotosTab(p, vb);
 }
+/* stash swaps: for each color the pattern needs but the stash doesn't have enough of, the closest colors she owns */
+function swapInfo(p){
+  const info = threadInfo(), ts = p.threads || [], codes = new Set(ts.map(t => t.code));
+  const missing = [], swapped = [];
+  ts.forEach((t, i) => {
+    if (t.subFor?.code) swapped.push({ t, i });
+    const need = Math.max(1, Number(t.skeins) || 0), have = S.stash[t.code]?.skeins || 0;
+    if (have >= need) return;
+    const hex = info[t.code]?.hex || goodHex(t.hex);
+    missing.push({ t, i, need, have, hex, ms: stashMatches(hex, codes) });
+  });
+  return { missing, swapped };
+}
+const swapCount = p => swapInfo(p).missing.length;
+function renderSwapsTab(p, vb){
+  const { missing, swapped } = swapInfo(p), info = threadInfo(), w = S.canWrite;
+  const easy = missing.filter(m => m.have === 0 && m.ms[0] && m.ms[0].d < 10);
+  let h = "";
+  if (!missing.length) h += `<div class="status ok">Your stash has every color this pattern needs. Nothing to swap.</div>`;
+  else {
+    h += `<p class="note" style="margin:0 2px 10px">The closest colors you own for each one you're missing, best match first. Tap <b>Use</b> to switch the pattern to it; you can undo any swap.</p>`;
+    if (w && easy.length > 1) h += `<div class="vbar"><button class="btn primary" data-v="suball">Use the closest match for all ${easy.length}</button></div>`;
+    h += `<div class="list">${missing.map(({ t, i, need, have, hex, ms }) => {
+      const best = ms[0];
+      return `<div class="subrow">
+        <div class="subfrom">${swatch(hex)}<div class="meta"><div class="code">${esc(t.code)}</div><div class="nm">${have ? `have ${have} of ${need}` : "not in stash"}</div></div></div>
+        ${best ? `<div class="arrow">→</div><div class="subto">${swatch(goodHex(best.hex))}<div class="meta"><div class="code">${esc(best.code)}</div><div class="nm">${esc(matchLabel(best.d))} · you have ${best.skeins}</div></div>${w ? `<button class="btn" data-v="sub" data-i="${i}" data-code="${esc(best.code)}">Use</button>` : ""}</div>
+          ${ms.length > 1 ? `<div class="alts">Also close: ${ms.slice(1).map(m => w ? `<button class="chip" data-v="sub" data-i="${i}" data-code="${esc(m.code)}" aria-label="Use ${esc(m.code)} instead">${swatch(goodHex(m.hex))}${esc(m.code)}</button>` : chip(m.code)).join("")}</div>` : ""}`
+        : `<div class="nomatch">${hex ? "Nothing close in your stash." : "This number isn't in the color table, so it can't be matched."}</div>`}
+      </div>`; }).join("")}</div>`;
+  }
+  if (swapped.length) h += `<div class="sectionhead"><h2>Swapped</h2><span class="eyebrow">${plural(swapped.length, "color")}</span></div>
+    <div class="list">${swapped.map(({ t, i }) => `<div class="subrow">
+      <div class="subfrom">${swatch(goodHex(t.subFor.hex) || info[t.subFor.code]?.hex)}<div class="meta"><div class="code">${esc(t.subFor.code)}</div><div class="nm">original</div></div></div>
+      <div class="arrow">→</div><div class="subto">${swatch(info[t.code]?.hex || goodHex(t.hex))}<div class="meta"><div class="code">${esc(t.code)}</div><div class="nm">${esc(info[t.code]?.name || t.name || "")}</div></div>${w ? `<button class="btn ghost" data-v="unsub" data-i="${i}">Undo</button>` : ""}</div></div>`).join("")}</div>`;
+  if (missing.length || swapped.length) h += `<p class="note">Screen colors aren't exact. Hold the real skeins side by side before you stitch with a swap.</p>`;
+  vb.innerHTML = h;
+}
+function swapThread(p, i, sub){
+  const t = p.threads?.[i]; if (!t || !sub || t.code === sub) return null;
+  const info = threadInfo();
+  const orig = t.subFor?.code ? t.subFor : { code: t.code, name: t.name || info[t.code]?.name || "", hex: goodHex(t.hex) || info[t.code]?.hex || null };
+  Object.assign(t, { subFor: orig, code: sub, name: info[sub]?.name || S.stash[sub]?.name || "", hex: info[sub]?.hex || null });
+  return orig.code;
+}
+function saveThreads(p, msg, undo){
+  p.threads = p.threads.map(t => ({ ...t })); p.updated = Date.now();
+  queueWrite(p.id, { threads: p.threads, updated: p.updated });
+  render(); if (VW) renderView();
+  toast(msg, undo);
+}
+function swapUndo(p){ const before = JSON.parse(JSON.stringify(p.threads)); return () => { p.threads = before; saveThreads(p, "Swap undone"); }; }
 function renderChartTab(p, vb, tok){
   const files = p.files || [], ch = chartOf(p);
   const made = ch ? `<div class="vbar"><button class="btn primary" data-v="pdf">Print or save the chart (PDF)</button></div><div class="symwrap"><canvas id="symCv" data-v="zoomsym"></canvas></div><p class="note" style="margin:0 2px 14px">${ch.w} × ${ch.h} stitches. Tap the chart to zoom in. Bold lines mark every 10 stitches.</p>` : "";
@@ -2117,6 +2174,17 @@ pv.addEventListener("click", e => {
   else if (v === "zoomsym") openZoom({ kind: "symbols", label: `${p.name} chart`, zoom: 3 });
   else if (v === "zoomfinish") { const id = finishImg(p); if (id) openZoom({ kind: "img", url: blobUrl(id), label: "Finished" }); }
   else if (v === "tab") { VW.tab = b.dataset.k; VW.cropping = false; renderView(); }
+  else if (v === "sub" && S.canWrite) { const undo = swapUndo(p), sub = b.dataset.code, from = swapThread(p, +b.dataset.i, sub); if (from) saveThreads(p, `Using ${sub} in place of ${from}`, undo); }
+  else if (v === "suball" && S.canWrite) {
+    const undo = swapUndo(p); let n = 0;
+    for (const m of swapInfo(p).missing) if (m.have === 0 && m.ms[0] && m.ms[0].d < 10 && !p.threads.some(t => t.code === m.ms[0].code)) { swapThread(p, m.i, m.ms[0].code); n++; }
+    if (n) saveThreads(p, `Swapped ${plural(n, "color")} for ones you own`, undo);
+  }
+  else if (v === "unsub" && S.canWrite) {
+    const t = p.threads?.[+b.dataset.i]; if (!t?.subFor) return;
+    const undo = swapUndo(p), o = t.subFor; Object.assign(t, { code: o.code, name: o.name || "", hex: o.hex || null }); delete t.subFor;
+    saveThreads(p, `Back to ${o.code}`, undo);
+  }
   else if (v === "zoomcover") openZoom({ kind: "img", url: blobUrl(p.coverId), label: "Cover" });
   else if (v === "zoomfile") {
     const f = (p.files || []).find(x => x.id === b.dataset.f); if (!f) return;

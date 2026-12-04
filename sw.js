@@ -2,7 +2,7 @@
    Each release has its own cache, filled when the new version installs. The phone keeps using the version it has until
    the app's "Update" button tells the new one to take over, so an update never changes things mid-use.
    Release checklist: bump VERSION here AND APP_VERSION in index.html (same number), add a CHANGES entry, push. */
-const VERSION = "1.5.0";
+const VERSION = "1.6.0";
 const CACHE = "floss-list-" + VERSION;
 const CORE = ["./", "index.html", "store.js", "dmc.js", "manifest.webmanifest", "icons/icon.svg", "icons/icon-192.png", "icons/icon-512.png", "icons/apple-touch-icon.png",
   "vendor/pdf.min.js", "vendor/pdf.worker.min.js"];
