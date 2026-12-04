@@ -533,8 +533,12 @@ const dmc = c => DMC[c] ? { name: DMC[c][0], hex: DMC[c][1] } : null;
 
 /* ---------- version ---------- */
 // Keep APP_VERSION in step with VERSION in sw.js. Newest first; shown as "What's new" after an update.
-const APP_VERSION = "1.4.1";
+const APP_VERSION = "1.4.2";
 const CHANGES = [
+  { v: "1.4.2", items: [
+    "Color families now follow DMC's names: pale blues like 775 sit with the Blues, Dusty Rose 150 with the Pinks, Peaches with the Oranges, and so on",
+    "Searching a number shows that exact color first"
+  ] },
   { v: "1.4.1", items: [
     "Added DMC's newer colors 1–35 (like 01 White Tin and 02 Tin) and 3880–3895 to the color table, color wall and photo patterns",
     "You can type them as 1 or 01",
@@ -709,8 +713,31 @@ function lch(hex){
   const [L, a, b] = hexLab(hex); let h = Math.atan2(b, a) * 180 / Math.PI; if (h < 0) h += 360;
   const v = { L, C: Math.hypot(a, b), h }; lchCache.set(hex, v); return v;
 }
+// DMC's own names decide the family where they're clear (775 Baby Blue Very Light is a blue, not a white);
+// first match wins, and anything unmatched (or not a DMC color) falls back to the measured color
+const NAME_FAMS = [
+  [/white tin|\btin\b|pewter|steel gray|pearl gray|shell gray|ash gray|beaver gray|beige gray|^black$/i, 10],
+  [/white lavender|white violet|blue violet|blueberry/i, 5],
+  [/^(white|snow white|winter white|off white|cream|ecru)$/i, 0],
+  [/yellow plum/i, 1],
+  [/black brown|mahogany|hazelnut|coffee|golden brown|mocha|cocoa|desert sand|beige brown|drab brown|^brown|\btan\b|driftwood|yellow beige|red ?.?copper|^copper/i, 9],
+  [/turquoise|peacock|aquamarine|sea green|teal|blue green|^jade/i, 7],
+  [/green|\bgrn\b|chartreuse/i, 8],
+  [/lavender blue|cornflower|^blue|baby blue|sky blue|delft|royal blue|navy|wedgewood|antique blue|electric blue/i, 6],
+  [/lavender|violet|grape|eggplant/i, 5],
+  [/dusty rose|^rose|pink|carnation|cranberry|raspberry|apple blossom|geranium|plum|mauve|rosewood/i, 4],
+  [/^red|bright red|garnet|coral|alizarin/i, 3],
+  [/orange|tangerine|pumpkin|apricot|peach|melon|tawny/i, 2],
+  [/yellow|lemon|topaz|gold|canary|straw|mustard/i, 1],
+];
+let NAME_FAM_BY_HEX = null;
+function nameFamily(hex){
+  if (!NAME_FAM_BY_HEX) { NAME_FAM_BY_HEX = new Map(); for (const [n, h] of Object.values(DMC)) { const r = NAME_FAMS.find(([re]) => re.test(n)); if (r && goodHex(h)) NAME_FAM_BY_HEX.set(h.toLowerCase(), r[1]); } }
+  return NAME_FAM_BY_HEX.get(hex.toLowerCase());
+}
 function familyOf(hex){
   if (!goodHex(hex)) return -1;
+  const nf = nameFamily(hex); if (nf !== undefined) return nf;
   const { L, C, h } = lch(hex);
   if (C < 8) return L > 86 ? 0 : 10;
   if (h >= 25 && h < 110 && C < 20 && L > 86) return 0;
@@ -1092,6 +1119,8 @@ function renderStash(){
   let list = [...codes].map(c => ({ code: c, hex: info[c]?.hex || dmc(c)?.hex || null, name: info[c]?.name || dmc(c)?.name || "", n: S.stash[c]?.skeins || 0 }));
   if (q) list = list.filter(s => s.code.toLowerCase().includes(q) || s.name.toLowerCase().includes(q) || (FAMS[familyOf(s.hex)] || "").toLowerCase().includes(q));
   list.sort((a, b) => byColor(a.hex, b.hex) || byCode(a.code, b.code));
+  const exact = q && list.find(s => s.code.toLowerCase() === q || s.code === normCode(q));
+  if (exact) list = [exact, ...list.filter(s => s !== exact)];
   const skeins = owned.reduce((a, s) => a + s.skeins, 0);
   setHead("Stash", `${plural(owned.length, "color")} · ${plural(skeins, "skein")} on hand`);
   let h = loadingNote();
@@ -1108,10 +1137,10 @@ function renderStash(){
     h += `<div class="empty stitched"><h2>Your stash is empty</h2><p>Type the numbers on your bobbins above, or switch to <b>All DMC</b> and tap the ones you own as you go through your floss box.</p><p><button class="btn" data-act="wallmode" data-m="all">Show all DMC colors</button></p></div>`;
   } else if (list.length) {
     const groups = new Map();
-    for (const s of list) { const f = familyOf(s.hex); if (!groups.has(f)) groups.set(f, []); groups.get(f).push(s); }
-    for (const [f, items] of [...groups].sort((a, b) => (a[0] < 0 ? 99 : a[0]) - (b[0] < 0 ? 99 : b[0]))) {
+    for (const s of list) { const f = s === exact ? -2 : familyOf(s.hex); if (!groups.has(f)) groups.set(f, []); groups.get(f).push(s); }
+    for (const [f, items] of [...groups].sort((a, b) => (a[0] === -1 ? 99 : a[0]) - (b[0] === -1 ? 99 : b[0]))) {
       const own = items.filter(s => s.n > 0);
-      h += `<section class="fam" id="fam-${f}"><div class="famhead"><h3>${esc(FAMS[f] || "Not in the color table")}</h3><span>${WALL === "all" ? `${own.length} of ${items.length}` : `${plural(own.length, "color")} · ${own.reduce((a, s) => a + s.n, 0)} sk`}</span></div>
+      h += `<section class="fam" id="fam-${f}"><div class="famhead"><h3>${esc(f === -2 ? `DMC ${exact.code}` : FAMS[f] || "Not in the color table")}</h3><span>${WALL === "all" ? `${own.length} of ${items.length}` : `${plural(own.length, "color")} · ${own.reduce((a, s) => a + s.n, 0)} sk`}</span></div>
         <div class="wall">${items.map(s => `<button class="sk ${s.n > 0 ? "" : "ghost"}" data-act="thread" data-code="${esc(s.code)}" style="--c:${s.hex || "var(--sunk)"};--t:${inkOn(s.hex)}" aria-label="DMC ${esc(s.code)} ${esc(s.name)}${s.n ? `, ${s.n} skeins` : ", not owned"}"><span class="cd">${esc(s.code)}</span>${s.n > 0 ? `<span class="n">${s.n}</span>` : ""}</button>`).join("")}</div></section>`;
     }
   } else if (q) h += `<p class="note">Nothing matches "${esc(S.query)}".</p>`;
