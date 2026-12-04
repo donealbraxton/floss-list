@@ -533,8 +533,13 @@ const dmc = c => DMC[c] ? { name: DMC[c][0], hex: DMC[c][1] } : null;
 
 /* ---------- version ---------- */
 // Keep APP_VERSION in step with VERSION in sw.js. Newest first; shown as "What's new" after an update.
-const APP_VERSION = "1.4.0";
+const APP_VERSION = "1.4.1";
 const CHANGES = [
+  { v: "1.4.1", items: [
+    "Added DMC's newer colors 1–35 (like 01 White Tin and 02 Tin) and 3880–3895 to the color table, color wall and photo patterns",
+    "You can type them as 1 or 01",
+    "Fixed the swatch colors for 309, 3848 and 3849"
+  ] },
   { v: "1.4.0", items: [
     "Turn a photo into a pattern: pick a photo, choose the size, Aida count and number of colors, and get a chart with real DMC colors (Patterns \u2192 Turn a photo into a pattern)",
     "Option to use only colors already in your stash, tidy up stray stitches, and leave the background unstitched",
@@ -1568,7 +1573,7 @@ const NOT_NAMES = /^(dmc|anchor|skeins?|strands?|stitch(es)?|full|half|quarter|b
 const wordsOf = s => String(s).toLowerCase().match(/[a-zà-ÿ]+/g) || [];
 const coreWords = name => wordsOf(name).filter(w => w.length >= 3 && !SOFT.has(w));
 const CODE_RE = /(?:^|[^A-Za-z0-9.,\/])(B5200|Blanc|White|Ecru|E\d{3,4}|\d{1,4})(?=$|[^A-Za-z0-9\/.,]|[.,](?!\d))/gi;
-const SHORT_DMC = /^([1-9]|[12]\d|3[0-5]|E\d{3,4}|B5200|Blanc|Ecru)$/;   // real DMC numbers the color table doesn't list
+const SHORT_DMC = /^([1-9]|[12]\d|3[0-5]|E\d{3,4}|B5200|Blanc|Ecru)$/;   // real DMC codes that are easy to confuse with counts
 
 async function pdfPageLines(pdf, n){
   const c = await (await pdf.getPage(n)).getTextContent();
@@ -1620,8 +1625,8 @@ function parseFlossKey(pages){
     if ((hits[r.page] || 0) < 3) continue;
     for (const c of r.cands) {
       if (c.ok || !c.names.length || /^\s*(ct|count|strands?|for|x|in|inch|cm|mm|ply)\b/i.test(c.seg)) continue;
-      if (dmc(c.code)) c.ok = "likely";
-      // numbers the table doesn't know (DMC's newer 1–35) only count right after a chart symbol or the word DMC
+      if (dmc(c.code) && !/^\d{1,2}$/.test(c.code)) c.ok = "likely";
+      // DMC's newer 1–35 look like counts, so without a matching name they only count right after a chart symbol or the word DMC
       else if (SHORT_DMC.test(c.code) && /(^|DMC\s*|[^\w\s.,:;()\-'"\/]\s*)$/i.test(r.L.slice(0, c.at))) c.ok = "likely";
     }
   }
