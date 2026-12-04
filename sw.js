@@ -2,15 +2,25 @@
    Each release has its own cache, filled when the new version installs. The phone keeps using the version it has until
    the app's "Update" button tells the new one to take over, so an update never changes things mid-use.
    Release checklist: bump VERSION here AND APP_VERSION in index.html (same number), add a CHANGES entry, push. */
-const VERSION = "1.4.2";
+const VERSION = "1.4.3";
 const CACHE = "floss-list-" + VERSION;
 const CORE = ["./", "index.html", "store.js", "dmc.js", "manifest.webmanifest", "icons/icon.svg", "icons/icon-192.png", "icons/icon-512.png", "icons/apple-touch-icon.png",
   "vendor/pdf.min.js", "vendor/pdf.worker.min.js"];
 
 self.addEventListener("install", e => {
-  // cache: "reload" skips the browser's HTTP cache so a release never mixes old and new files
+  // GitHub Pages' CDN can serve the previous release's files for ~10 minutes after a push, so every file is
+  // fetched with ?v=VERSION (a fresh CDN key) and cache: "reload" (skips the phone's HTTP cache). If the page
+  // still isn't this release, the install fails and the phone simply tries again at the next update check.
   e.waitUntil((async () => {
-    await (await caches.open(CACHE)).addAll(CORE.map(u => new Request(u, { cache: "reload" })));
+    const c = await caches.open(CACHE);
+    const got = await Promise.all(CORE.map(async u => {
+      const res = await fetch(new Request(u + (u.includes("?") ? "&" : "?") + "v=" + VERSION, { cache: "reload" }));
+      if (!res.ok) throw new Error(u + " " + res.status);
+      return [u, res];
+    }));
+    const page = got.find(([u]) => u === "index.html")[1];
+    if (!(await page.clone().text()).includes(`APP_VERSION = "${VERSION}"`)) throw new Error("index.html is not " + VERSION + " yet");
+    await Promise.all(got.map(([u, res]) => c.put(u, res)));
     // phones still on 1.0 have no Update button, so take over from that version straight away
     if ((await caches.keys()).some(k => /^floss-list-v\d+$/.test(k))) await self.skipWaiting();
   })());

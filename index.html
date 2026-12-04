@@ -533,8 +533,11 @@ const dmc = c => DMC[c] ? { name: DMC[c][0], hex: DMC[c][1] } : null;
 
 /* ---------- version ---------- */
 // Keep APP_VERSION in step with VERSION in sw.js. Newest first; shown as "What's new" after an update.
-const APP_VERSION = "1.4.2";
+const APP_VERSION = "1.4.3";
 const CHANGES = [
+  { v: "1.4.3", items: [
+    "Updates always download the newest files. Before, an update made right after another one could install the older screens"
+  ] },
   { v: "1.4.2", items: [
     "Color families now follow DMC's names: pale blues like 775 sit with the Blues, Dusty Rose 150 with the Pinks, Peaches with the Oranges, and so on",
     "Searching a number shows that exact color first"
