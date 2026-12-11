@@ -114,5 +114,24 @@ window.LocalStore = (() => {
     return { bytes, files: urls.size, persisted };
   }
 
-  return { init, db, assets, url, exportBackup, importBackup, usage };
+  /* ---------- small copies of pictures ----------
+     Kept in a database of their own: they can always be made again, so they stay out of backups and the saved-file count. */
+  let tdb = null;
+  const topen = () => tdb ||= new Promise((ok, no) => {
+    const r = indexedDB.open(NAME + "-thumbs", 1);
+    r.onupgradeneeded = () => r.result.createObjectStore("t");
+    r.onsuccess = () => ok(r.result); r.onerror = r.onblocked = () => no(r.error);
+  });
+  const thumbs = {   // keys start with the asset id: "<id>@S", "<id>#<page>@S"
+    async get(key){ try { return await done((await topen()).transaction("t").objectStore("t").get(key)); } catch { return null; } },
+    async put(key, blob){ try { await done((await topen()).transaction("t", "readwrite").objectStore("t").put(blob, key)); } catch {} },
+    async prune(){   // drop copies of files that have been deleted
+      try {
+        const d = await topen(), gone = (await done(d.transaction("t").objectStore("t").getAllKeys())).filter(k => !urls.has(k.split(/[#@]/)[0]));
+        if (gone.length) { const s = d.transaction("t", "readwrite").objectStore("t"); for (const k of gone) s.delete(k); }
+      } catch {}
+    },
+  };
+
+  return { init, db, assets, url, thumbs, exportBackup, importBackup, usage };
 })();

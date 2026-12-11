@@ -569,6 +569,7 @@ details.tips summary{display:flex;justify-content:space-between;align-items:cent
 .erow .sw{width:24px;height:24px}
 .fabcols{gap:5px}
 .toast{z-index:70}
+img[data-pic]:not([src]){background:var(--sunk);color:transparent}
 /* switches: a track with a raised thumb, readable in both themes */
 :root{--track:var(--sunk);--thumb:var(--surface)}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--track:#110c0e;--thumb:#46373b}}
@@ -650,8 +651,11 @@ const dmc = c => DMC[c] ? { name: DMC[c][0], hex: DMC[c][1] } : null;
 
 /* ---------- version ---------- */
 // Keep APP_VERSION in step with VERSION in sw.js. Newest first; shown as "What's new" after an update.
-const APP_VERSION = "1.7.0";
+const APP_VERSION = "1.7.1";
 const CHANGES = [
+  { v: "1.7.1", items: [
+    "Pictures and chart pages stay loaded, so moving between tabs is quick"
+  ] },
   { v: "1.7.0", items: [
     "Progress photos: open one, then swipe left or right through the rest. Pinch or double-tap to zoom, pull down to close",
     "Swipe between Chart, Preview, Swaps and Photos on a pattern, and swipe to turn chart pages",
@@ -1055,7 +1059,7 @@ function renderPatterns(){
         const ts = p.threads || [], st = statusOf(p), open = !["done", "frog"].includes(st), r = ts.length && open ? readiness(p) : null;
         const badge = !open ? "" : !ts.length ? `<span class="pill">No threads yet</span>` : !r.missing.length ? `<span class="pill ok">Ready to start</span>` : `<span class="pill">${plural(r.missing.length, "color")} to get</span>`;
         const img = st === "done" ? finishImg(p) : p.coverId;
-        return `<div class="pcard" data-key="${esc(p.id)}"><button class="pthumb" data-act="view" data-id="${esc(p.id)}" aria-label="Open ${esc(p.name)}">${img ? `<img src="${blobUrl(img)}" alt="" loading="lazy">` : `<svg viewBox="0 0 24 24"><path d="M6 6l4 4M10 6l-4 4M14 14l4 4M18 14l-4 4"/></svg>`}</button>
+        return `<div class="pcard" data-key="${esc(p.id)}"><button class="pthumb" data-act="view" data-id="${esc(p.id)}" aria-label="Open ${esc(p.name)}">${img ? pic(img) : `<svg viewBox="0 0 24 24"><path d="M6 6l4 4M10 6l-4 4M14 14l4 4M18 14l-4 4"/></svg>`}</button>
           <div class="pbody"><button class="t" data-act="view" data-id="${esc(p.id)}">${esc(p.name)}</button>
             <div class="s">${plural(ts.length, "color")}${p.stitchesW > 0 && p.stitchesH > 0 ? ` · ${in1(p.stitchesW / ctOf(p))} × ${in1(p.stitchesH / ctOf(p))} in on ${ctOf(p)}ct` : ""}${st === "done" && p.finish?.date ? ` · finished ${esc(fmtDate(p.finish.date))}` : ""}</div>
             ${tagsOf(p).length ? `<div class="ptags">${tagsOf(p).map(t => `<span class="tagc">#${esc(t)}</span>`).join("")}</div>` : ""}
@@ -1085,7 +1089,7 @@ function galleryHTML(){
   for (const [y, ps] of byYear) {
     h += `<div class="sectionhead"><h2>${esc(y)}</h2><span class="eyebrow">${ps.length}</span></div><div class="gallery">${ps.map(p => {
       const img = finishImg(p);
-      return `<button class="gtile" data-act="view" data-id="${esc(p.id)}" aria-label="${esc(p.name)}">${img ? `<img src="${blobUrl(img)}" alt="" loading="lazy">` : `<span class="gnone">${strip((p.threads || []).map(t => t.code).sort((a, b) => byColor(hexOf(a), hexOf(b))))}</span>`}<span class="gcap"><b>${esc(p.name)}</b><small>${p.finish?.date ? esc(fmtDate(p.finish.date)) : "Finished"}</small></span></button>`;
+      return `<button class="gtile" data-act="view" data-id="${esc(p.id)}" aria-label="${esc(p.name)}">${img ? pic(img, "", true) : `<span class="gnone">${strip((p.threads || []).map(t => t.code).sort((a, b) => byColor(hexOf(a), hexOf(b))))}</span>`}<span class="gcap"><b>${esc(p.name)}</b><small>${p.finish?.date ? esc(fmtDate(p.finish.date)) : "Finished"}</small></span></button>`;
     }).join("")}</div>`;
   }
   return h;
@@ -1093,7 +1097,7 @@ function galleryHTML(){
 function finishCard(p){
   if (statusOf(p) !== "done") return "";
   const f = p.finish || {}, img = finishImg(p);
-  return `<div class="fcard">${img ? `<img src="${blobUrl(img)}" alt="Finished ${esc(p.name)}" data-v="zoomfinish">` : `<div class="noimg"></div>`}<div>
+  return `<div class="fcard">${img ? pic(img, `alt="Finished ${esc(p.name)}" data-v="zoomfinish"`) : `<div class="noimg"></div>`}<div>
     <b>Finished${f.date ? ` ${esc(fmtDate(f.date))}` : ""}</b>${f.fabric ? `<p>On ${esc(f.fabric)}</p>` : ""}${f.note ? `<p>${esc(f.note)}</p>` : ""}
     ${S.canWrite ? `<button class="btn" data-v="finish">${f.date || f.photoId ? "Edit finish details" : "Add a photo and date"}</button>` : ""}</div></div>`;
 }
@@ -1158,7 +1162,7 @@ function mFinish(){
   return mHead(MS.editing ? "Finish details" : `Finished ${p.name}!`) + `<div class="mbody">
     <div class="fphoto">${img ? `<img src="${img}" alt="Finished piece">` : `<div class="noimg">Add a photo of the finished piece for your gallery</div>`}</div>
     <div class="rowc" style="margin:10px 0 4px"><label class="btn ${img ? "" : "primary"}" for="finishInput" role="button">${img ? "Change photo" : "Take or pick a photo"}</label></div>
-    ${photos.length ? `<div class="eyebrow" style="margin:10px 0 6px">Or use one of your progress photos</div><div class="fthumbs">${photos.map(ph => `<button data-m="usephoto" data-id="${esc(ph.id)}" aria-pressed="${MS.photoId === ph.id && !MS.photoBlob}" aria-label="Use this photo"><img src="${blobUrl(ph.id)}" alt=""></button>`).join("")}</div>` : ""}
+    ${photos.length ? `<div class="eyebrow" style="margin:10px 0 6px">Or use one of your progress photos</div><div class="fthumbs">${photos.map(ph => `<button data-m="usephoto" data-id="${esc(ph.id)}" aria-pressed="${MS.photoId === ph.id && !MS.photoBlob}" aria-label="Use this photo">${pic(ph.id)}</button>`).join("")}</div>` : ""}
     <div class="field" style="margin-top:14px"><label for="fDate">Finished on</label><input id="fDate" type="date" value="${esc(MS.date)}" max="${today()}"></div>
     <div class="field"><label for="fFab">Fabric</label>
       ${S.fabric.length ? `<select id="fFabPick" aria-label="Pick from your fabric"><option value="">Pick from your fabric, or type below</option>${S.fabric.map(f => `<option value="${esc(f.id)}" ${MS.fabricId === f.id ? "selected" : ""}>${esc(fabricName(f))}</option>`).join("")}</select>` : ""}
@@ -1994,6 +1998,65 @@ $("#imgInput").addEventListener("change", async e => {
 
 /* ---------- files & pictures ---------- */
 const blobUrl = id => LocalStore.url(id);
+/* Pictures in lists: a small copy is made once and saved, and the loaded <img> itself is kept and put back after every redraw,
+   so nothing is read or decoded twice. pic() writes a placeholder; the observer below swaps in the real one before the screen is painted.
+   id is an asset id, or "<asset id>#<page>" for a page of a PDF. big: 1000 px (cover, gallery) instead of 420. */
+const pic = (id, attrs = "", big) => `<img data-pic="${esc(id)}@${big ? "L" : "S"}" ${attrs.includes("alt=") ? "" : 'alt=""'} ${attrs}>`;
+const PICS = new Map(), picQueue = []; let picWorkers = 0;   // key -> loaded <img>
+function hangPics(){
+  for (const ph of document.querySelectorAll("img[data-pic]:not([data-hung])")) {
+    const key = ph.dataset.pic, kept = PICS.get(key);
+    if (!kept) { if (!picQueue.includes(key)) { picQueue.push(key); if (picWorkers < 3) picWork(); } continue; }
+    const im = kept.isConnected ? kept.cloneNode() : kept;
+    for (const a of [...im.attributes]) if (a.name !== "src") im.removeAttribute(a.name);
+    for (const a of ph.attributes) im.setAttribute(a.name, a.value);
+    im.dataset.hung = ""; ph.replaceWith(im);
+  }
+}
+async function picWork(){
+  picWorkers++;
+  for (let key; (key = picQueue.find(k => !picWork.busy.has(k))); ) {
+    const spots = () => [...document.querySelectorAll(`img[data-pic="${CSS.escape(key)}"]:not([data-hung])`)];
+    picWork.busy.add(key);
+    try {
+      if (spots().length) {   // skip pictures she has already moved away from
+        const im = new Image(); im.src = URL.createObjectURL(await smallCopy(key)); await im.decode();
+        PICS.set(key, im); hangPics();
+        if (!calm()) document.querySelectorAll(`img[data-pic="${CSS.escape(key)}"]`).forEach(x => x.animate([{ opacity: 0 }, {}], { duration: 160 }));
+      }
+    } catch { for (const ph of spots()) { ph.dataset.hung = ""; if (key.includes("#")) { const d = document.createElement("div"); d.className = "noimg"; d.textContent = "Can't show this page"; ph.replaceWith(d); } else ph.src = blobUrl(key.split("@")[0]); } }
+    picWork.busy.delete(key); picQueue.splice(picQueue.indexOf(key), 1);
+  }
+  picWorkers--;
+}
+picWork.busy = new Set();
+async function smallCopy(key){
+  const had = await LocalStore.thumbs.get(key); if (had) return had;
+  const [id, page] = key.split("@")[0].split("#"), w = key.endsWith("@L") ? 1000 : 420;
+  const b = page ? await renderPageBlob(await getPdf(id), +page, w) : await shrink(await (await fetch(blobUrl(id))).blob(), w);
+  LocalStore.thumbs.put(key, b); return b;
+}
+new MutationObserver(hangPics).observe(document.body, { childList: true, subtree: true });
+// After the app opens: load the pattern list's pictures, then make any small copies still missing, one at a time while nothing else is loading.
+async function warmPics(){
+  const keep = new Set(), make = new Set();
+  for (const p of S.patterns) {
+    const c = statusOf(p) === "done" ? finishImg(p) : p.coverId; if (c) keep.add(c + "@S");
+    for (const x of [...(p.photos || []), ...(p.files || []).filter(f => f.kind !== "pdf")]) make.add(x.id + "@S");
+    if (p.coverId) make.add(p.coverId + "@L");
+  }
+  for (const key of [...keep, ...make]) {
+    if (PICS.has(key) || !blobUrl(key.split("@")[0])) continue;
+    while (document.hidden || picWorkers) await new Promise(r => setTimeout(r, 400));
+    try {
+      const b = await smallCopy(key);
+      if (keep.has(key) && !PICS.has(key)) { const im = new Image(); im.src = URL.createObjectURL(b); await im.decode(); if (!PICS.has(key)) PICS.set(key, im); }
+    } catch {}
+    await new Promise(r => setTimeout(r, 30));
+  }
+  LocalStore.thumbs.prune();
+}
+setTimeout(warmPics, 1500);
 function loadImg(url){ return new Promise((ok, no) => { const im = new Image(); im.onload = () => ok(im); im.onerror = () => no(new Error("image")); im.src = url; }); }
 async function shrink(file, max){
   const url = URL.createObjectURL(file);
@@ -2196,7 +2259,7 @@ function renderView(){
   const ts = p.threads || [], photos = p.photos || [];
   const size = vmetaSize(p);
   pv.innerHTML = `<div class="wrap"><header><button class="btn ghost" data-v="close">‹ Back</button><h2 class="vt">${esc(p.name)}</h2>${S.canWrite ? `<button class="btn" data-v="edit">Edit</button>` : "<span></span>"}</header>
-    <div class="hero">${p.coverId ? `<img src="${blobUrl(p.coverId)}" alt="Cover of ${esc(p.name)}" data-v="zoomcover">` : `<div class="noimg">No picture yet.${S.assets ? " Attach the pattern PDF or a photo under Chart." : ""}</div>`}</div>
+    <div class="hero">${p.coverId ? pic(p.coverId, `alt="Cover of ${esc(p.name)}" data-v="zoomcover"`, true) : `<div class="noimg">No picture yet.${S.assets ? " Attach the pattern PDF or a photo under Chart." : ""}</div>`}</div>
     <div class="vmeta"><span>${esc(vmetaText(p))}</span></div>
     <div class="vstat">${S.canWrite ? `<div class="stchips" role="group" aria-label="Status">${STATUSES.map(([k, l]) => `<button class="st st-${k}" data-v="status" data-s="${k}" aria-pressed="${statusOf(p) === k}">${l}</button>`).join("")}</div>` : stPill(p)}</div>
     ${tagsOf(p).length ? `<div class="vtags">${tagsOf(p).map(t => `<span class="tagc">#${esc(t)}</span>`).join("")}</div>` : ""}
@@ -2271,28 +2334,19 @@ function swapUndo(p){ const before = JSON.parse(JSON.stringify(p.threads)); retu
 function renderChartTab(p, vb, tok){
   const files = p.files || [], ch = chartOf(p);
   const made = ch ? `<div class="vbar"><button class="btn primary" data-v="pdf">Print or save the chart (PDF)</button></div><div class="symwrap"><canvas id="symCv" data-v="zoomsym"></canvas></div><p class="note" style="margin:0 2px 14px">${ch.w} × ${ch.h} stitches. Tap the chart to zoom in. Bold lines mark every 10 stitches.</p>` : "";
-  const drawSym = () => { const cv = $("#symCv"); if (!cv || !ch) return; const dpr = devicePixelRatio || 1, cell = safeCell(ch.w, ch.h, Math.round(13 * dpr)); drawSymbols(cv, ch, cell); cv.style.width = (ch.w * cell / dpr) + "px"; };
+  const drawSym = () => { const cv = $("#symCv"); if (!cv || !ch) return; if (VW.symCv) return cv.replaceWith(VW.symCv); VW.symCv = cv; const dpr = devicePixelRatio || 1, cell = safeCell(ch.w, ch.h, Math.round(13 * dpr)); drawSymbols(cv, ch, cell); cv.style.width = (ch.w * cell / dpr) + "px"; };
   const attach = S.assets ? `<div class="vbar"><label class="btn" for="attachInput">+ Attach PDF or photos</label><span class="note" style="margin:0">Adds the chart without re-reading the threads.</span></div>` : "";
   if (!files.length && ch) { vb.innerHTML = made + attach; drawSym(); return; }
   if (!files.length) { vb.innerHTML = attach + `<div class="empty"><h2>No chart saved yet</h2><p>Attach the pattern PDF or photos of the chart pages to read them here while you stitch. Tap a page to zoom in.</p></div>`; return; }
   const tiles = [];
   for (const f of files) {
-    if (f.kind === "pdf") { const n = Math.min(f.pages || 1, 80); for (let i = 1; i <= n; i++) tiles.push(`<button class="tile" data-v="zoomfile" data-f="${esc(f.id)}" data-p="${i}"><canvas data-f="${esc(f.id)}" data-p="${i}" width="3" height="4"></canvas><span>${f.pages > 1 ? `p${i} · ` : ""}${esc(f.name)}</span></button>`); }
-    else tiles.push(`<button class="tile" data-v="zoomfile" data-f="${esc(f.id)}"><img src="${blobUrl(f.id)}" alt="" loading="lazy"><span>${esc(f.name)}</span></button>`);
+    if (f.kind === "pdf") { const n = Math.min(f.pages || 1, 80); for (let i = 1; i <= n; i++) tiles.push(`<button class="tile" data-v="zoomfile" data-f="${esc(f.id)}" data-p="${i}">${pic(`${f.id}#${i}`)}<span>${f.pages > 1 ? `p${i} · ` : ""}${esc(f.name)}</span></button>`); }
+    else tiles.push(`<button class="tile" data-v="zoomfile" data-f="${esc(f.id)}">${pic(f.id)}<span>${esc(f.name)}</span></button>`);
   }
   vb.innerHTML = made + attach + `<div class="tiles">${tiles.join("")}</div>`; drawSym();
-  (async () => {
-    for (const cv of vb.querySelectorAll("canvas[data-p]")) {
-      if (!VW || tok !== VW.token) return;
-      try {
-        const pdf = await getPdf(cv.dataset.f); const pg = await pdf.getPage(+cv.dataset.p);
-        const v0 = pg.getViewport({ scale: 1 }), vp = pg.getViewport({ scale: 220 * (devicePixelRatio || 1) / v0.width });
-        cv.width = Math.round(vp.width); cv.height = Math.round(vp.height);
-        await pg.render({ canvasContext: cv.getContext("2d"), viewport: vp }).promise;
-      } catch { const d = document.createElement("div"); d.className = "noimg"; d.textContent = "Can't show this page"; cv.replaceWith(d); }
-    }
-  })();
 }
+// the drawn preview is kept while the pattern is open, so coming back to the tab is instant
+function stitched(key, draw){ if (VW.pvCv?.key !== key) { const cv = document.createElement("canvas"); draw(cv); VW.pvCv = { key, cv }; } return VW.pvCv.cv; }
 async function renderPreviewTab(p, vb, tok){
   const pr = p.preview || {}, fabric = goodHex(pr.fabric) || FABRICS[0][1], files = p.files || [];
   vb.innerHTML = `<div class="pvctl">
@@ -2304,7 +2358,7 @@ async function renderPreviewTab(p, vb, tok){
     $("#pvSrcRow").innerHTML = `<span>Made from your photo</span>`;
     Object.assign(VW, { grid: mch.grid, gw: mch.w, gh: mch.h, pal: mch.hex, fabric });
     const dpr = devicePixelRatio || 1, avail = Math.max(200, wrap.clientWidth - 20), cell = Math.max(2, Math.min(16, Math.floor(avail * dpr / mch.w)));
-    const cv = document.createElement("canvas"); drawStitches(cv, mch.grid, mch.w, mch.h, mch.hex, fabric, cell);
+    const cv = stitched(`made|${fabric}|${avail}`, cv => drawStitches(cv, mch.grid, mch.w, mch.h, mch.hex, fabric, cell));
     cv.style.width = Math.min(avail, mch.w * cell / dpr) + "px"; cv.dataset.v = "zoompv"; wrap.replaceChildren(cv);
     $("#pvNote").textContent = `${mch.w} × ${mch.h} stitches in ${plural(mch.codes.length, "color")}. Tap to zoom.`;
     return;
@@ -2344,7 +2398,7 @@ async function renderPreviewTab(p, vb, tok){
   Object.assign(VW, { grid: res.grid, gw: res.gw, gh: res.gh, pal: res.pal, fabric });
   const dpr = devicePixelRatio || 1, avail = Math.max(200, wrap.clientWidth - 20);
   const cell = Math.max(2, Math.min(16, Math.floor(avail * dpr / res.gw)));
-  const cv = document.createElement("canvas"); drawStitches(cv, res.grid, res.gw, res.gh, res.pal, fabric, cell);
+  const cv = stitched(`${rkey}|${fabric}|${avail}`, cv => drawStitches(cv, res.grid, res.gw, res.gh, res.pal, fabric, cell));
   cv.style.width = Math.min(avail, res.gw * cell / dpr) + "px"; cv.dataset.v = "zoompv";
   wrap.replaceChildren(cv);
   const fabName = (FABRICS.find(x => x[1] === fabric) || FABRICS[0])[0].toLowerCase();
@@ -2369,7 +2423,7 @@ function renderCropper(p, img){
 function renderPhotosTab(p, vb){
   const photos = (p.photos || []).slice().reverse();
   vb.innerHTML = (S.assets ? `<div class="vbar"><label class="btn primary" for="photoInput">+ Add photos</label></div>` : "") +
-    (photos.length ? `<div class="tiles photos">${photos.map(ph => `<button class="tile" data-v="zoomphoto" data-id="${esc(ph.id)}"><img src="${blobUrl(ph.id)}" alt="Progress photo" loading="lazy"><span>${esc(fmtDay(ph.added))}</span></button>`).join("")}</div>`
+    (photos.length ? `<div class="tiles photos">${photos.map(ph => `<button class="tile" data-v="zoomphoto" data-id="${esc(ph.id)}">${pic(ph.id, `alt="Progress photo"`)}<span>${esc(fmtDay(ph.added))}</span></button>`).join("")}</div>`
       : `<div class="empty"><h2>No progress photos yet</h2><p>Take photos of your work as you go. They stay with this pattern, newest first.</p></div>`);
 }
 function patchPreview(p, part){
@@ -2420,7 +2474,7 @@ pv.addEventListener("click", e => {
     if (f.kind === "pdf") openZoom({ kind: "pdf", fileId: f.id, name: f.name, page: +b.dataset.p || 1, pages: f.pages || 1 });
     else {
       const imgs = p.files.filter(x => x.kind !== "pdf");
-      openZoom({ kind: "list", items: imgs.map(x => ({ url: blobUrl(x.id), label: x.name, fileId: x.id })), i: imgs.indexOf(f) });
+      openZoom({ kind: "list", items: imgs.map(x => ({ id: x.id, url: blobUrl(x.id), label: x.name, fileId: x.id })), i: imgs.indexOf(f) });
     }
   }
   else if (v === "zoomphoto") { const items = photoItems(p); openZoom({ kind: "list", items, i: Math.max(0, items.findIndex(x => x.photoId === b.dataset.id)) }); }
@@ -2831,7 +2885,7 @@ function closeZoom(){
   const id = ZM?.photoId; ZM = null; leave(zm, [[zm, { opacity: 0 }]], () => { zm.innerHTML = ""; zm.style.background = ""; });
   if (id && VW) pv.querySelector(`.tile[data-id="${CSS.escape(id)}"]`)?.scrollIntoView({ block: "nearest" });   // back in the grid at the photo she was on
 }
-const photoItems = p => (p.photos || []).slice().reverse().map(ph => ({ url: blobUrl(ph.id), label: fmtDay(ph.added), photoId: ph.id }));
+const photoItems = p => (p.photos || []).slice().reverse().map(ph => ({ id: ph.id, url: blobUrl(ph.id), label: fmtDay(ph.added), photoId: ph.id }));
 function zoomFoot(){
   if (ZM.photoId && S.assets) return ZM.confirm ? `<span>Delete this photo for good?</span><button class="warn" data-z="delyes">Delete</button><button data-z="delno">Keep</button>` : `<button data-z="delask">Delete photo</button>`;
   return S.canWrite && ZM.fileId ? `<button data-z="usepv">Use for stitched preview</button>` : "";
@@ -2842,7 +2896,7 @@ function renderPhotos(){
       <button data-z="out" aria-label="Zoom out">−</button><button data-z="in" aria-label="Zoom in">+</button></div>
     <div class="zstage"><div class="ztrack" id="ztrack">${ZM.items.map(it => `<div class="zslide"><img alt="${esc(it.label)}" draggable="false"></div>`).join("")}</div>
       ${many ? `<button class="znav prev" data-z="prev" aria-label="Previous photo">‹</button><button class="znav next" data-z="next" aria-label="Next photo">›</button>` : ""}</div>
-    ${many ? `<div class="zthumbs" id="zthumbs">${ZM.items.map((it, k) => `<button data-z="goto" data-i="${k}" aria-label="${esc(it.label)}, ${k + 1} of ${ZM.items.length}"><img src="${it.url}" alt="" loading="lazy"></button>`).join("")}</div>` : ""}
+    ${many ? `<div class="zthumbs" id="zthumbs">${ZM.items.map((it, k) => `<button data-z="goto" data-i="${k}" aria-label="${esc(it.label)}, ${k + 1} of ${ZM.items.length}">${pic(it.id)}</button>`).join("")}</div>` : ""}
     <div class="zfoot"></div>`;
   const tr = $("#ztrack");
   tr.addEventListener("scroll", () => {
