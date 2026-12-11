@@ -5,8 +5,8 @@
 <title>Floss List</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="description" content="DMC floss shopping list and stash for cross-stitch patterns">
-<meta name="theme-color" content="#f1f4f3" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#13161b" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f4ede3" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1c1618" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Floss List">
@@ -208,8 +208,9 @@ label.btn{cursor:pointer}
 .zbar,.zfoot{display:flex;gap:6px;align-items:center;padding:8px max(12px,env(safe-area-inset-right,0px)) 8px max(12px,env(safe-area-inset-left,0px))}
 .zbar button,.zfoot button{background:#23262d;color:#eef0f4;border:0;border-radius:9px;min-width:40px;height:38px;font-size:16px;font-weight:600;padding:0 12px}
 .zbar .zt{flex:1;min-width:0;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.zbody{flex:1;overflow:auto;-webkit-overflow-scrolling:touch;padding:8px}
-.zbody img,.zbody canvas{display:block;margin:0 auto;background:#fff;max-width:none}
+.zbody{flex:1;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch;padding:8px;display:flex}
+.zbody>*{margin:auto}
+.zbody canvas{display:block;flex:none;background:#fff;max-width:none}
 .zfoot{justify-content:center;flex-wrap:wrap;font-size:14px}
 .zfoot:empty{display:none}
 .zfoot button.warn{background:#6b1f33}
@@ -490,6 +491,112 @@ label.opt input{width:20px;height:20px;flex:none;margin:0;padding:0;accent-color
 .mkn.ok{color:var(--ok)}
 .symwrap{overflow:auto;max-height:62vh;border:1px solid var(--line);border-radius:14px;background:#fff;margin-bottom:8px}
 .symwrap canvas{display:block;cursor:zoom-in}
+/* photo viewer: one photo per "page" of a sideways-scrolling strip, so swiping is the phone's own scrolling */
+.zbar button:disabled{opacity:.35}
+.zbar .zt{line-height:1.25;font-weight:600}
+.zbar .zt small{display:block;font-size:12px;font-weight:400;opacity:.7}
+.zstage{position:relative;flex:1;min-height:0}
+.ztrack{position:absolute;inset:0;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;overscroll-behavior:contain;scrollbar-width:none}
+.ztrack::-webkit-scrollbar,.zthumbs::-webkit-scrollbar{display:none}
+.ztrack.lock{overflow:hidden;scroll-snap-type:none}
+.zslide{flex:0 0 100%;height:100%;display:flex;overflow:hidden;scroll-snap-align:center;scroll-snap-stop:always;touch-action:pan-x}
+.zslide img{display:block;margin:auto;flex:none;max-width:100%;max-height:100%;cursor:zoom-in}
+.zslide.in{overflow:auto;overscroll-behavior:contain;touch-action:pan-x pan-y}
+.zbody{overscroll-behavior:contain}
+.zbody.fit{touch-action:pan-y pinch-zoom}
+.zslide.in img{max-width:none;max-height:none;cursor:zoom-out}
+.znav{position:absolute;top:50%;margin-top:-22px;width:44px;height:44px;border:0;border-radius:50%;background:rgba(20,22,27,.6);color:#fff;font-size:26px;line-height:1;padding:0 0 4px;transition:opacity .15s}
+.znav.prev{left:8px}.znav.next{right:8px}
+.znav:disabled{opacity:0;pointer-events:none}
+.zthumbs{position:relative;display:flex;gap:6px;overflow-x:auto;padding:10px 12px 4px;scrollbar-width:none}
+.zthumbs button{flex:none;width:52px;height:52px;padding:0;border:0;border-radius:10px;overflow:hidden;background:#23262d;opacity:.5}
+.zthumbs button:first-child{margin-left:auto}.zthumbs button:last-child{margin-right:auto}
+.zthumbs button[aria-current="true"]{opacity:1;box-shadow:0 0 0 2px #0e0f12,0 0 0 4px #fff}
+.zthumbs img{width:100%;height:100%;object-fit:cover;display:block}
+
+/* ===== 1.7: one set of rules for things that had drifted apart ===== */
+/* linen everywhere, including behind the sticky headers and on the full-screen pages */
+body,.sheet,header.top,.sheet header{background-color:var(--bg);background-image:repeating-linear-gradient(0deg,var(--weave) 0 1px,transparent 1px 3px),repeating-linear-gradient(90deg,var(--weave) 0 1px,transparent 1px 3px)}
+header.top{-webkit-backdrop-filter:none;backdrop-filter:none;margin-inline:-16px;padding-inline:16px;align-items:center}
+header.top>div:first-child{min-width:0}
+header.top .sub{overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}
+.headr{flex:none}
+.headr .btn,.gear{height:42px}.gear{width:42px}
+/* full-screen page header: title stays centered whatever is on either side */
+.sheet header{display:grid;grid-template-columns:minmax(max-content,1fr) minmax(0,auto) minmax(max-content,1fr);margin-inline:-16px;padding-inline:16px}
+.sheet header>:first-child{justify-self:start}.sheet header>:last-child{justify-self:end}
+.sheet header h2{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sheet header .btn.ghost{margin-left:-10px;padding-inline:10px}
+/* buttons and fields */
+.btn{white-space:nowrap;max-width:100%}
+.btn.big{white-space:normal}
+.btn.ghost,.btn:disabled{box-shadow:none}
+input,textarea,select,.mbody select,.marginrow select{font-size:16px}
+.marginrow select{border-radius:12px;padding:7px 10px}
+.step{border-radius:12px}
+.quickadd .btn{padding-inline:18px}
+/* corners: 18 for cards and pictures, 14 for things inside them */
+.hero,.pvwrap,.symwrap,.mkout,.rq,.tip,.nudge,details.tips{border-radius:18px}
+.tile,.src,.status,.seg{border-radius:14px}
+.seg button{border-radius:11px}
+.rq,.nudge{box-shadow:var(--shadow)}
+.card p:last-child{margin-bottom:0}
+.empty{position:relative}
+.empty::after{content:"";position:absolute;inset:7px;border:2px dashed color-mix(in srgb,var(--accent) 28%,transparent);border-radius:14px;pointer-events:none}
+.empty>*{position:relative;z-index:1}
+.empty h2{margin-top:2px}.empty p{margin:10px 0 0}
+/* status buttons: five across on one line; only the chosen one is in color */
+.stchips{flex-wrap:nowrap;gap:5px}
+.stchips .st{flex:1 1 auto;justify-content:center;padding:9px 4px;font-size:12.5px;opacity:1}
+.stchips .st[aria-pressed="false"]{background:var(--sunk);color:var(--muted)}
+.vmeta{margin:10px 2px}
+.vstat{margin:0 0 12px}
+.ready{margin:0 2px 8px}
+.fabline{flex-wrap:nowrap;align-items:flex-start;margin:0 2px 14px;color:var(--muted);font-size:13px}
+.fabline .fsw{margin-top:1px}
+.fsw.none{background:none;box-shadow:none;border:1.5px dashed var(--muted);opacity:.6}
+.vmeta+.vstat .stchips{margin-inline:0}
+/* fold-out sections share one arrow */
+summary{list-style:none;cursor:pointer}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"";display:inline-block;width:7px;height:7px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg);margin:0 4px 3px 9px;transition:transform .15s}
+details[open]>summary::after{transform:rotate(-135deg);margin-bottom:-1px}
+details.tips summary{display:flex;justify-content:space-between;align-items:center}
+/* chips that belong together wrap together */
+.pair{display:inline-flex;align-items:center;gap:6px;margin-right:6px}
+.pair .note{margin:0}
+.rq .rqst.done{background:var(--ok-soft);color:var(--ok)}
+.erow .sw{width:24px;height:24px}
+.fabcols{gap:5px}
+.toast{z-index:70}
+/* switches: a track with a raised thumb, readable in both themes */
+:root{--track:var(--sunk);--thumb:var(--surface)}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--track:#110c0e;--thumb:#46373b}}
+.pills,.seg,.stchips .st[aria-pressed="false"]{background:var(--track)}
+.pills button[aria-pressed="true"],.seg::before{background:var(--thumb)}
+.subrow .nm{white-space:normal;line-height:1.25}
+/* motion */
+html{overflow-x:clip;interpolate-size:allow-keywords}
+button,label,summary,.hero img{-webkit-tap-highlight-color:transparent}
+.btn,.chip,.fchip,.mini,.gear,.tile,.gtile,.fab-card,.stopt,.mkbtn,.stchips .st{transition:transform .15s,background-color .2s,color .2s}
+.btn:active,.gear:active,button.chip:active,.fchip:active,.mini:active,.stchips .st:active{transform:scale(.95)}
+.tile:active,.gtile:active,.fab-card:active,.stopt:active,.mkbtn:active{transform:scale(.98)}
+.sheet{animation:page .26s cubic-bezier(.2,.8,.2,1);overscroll-behavior:contain}
+.tback{animation:fade .2s}
+.toast,.updbar{animation:rise .26s cubic-bezier(.2,.8,.2,1)}
+@keyframes page{from{opacity:0;transform:translateX(40px)}}
+@keyframes fade{from{opacity:0}}
+@keyframes rise{from{opacity:0;translate:0 14px}}
+#tpanel,#mpanel{overscroll-behavior:contain}
+#tpanel::before,#mpanel::before{content:"";position:absolute;z-index:1;top:6px;left:50%;width:36px;height:4px;margin-left:-18px;border-radius:2px;background:color-mix(in srgb,var(--muted) 55%,transparent)}
+#vbody{touch-action:pan-y pinch-zoom;min-height:55vh}
+.seg{position:relative}
+.seg::before{content:"";position:absolute;top:4px;bottom:4px;left:4px;width:calc((100% - 8px - (var(--n) - 1)*4px)/var(--n));border-radius:11px;background:var(--surface);box-shadow:0 1px 3px rgba(0,0,0,.1);transform:translateX(calc(var(--i)*(100% + 4px)));transition:transform .26s cubic-bezier(.2,.8,.2,1)}
+.seg button{position:relative;transition:color .2s}
+.seg button[aria-selected="true"]{background:none;box-shadow:none}
+details::details-content{height:0;overflow:clip;transition:height .25s ease,content-visibility .25s allow-discrete}
+details[open]::details-content{height:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 .linkbtn{border:0;background:none;padding:0;color:var(--accent);font-weight:600;text-decoration:underline;font-size:inherit}
 </style>
 </head>
@@ -543,8 +650,15 @@ const dmc = c => DMC[c] ? { name: DMC[c][0], hex: DMC[c][1] } : null;
 
 /* ---------- version ---------- */
 // Keep APP_VERSION in step with VERSION in sw.js. Newest first; shown as "What's new" after an update.
-const APP_VERSION = "1.6.1";
+const APP_VERSION = "1.7.0";
 const CHANGES = [
+  { v: "1.7.0", items: [
+    "Progress photos: open one, then swipe left or right through the rest. Pinch or double-tap to zoom, pull down to close",
+    "Swipe between Chart, Preview, Swaps and Photos on a pattern, and swipe to turn chart pages",
+    "The phone's Back button or gesture closes what's open instead of leaving the app",
+    "Smoother moves everywhere, and each tab remembers where you had scrolled to",
+    "Tidier look, and pattern cards show the size on the fabric count you picked"
+  ] },
   { v: "1.6.1", items: [
     "Each pattern now remembers its own fabric count: in Edit, tap any row under Fabric sizes (11ct to 22ct) and Save",
     "The pattern's size, cut size, fabric matches and stitching tips all follow the count you picked"
@@ -793,6 +907,7 @@ const strip = codes => `<div class="strip">${codes.map(c => `<i style="backgroun
 let BASKET = {}; try { BASKET = JSON.parse(localStorage.getItem("fl-basket") || "{}") || {}; } catch {}
 let SHOP_SORT = "number"; try { SHOP_SORT = localStorage.getItem("fl-shopsort") || "number"; } catch {}
 const saveBasket = () => { try { localStorage.setItem("fl-basket", JSON.stringify(BASKET)); } catch {} };
+let ringAt = 0;
 function ring(done, total){
   const r = 26, c = 2 * Math.PI * r, f = total ? done / total : 0;
   return `<svg class="ring" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="${r}" class="rt"/><circle cx="32" cy="32" r="${r}" class="rf" stroke-dasharray="${c}" stroke-dashoffset="${c * (1 - f)}"/><text x="32" y="37" text-anchor="middle">${done}/${total}</text></svg>`;
@@ -810,7 +925,7 @@ function renderShop(){
     buy.length ? `<button class="btn" id="copyList">Copy</button>` : "");
   let h = loadingNote();
   if (!S.patterns.length && S.loaded) {
-    h += `<div class="empty stitched"><h2>No patterns yet</h2><p>Add a pattern PDF or a photo of its floss key. The threads you still need will show up here, in the order of the store rack.</p><p><button class="btn primary" data-act="new">Add a pattern</button></p></div>`;
+    h += `<div class="empty"><h2>No patterns yet</h2><p>Add a pattern PDF or a photo of its floss key. The threads you still need will show up here, in the order of the store rack.</p><p><button class="btn primary" data-act="new">Add a pattern</button></p></div>`;
     $("#view").innerHTML = h; return;
   }
   if (buy.length) {
@@ -818,11 +933,11 @@ function renderShop(){
       <span>${plural(skeins, "skein")} · ${covered.length ? `${covered.length} already in your stash` : "none in your stash yet"}</span></div>${strip(buy.slice().sort(sorter).map(b => b.code))}</div>`;
     h += `<div class="ctlrow"><div class="pills" role="group" aria-label="Sort"><button data-act="shopsort" data-s="number" aria-pressed="${SHOP_SORT === "number"}">Rack order</button><button data-act="shopsort" data-s="color" aria-pressed="${SHOP_SORT === "color"}">By color</button></div></div>`;
   } else if (active.length) {
-    h += `<div class="empty stitched"><h2>Nothing to buy</h2><p>Your stash already covers every thread for ${active.length > 1 ? "these patterns" : esc(active[0].name)}. Happy stitching!</p></div>`;
+    h += `<div class="empty"><h2>Nothing to buy</h2><p>Your stash already covers every thread for ${active.length > 1 ? "these patterns" : esc(active[0].name)}. Happy stitching!</p></div>`;
   } else {
-    h += `<div class="empty stitched"><h2>Nothing on the list</h2><p>Set a pattern to <b>Kitting</b> and the threads it's missing appear here.</p><p><button class="btn primary" data-act="gotab" data-tab="patterns">Choose patterns</button></p></div>`;
+    h += `<div class="empty"><h2>Nothing on the list</h2><p>Set a pattern to <b>Kitting</b> and the threads it's missing appear here.</p><p><button class="btn primary" data-act="gotab" data-tab="patterns">Choose patterns</button></p></div>`;
   }
-  for (const m of shopIdeas(buy).slice(0, 1)) h += `<div class="tip">${BULB}<div>${m.extra.length ? `Add ${m.extra.map(c => `<b>${esc(c)}</b>`).join(" and ")} and <b>${esc(m.p.name)}</b> is ready too.` : `This list already covers everything <b>${esc(m.p.name)}</b> needs.`} <button class="btn" style="padding:4px 10px;margin-top:6px" data-act="setstatus" data-s="kit" data-id="${esc(m.p.id)}">Add it to the list</button></div><span></span></div>`;
+  for (const m of shopIdeas(buy).slice(0, 1)) h += `<div class="tip">${BULB}<div>${m.extra.length ? `Add ${m.extra.map(c => `<b>${esc(c)}</b>`).join(" and ")} and <b>${esc(m.p.name)}</b> is ready too.` : `This list already covers everything <b>${esc(m.p.name)}</b> needs.`} <div style="margin-top:8px"><button class="btn" data-act="setstatus" data-s="kit" data-id="${esc(m.p.id)}">Add to shopping list</button></div></div><span></span></div>`;
   const tile = n => {
     const i = info[n.code] || {}, hex = i.hex, inb = !!BASKET[n.code];
     let hint = "";
@@ -844,6 +959,9 @@ function renderShop(){
     h += `<details class="covered"><summary>${plural(covered.length, "color")} you already have enough of</summary><div class="minis">${covered.map(n => `<button class="mini" data-act="thread" data-code="${esc(n.code)}" style="--c:${info[n.code]?.hex || "var(--sunk)"};--t:${inkOn(info[n.code]?.hex)}" title="${esc(info[n.code]?.name || "")}"><span>${esc(n.code)}</span><small>${n.owned}/${n.skeins}</small></button>`).join("")}</div></details>`;
   }
   $("#view").innerHTML = h;
+  const rf = $("#view .ring .rf"), at = rf ? +rf.getAttribute("stroke-dashoffset") : 0;
+  if (rf && ringAt !== at && !calm()) rf.animate([{ strokeDashoffset: ringAt }, {}], { duration: 450, easing: EASE });
+  ringAt = at;
 }
 function doneShopping(){
   const { buy } = shopping(); const moved = buy.filter(b => BASKET[b.code]);
@@ -889,6 +1007,7 @@ function tagSuggHTML(){
 }
 const CHEV = '<svg viewBox="0 0 24 24"><path d="M7 10l5 5 5-5"/></svg>';
 const stPill = (p, btn) => { const s = statusOf(p); return btn && S.canWrite ? `<button class="st st-${s}" data-act="status" data-id="${esc(p.id)}" aria-label="Status: ${ST_LABEL[s]}. Tap to change">${ST_LABEL[s]}${CHEV}</button>` : `<span class="st st-${s}">${ST_LABEL[s]}</span>`; };
+const fmtDay = ms => new Date(ms || Date.now()).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" });
 const fmtDate = d => { const t = new Date(String(d) + "T12:00:00"); return isNaN(t) ? String(d) : t.toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" }); };
 const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
 
@@ -916,7 +1035,7 @@ function renderPatterns(){
   setHead("Patterns", bits.join(" · "), S.canWrite ? `<button class="btn primary" data-act="new">+ Add</button>` : "");
   let h = loadingNote();
   if (!S.patterns.length && S.loaded) {
-    h += `<div class="empty stitched"><h2>Add your first pattern</h2><p>Pick the pattern PDF and the app reads the DMC numbers from its floss key. For paper charts, snap a photo and type the numbers. You can fix anything before saving.</p><p><button class="btn primary" data-act="new">Add a pattern</button> <button class="btn" data-act="maker">Turn a photo into a pattern</button></p><p class="note">Moving over from the old version? Tap the gear at the top to restore a backup.</p></div>`;
+    h += `<div class="empty"><h2>Add your first pattern</h2><p>Pick the pattern PDF and the app reads the DMC numbers from its floss key. For paper charts, snap a photo and type the numbers. You can fix anything before saving.</p><p><button class="btn primary" data-act="new">Add a pattern</button> <button class="btn" data-act="maker">Turn a photo into a pattern</button></p><p class="note">Moving over from the old version? Tap the gear at the top to restore a backup.</p></div>`;
   } else if (S.patterns.length) {
     h += `<div class="ctlrow"><div class="pills" role="group" aria-label="Show"><button data-act="pview" data-m="list" aria-pressed="${PVIEW !== "gallery"}">Patterns</button><button data-act="pview" data-m="gallery" aria-pressed="${PVIEW === "gallery"}">Gallery${counts.done ? ` · ${counts.done}` : ""}</button></div></div>`;
     if (PVIEW === "gallery") h += galleryHTML();
@@ -936,9 +1055,9 @@ function renderPatterns(){
         const ts = p.threads || [], st = statusOf(p), open = !["done", "frog"].includes(st), r = ts.length && open ? readiness(p) : null;
         const badge = !open ? "" : !ts.length ? `<span class="pill">No threads yet</span>` : !r.missing.length ? `<span class="pill ok">Ready to start</span>` : `<span class="pill">${plural(r.missing.length, "color")} to get</span>`;
         const img = st === "done" ? finishImg(p) : p.coverId;
-        return `<div class="pcard"><button class="pthumb" data-act="view" data-id="${esc(p.id)}" aria-label="Open ${esc(p.name)}">${img ? `<img src="${blobUrl(img)}" alt="" loading="lazy">` : `<svg viewBox="0 0 24 24"><path d="M6 6l4 4M10 6l-4 4M14 14l4 4M18 14l-4 4"/></svg>`}</button>
+        return `<div class="pcard" data-key="${esc(p.id)}"><button class="pthumb" data-act="view" data-id="${esc(p.id)}" aria-label="Open ${esc(p.name)}">${img ? `<img src="${blobUrl(img)}" alt="" loading="lazy">` : `<svg viewBox="0 0 24 24"><path d="M6 6l4 4M10 6l-4 4M14 14l4 4M18 14l-4 4"/></svg>`}</button>
           <div class="pbody"><button class="t" data-act="view" data-id="${esc(p.id)}">${esc(p.name)}</button>
-            <div class="s">${plural(ts.length, "color")}${p.stitchesW > 0 && p.stitchesH > 0 ? ` · ${in1(p.stitchesW / 14)} × ${in1(p.stitchesH / 14)} in on 14ct` : ""}${st === "done" && p.finish?.date ? ` · finished ${esc(fmtDate(p.finish.date))}` : ""}</div>
+            <div class="s">${plural(ts.length, "color")}${p.stitchesW > 0 && p.stitchesH > 0 ? ` · ${in1(p.stitchesW / ctOf(p))} × ${in1(p.stitchesH / ctOf(p))} in on ${ctOf(p)}ct` : ""}${st === "done" && p.finish?.date ? ` · finished ${esc(fmtDate(p.finish.date))}` : ""}</div>
             ${tagsOf(p).length ? `<div class="ptags">${tagsOf(p).map(t => `<span class="tagc">#${esc(t)}</span>`).join("")}</div>` : ""}
             <div class="pfoot">${stPill(p, true)}${badge}</div></div>
           ${ts.length ? strip(ts.map(t => t.code).sort((a, b) => byColor(hexOf(a), hexOf(b)))) : ""}</div>`;
@@ -958,7 +1077,7 @@ function finishImg(p){
 function galleryHTML(){
   const done = S.patterns.filter(p => statusOf(p) === "done")
     .sort((a, b) => String(b.finish?.date || "").localeCompare(String(a.finish?.date || "")) || String(a.name || "").localeCompare(String(b.name || "")));
-  if (!done.length) return `<div class="empty stitched"><h2>Nothing finished yet</h2><p>When you finish a piece, set its status to <b>Finished</b> and add a photo. It shows up here, sorted by year.</p></div>`;
+  if (!done.length) return `<div class="empty"><h2>Nothing finished yet</h2><p>When you finish a piece, set its status to <b>Finished</b> and add a photo. It shows up here, sorted by year.</p></div>`;
   const yr = String(new Date().getFullYear()), thisYr = done.filter(p => String(p.finish?.date || "").startsWith(yr)).length;
   let h = `<div class="shero stitched ghero"><div class="hero-t"><b>${thisYr ? `${plural(thisYr, "piece")} finished in ${yr}` : `${plural(done.length, "finished piece")}`}</b><span>${thisYr && done.length > thisYr ? `${done.length} in all · tap` : "Tap"} one for its details</span></div></div>`;
   const byYear = new Map();
@@ -1003,7 +1122,7 @@ function renderFabric(){
   setHead("Stash", S.fabric.length ? `${plural(S.fabric.length, "piece")} of fabric` : "Your fabric");
   let h = loadingNote() + `<div class="ctlrow">${wallPills()}</div>`;
   if (S.canWrite) h += `<button class="btn primary big" data-act="addfabric" style="margin-bottom:14px">+ Add a piece of fabric</button>`;
-  if (!S.fabric.length) h += `<div class="empty stitched"><h2>No fabric yet</h2><p>Add the pieces of Aida, evenweave or linen you have, with their size. Each pattern then tells you which piece it fits on, with ${MARGIN} in to spare on every side for framing.</p></div>`;
+  if (!S.fabric.length) h += `<div class="empty"><h2>No fabric yet</h2><p>Add the pieces of Aida, evenweave or linen you have, with their size. Each pattern then tells you which piece it fits on, with ${MARGIN} in to spare on every side for framing.</p></div>`;
   else h += `<div class="fabs">${[...S.fabric].sort((a, b) => effCt(a) - effCt(b) || b.w * b.h - a.w * a.h).map(f => {
     const fp = S.patterns.filter(p => fabricable(p) && fits(f, p));
     return `<button class="fab-card" data-act="editfabric" data-id="${esc(f.id)}"><span class="fabsw" style="--c:${esc(f.hex)};--t:${inkOn(f.hex)}"><b>${esc(f.count)}ct</b><small>${esc(kindName(f.kind))}</small></span>
@@ -1016,8 +1135,8 @@ function renderFabric(){
 /* ---------- small bottom sheet: status picker, finish details, fabric piece ---------- */
 let MS = null;
 const msh = $("#msheet"), mpanel = $("#mpanel");
-function openM(o){ MS = o; msh.hidden = false; renderM(); }
-function closeM(){ if (MS?.photoUrl) URL.revokeObjectURL(MS.photoUrl); MS = null; msh.hidden = true; mpanel.innerHTML = ""; }
+function openM(o){ MS = o; enter(msh); renderM(); mpanel.scrollTop = 0; }
+function closeM(){ if (MS?.photoUrl) URL.revokeObjectURL(MS.photoUrl); MS = null; leaveSheet(msh, () => { mpanel.innerHTML = ""; }); }
 function renderM(){ if (MS) mpanel.innerHTML = ({ status: mStatus, finish: mFinish, fabric: mFabric })[MS.kind](); }
 const mHead = t => `<div class="mhead"><h2>${esc(t)}</h2><button class="tx" data-m="close" aria-label="Close">×</button></div>`;
 const openStatus = p => openM({ kind: "status", id: p.id });
@@ -1156,18 +1275,18 @@ function renderStash(){
     h += `<div class="shero stitched wallhero"><div class="hero-t"><b>${plural(owned.length, "color")}, ${plural(skeins, "skein")}</b><span>Tap a color family to jump to it</span></div>
       <div class="huestrip">${fams.map(x => `<button data-act="jump" data-fam="${x.i}" style="flex:${x.items.length}" aria-label="${esc(x.f)}: ${x.items.length}">${x.items.sort((a, b) => byColor(hexOf(a.code), hexOf(b.code))).map(s => `<i style="background:${hexOf(s.code)}"></i>`).join("")}</button>`).join("")}</div></div>`;
   }
-  if (S.canWrite) h += `<form class="quickadd" id="quickAdd"><input id="quickCodes" placeholder="Add numbers you own: 310 321 3865" autocomplete="off" inputmode="text"><button class="btn primary" type="submit">Add</button></form>`;
+  if (S.canWrite) h += `<form class="quickadd" id="quickAdd"><input id="quickCodes" placeholder="Numbers you own: 310 321" autocomplete="off" inputmode="text"><button class="btn primary" type="submit">Add</button></form>`;
   h += `<div class="ctlrow">${wallPills()}
     ${owned.length || WALL === "all" ? `<input class="search" id="stashSearch" type="search" placeholder="Number, name or color" value="${esc(S.query)}">` : ""}</div>`;
   if (WALL === "all") h += `<p class="note" style="margin:-4px 2px 10px">Faded colors are ones you don't have. Tap any color to add it or change how many you own.</p>`;
   if (!owned.length && WALL === "mine" && S.loaded) {
-    h += `<div class="empty stitched"><h2>Your stash is empty</h2><p>Type the numbers on your bobbins above, or switch to <b>All DMC</b> and tap the ones you own as you go through your floss box.</p><p><button class="btn" data-act="wallmode" data-m="all">Show all DMC colors</button></p></div>`;
+    h += `<div class="empty"><h2>Your stash is empty</h2><p>Type the numbers on your bobbins above, or switch to <b>All DMC</b> and tap the ones you own as you go through your floss box.</p><p><button class="btn" data-act="wallmode" data-m="all">Show all DMC colors</button></p></div>`;
   } else if (list.length) {
     const groups = new Map();
     for (const s of list) { const f = s === exact ? -2 : familyOf(s.hex); if (!groups.has(f)) groups.set(f, []); groups.get(f).push(s); }
     for (const [f, items] of [...groups].sort((a, b) => (a[0] === -1 ? 99 : a[0]) - (b[0] === -1 ? 99 : b[0]))) {
       const own = items.filter(s => s.n > 0);
-      h += `<section class="fam" id="fam-${f}"><div class="famhead"><h3>${esc(f === -2 ? `DMC ${exact.code}` : FAMS[f] || "Not in the color table")}</h3><span>${WALL === "all" ? `${own.length} of ${items.length}` : `${plural(own.length, "color")} · ${own.reduce((a, s) => a + s.n, 0)} sk`}</span></div>
+      h += `<section class="fam" id="fam-${f}"><div class="famhead"><h3>${esc(f === -2 ? `DMC ${exact.code}` : FAMS[f] || "Not in the color table")}</h3><span>${WALL === "all" ? `${own.length} of ${items.length}` : `${plural(own.length, "color")} · ${plural(own.reduce((a, s) => a + s.n, 0), "skein")}`}</span></div>
         <div class="wall">${items.map(s => `<button class="sk ${s.n > 0 ? "" : "ghost"}" data-act="thread" data-code="${esc(s.code)}" style="--c:${s.hex || "var(--sunk)"};--t:${inkOn(s.hex)}" aria-label="DMC ${esc(s.code)} ${esc(s.name)}${s.n ? `, ${s.n} skeins` : ", not owned"}"><span class="cd">${esc(s.code)}</span>${s.n > 0 ? `<span class="n">${s.n}</span>` : ""}</button>`).join("")}</div></section>`;
     }
   } else if (q) h += `<p class="note">Nothing matches "${esc(S.query)}".</p>`;
@@ -1178,8 +1297,9 @@ function renderStash(){
 
 /* ---------- thread detail sheet ---------- */
 let TS = null;
-function openThread(code){ TS = { code }; $("#tsheet").hidden = false; renderThread(); }
-function closeThread(){ TS = null; $("#tsheet").hidden = true; }
+function openThread(code){ TS = { code }; enter($("#tsheet")); renderThread(); $("#tpanel").scrollTop = 0; }
+function closeThread(){ TS = null; leaveSheet($("#tsheet")); }
+pullToClose($("#tpanel"), () => closeThread()); pullToClose($("#mpanel"), () => closeM());
 function renderThread(){
   if (!TS) return;
   const c = TS.code, info = threadInfo(), i = info[c] || dmc(c) || {}, hex = i.hex || null, n = S.stash[c]?.skeins || 0;
@@ -1222,9 +1342,9 @@ function usageCounts(){
 }
 
 const TAB_TIPS = {
-  shop: "<b>At the store:</b> the list is sorted by DMC number, the way the racks are. Tap the box as each one goes in your basket and it moves into your stash.",
+  shop: "<b>At the store:</b> the list is sorted by DMC number, the way the racks are. Tap a color as it goes in your basket, then Done shopping moves them all into your stash.",
   patterns: "<b>Adding patterns:</b> pick the pattern PDF and the floss key is read for you. For paper charts, snap a photo and type the numbers. Set a pattern to Kitting to put its missing threads on the shopping list.",
-  stash: "<b>Counting your stash:</b> type the numbers on your bobbins, separated by spaces. Each number adds one skein; type it twice for two. Use − and + to fix counts.",
+  stash: "<b>Counting your stash:</b> type the numbers on your bobbins, separated by spaces. Each number adds one skein; type it twice for two. Tap a color to change how many you have.",
   ideas: "<b>Ideas</b> looks across all your patterns and your stash: what you could start today, what to pick up next time you shop, and colors worth knowing about.",
 };
 const DAILY = [
@@ -1267,7 +1387,8 @@ function renderNotice(){
     const items = CHANGES.filter(c => cmpVer(c.v, prev) > 0).flatMap(c => c.items).slice(0, 6);
     h += `<div class="tip new">${BULB}<div><b>Updated to version ${APP_VERSION}.</b> What's new:<ul>${items.map(i => `<li>${esc(i)}</li>`).join("")}</ul></div><button class="x" data-act="hidetip" data-id="new-${APP_VERSION}" aria-label="Hide">×</button></div>`;
   }
-  if (!h && S.loaded && TAB_TIPS[S.tab]) h += tipHTML("tab-" + S.tab, TAB_TIPS[S.tab]);
+  const sub = (S.tab === "stash" && WALL === "fabric") || (S.tab === "patterns" && PVIEW === "gallery"); // those tips are about the list, not these views
+  if (!h && S.loaded && TAB_TIPS[S.tab] && !sub) h += tipHTML("tab-" + S.tab, TAB_TIPS[S.tab]);
   n.innerHTML = h;
 }
 
@@ -1304,7 +1425,7 @@ function renderIdeas(){
   for (const { p, r } of almost.slice(0, 5)) {
     const allSwap = r.missing.every(m => m.sub);
     h += `<div class="idea"><h3>${esc(p.name)}</h3><p>${r.missing.length === 1 ? "Just 1 color" : `${r.missing.length} colors`} short${allSwap ? `, or start today by swapping in stash colors` : ""}:</p>
-      <div class="chips">${r.missing.map(m => chip(m.code, m.have ? ` <small>+${m.short}</small>` : "") + (m.sub ? `<span class="note" style="margin:0;align-self:center">→ ${esc(m.sub.code)} ${matchLabel(m.sub.d)}</span>` : "")).join("")}</div>
+      <div class="chips">${r.missing.map(m => `<span class="pair">${chip(m.code, m.have ? ` <small>+${m.short}</small>` : "")}${m.sub ? `<span class="note">→ ${esc(m.sub.code)} ${matchLabel(m.sub.d)}</span>` : ""}</span>`).join("")}</div>
       <div class="btns">${onList(p) ? `<span class="note" style="margin:0;align-self:center">On your shopping list</span>` : `<button class="btn primary" data-act="setstatus" data-s="kit" data-id="${esc(p.id)}">Add to shopping list</button>`}${allSwap ? `<button class="btn" data-act="edit" data-id="${esc(p.id)}">Swap colors</button>` : ""}<button class="btn ghost" data-act="view" data-id="${esc(p.id)}">Open</button></div></div>`;
   }
   // 2. smarter shopping
@@ -1316,7 +1437,7 @@ function renderIdeas(){
   if (buy.length) h += `<div class="idea"><h3>Your list: ${plural(buy.length, "color")}, ${plural(buy.reduce((a, b) => a + b.missing, 0), "skein")}</h3><p>For ${S.patterns.filter(onList).map(p => esc(p.name)).join(", ")}.</p><div class="btns"><button class="btn" data-act="gotab" data-tab="shop">See the list</button></div></div>`;
   for (const m of more) h += `<div class="idea"><h3>${m.extra.length ? `Add ${plural(m.extra.length, "more color")} and ${esc(m.p.name)} is ready too` : `Your list already covers ${esc(m.p.name)}`}</h3>
       <p>${m.extra.length ? "Everything else it needs is on your list or in your stash." : "Every color it's missing is already on your shopping list."}</p>${m.extra.length ? `<div class="chips">${m.extra.map(c => chip(c)).join("")}</div>` : ""}
-      <div class="btns"><button class="btn primary" data-act="setstatus" data-s="kit" data-id="${esc(m.p.id)}">Add it to the list</button></div></div>`;
+      <div class="btns"><button class="btn primary" data-act="setstatus" data-s="kit" data-id="${esc(m.p.id)}">Add to shopping list</button></div></div>`;
   if (low.length) h += `<div class="idea"><h3>Running low</h3><p>You have just 1 skein of these, and 2 or more of your patterns use them.</p><div class="chips">${low.map(c => chip(c, ` <small>×${uses[c]}</small>`)).join("")}</div></div>`;
   if (popular.length) h += `<div class="idea"><h3>Worth having on hand</h3><p>Used in 3 or more of your patterns, and not in your stash yet.</p><div class="chips">${popular.map(c => chip(c, ` <small>×${uses[c]}</small>`)).join("")}</div></div>`;
   if (est) h += `<div class="idea"><h3>Biggest color: ${esc(est.t.code)} in ${esc(est.p.name)}</h3><p>About ${est.t.stitches.toLocaleString()} stitches, roughly ${plural(skeinsFor(est.t.stitches, 14), "skein")} on 14ct${skeinsFor(est.t.stitches, 11) > skeinsFor(est.t.stitches, 14) ? ` or ${plural(skeinsFor(est.t.stitches, 11), "skein")} on 11ct` : ""}. Buy them together so the dye lot matches.</p></div>`;
@@ -1331,7 +1452,7 @@ function renderIdeas(){
     h += `<div class="sectionhead"><h2>Stash insights</h2><span class="eyebrow">${plural(ownCodes.length, "color")} · ${plural(ownCodes.reduce((a, c) => a + S.stash[c].skeins, 0), "skein")}</span></div>`;
     if (top.length) h += `<div class="idea"><h3>Your most-used colors</h3><p>How many of your patterns use each. A green dot means you own it.</p><div class="chips">${top.map(c => chip(c, ` <small>×${uses[c]}</small>${S.stash[c]?.skeins > 0 ? `<span class="ok-dot" style="margin:0 0 0 4px"></span>` : ""}`)).join("")}</div></div>`;
     if (unused.length) h += `<div class="idea"><h3>${plural(unused.length, "color")} not in any pattern</h3><p>Good candidates for small projects, or for swapping in when a pattern is missing a color.</p><div class="chips">${unused.slice(0, 24).map(c => chip(c)).join("")}${unused.length > 24 ? `<span class="note" style="margin:0">+${unused.length - 24} more</span>` : ""}</div></div>`;
-    if (pairs.length) h += `<div class="idea"><h3>Easy to mix up</h3><p>These look almost the same. Keep them on clearly labeled bobbins.</p><div class="chips">${pairs.map(([a, b]) => `${chip(a)}${chip(b)}<span style="width:8px"></span>`).join("")}</div></div>`;
+    if (pairs.length) h += `<div class="idea"><h3>Easy to mix up</h3><p>These look almost the same. Keep them on clearly labeled bobbins.</p><div class="chips">${pairs.map(([a, b]) => `<span class="pair">${chip(a)}${chip(b)}</span>`).join("")}</div></div>`;
   }
   h += dailyTip() + reqCard();
   $("#view").innerHTML = h;
@@ -1344,14 +1465,79 @@ function dailyTip(){
 // about 1,800 full stitches per skein with 2 strands on 14ct; bigger squares use proportionally more, plus 10% for starts and ends
 const skeinsFor = (stitches, ct) => Math.max(1, Math.ceil(stitches * 1.1 / (1800 * ct / 14)));
 
+/* ---------- motion, and the phone's Back button ---------- */
+const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+const EASE = "cubic-bezier(.2,.8,.2,1)", buzz = () => { try { navigator.vibrate?.(8); } catch {} };
+// show an overlay (its entrance is a CSS animation); also rescues one that was still on its way out
+function enter(el){ if (el._out) { const o = el._out; el._out = null; o(); } el.hidden = false; queueMicrotask(syncHist); }
+// hide an overlay after it has moved away. moves: [[element, last keyframe], ...]; done() clears it out
+function leave(el, moves, done){
+  queueMicrotask(syncHist);
+  if (el.hidden) return;
+  if (el._out) el._out();
+  const end = () => { for (const [x] of moves) x.style.transform = ""; el.hidden = true; done?.(); };
+  if (calm()) return end();
+  el.style.pointerEvents = "none";
+  const as = moves.map(([x, to]) => x.animate([{}, to], { duration: 190, easing: "ease-in", fill: "forwards" }));
+  const undo = () => { clearTimeout(t); el._out = null; el.style.pointerEvents = ""; as.forEach(a => a.cancel()); for (const [x] of moves) x.style.transform = ""; };
+  const t = setTimeout(() => { undo(); end(); }, 190);   // a timer, so a backgrounded page can't leave it half closed
+  el._out = undo;
+}
+const leavePage = (el, done) => leave(el, [[el, { opacity: 0, transform: "translateX(40px)" }]], done);
+const leaveSheet = (el, done) => leave(el, [[el.querySelector(".tback"), { opacity: 0 }], [el.lastElementChild, { transform: "translateY(100%)" }]], done);
+// redraw, then let everything that was already there glide to its new place
+function flip(sel, key, redraw){
+  if (calm()) return redraw();
+  const was = new Map([...document.querySelectorAll(sel)].map(e => [e.dataset[key], e.getBoundingClientRect()])); redraw();
+  for (const e of document.querySelectorAll(sel)) {
+    const a = was.get(e.dataset[key]), b = e.getBoundingClientRect(), on = r => r.bottom > -200 && r.top < innerHeight + 200;
+    if (!on(b) && !(a && on(a))) continue;
+    if (!a) e.animate([{ opacity: 0, transform: "scale(.94)" }, {}], { duration: 220, easing: EASE });
+    else if (a.left !== b.left || a.top !== b.top) e.animate([{ transform: `translate(${a.left - b.left}px,${a.top - b.top}px)` }, {}], { duration: 300, easing: EASE });
+  }
+}
+const slideIn = (el, dir) => { if (el && !calm()) el.animate([{ opacity: 0, transform: `translateX(${dir * 22}px)` }, {}], { duration: 220, easing: EASE }); };
+// pull a bottom sheet down to close it
+function pullToClose(panel, close){
+  let y0 = null, dy = 0, t0 = 0;
+  panel.addEventListener("touchstart", e => { y0 = e.touches.length === 1 && panel.scrollTop <= 0 && !e.target.closest("input,select,textarea,.fthumbs") ? e.touches[0].clientY : null; dy = 0; t0 = e.timeStamp; }, { passive: true });
+  panel.addEventListener("touchmove", e => {
+    if (y0 == null) return; const d = e.touches[0].clientY - y0;
+    if (!dy && d <= 0) { if (d < -4) y0 = null; return; }
+    if (e.cancelable) e.preventDefault(); dy = Math.max(0, d); panel.style.transform = `translateY(${dy}px)`;
+  }, { passive: false });
+  const up = e => {
+    if (y0 == null || !dy) return; const fast = dy / Math.max(1, e.timeStamp - t0) > .5; y0 = null;
+    if (e.type === "touchend" && (dy > 110 || (dy > 40 && fast))) return close();
+    const from = panel.style.transform; panel.style.transform = ""; if (!calm()) panel.animate([{ transform: from }, {}], { duration: 200, easing: EASE });
+  };
+  panel.addEventListener("touchend", up); panel.addEventListener("touchcancel", up);
+}
+// Every open layer has its own history entry, so Back (button or gesture) closes the top one rather than the app.
+const depth = () => [VW, ED, MK, SET, RQ, MS, TS, ZM].filter(Boolean).length, histD = () => history.state?.d || 0;
+let histSkip = false;
+try { history.scrollRestoration = "manual"; } catch {}
+function closeTop(){
+  if (ZM) closeZoom(); else if (MS) closeM(); else if (TS) closeThread(); else if (MK) closeMaker();
+  else if (RQ) closeRequests(); else if (ED) cancelEditor(); else if (SET) closeSettings(); else if (VW) closeView();
+}
+function syncHist(){
+  const n = depth(); document.body.style.overflow = n ? "hidden" : "";
+  if (histSkip) return;
+  for (let d = histD(); d < n; d++) history.pushState({ d: d + 1 }, "");
+  if (histD() > n) { histSkip = true; history.go(n - histD()); }
+}
+addEventListener("popstate", () => { if (histSkip) histSkip = false; else for (let n = 8; n-- && depth() > histD();) closeTop(); syncHist(); });
+
 /* ---------- toast ---------- */
 let toastTimer;
 function toast(msg, undo){
   const t = $("#toast"); clearTimeout(toastTimer);
   t.innerHTML = `<span>${esc(msg)}</span>${undo ? `<button id="undoBtn">Undo</button>` : ""}`;
-  t.hidden = false;
-  if (undo) $("#undoBtn").onclick = () => { t.hidden = true; undo(); };
-  toastTimer = setTimeout(() => t.hidden = true, 5000);
+  const gone = () => leave(t, [[t, { opacity: 0, translate: "0 14px" }]]);
+  enter(t);
+  if (undo) $("#undoBtn").onclick = () => { clearTimeout(toastTimer); gone(); undo(); };
+  toastTimer = setTimeout(gone, 5000);
 }
 
 /* ---------- writes ---------- */
@@ -1386,37 +1572,45 @@ function writeFailed(e){
 /* ---------- events ---------- */
 document.querySelector("nav.tabs").addEventListener("click", e => {
   const b = e.target.closest("button[data-tab]"); if (!b) return;
-  S.tab = b.dataset.tab; try { localStorage.setItem("fl-tab", S.tab); } catch {}
-  window.scrollTo(0, 0); render();
+  goTab(b.dataset.tab, true);
 });
+function popCount(){ buzz(); if (!calm()) $("#tpanel output")?.animate([{ transform: "scale(1.35)" }, {}], { duration: 200, easing: EASE }); }
+const TAB_AT = {}, TABS = ["shop", "patterns", "stash", "ideas"];
+function goTab(t, back){   // back: return to where that tab was scrolled to
+  if (t === S.tab && back) return window.scrollTo({ top: 0, behavior: calm() ? "auto" : "smooth" });
+  const dir = Math.sign(TABS.indexOf(t) - TABS.indexOf(S.tab)); TAB_AT[S.tab] = scrollY;
+  S.tab = t; try { localStorage.setItem("fl-tab", t); } catch {}
+  render(); window.scrollTo(0, back ? TAB_AT[t] || 0 : 0);
+  if (dir) slideIn($("#view"), dir);
+}
 document.addEventListener("click", async e => {
   const b = e.target.closest("[data-act]"); if (!b || e.target.closest("#sheet")) return;
   const act = b.dataset.act, code = b.dataset.code;
   if (act === "new") openEditor(null);
   else if (act === "settings") openSettings();
-  else if (act === "basket") { const c = b.dataset.code; if (BASKET[c]) delete BASKET[c]; else BASKET[c] = 1; saveBasket(); renderShop(); }
+  else if (act === "basket") { const c = b.dataset.code; if (BASKET[c]) delete BASKET[c]; else BASKET[c] = 1; saveBasket(); buzz(); flip(".bt", "code", renderShop); }
   else if (act === "doneshop") doneShopping();
-  else if (act === "shopsort") { SHOP_SORT = b.dataset.s; try { localStorage.setItem("fl-shopsort", SHOP_SORT); } catch {} renderShop(); }
-  else if (act === "wallmode") { WALL = b.dataset.m; try { localStorage.setItem("fl-wall", WALL); } catch {} renderStash(); }
+  else if (act === "shopsort") { SHOP_SORT = b.dataset.s; try { localStorage.setItem("fl-shopsort", SHOP_SORT); } catch {} flip(".bt", "code", renderShop); }
+  else if (act === "wallmode") { WALL = b.dataset.m; try { localStorage.setItem("fl-wall", WALL); } catch {} render(); }
   else if (act === "jump") document.getElementById("fam-" + b.dataset.fam)?.scrollIntoView({ behavior: "smooth", block: "start" });
   else if (act === "thread") openThread(b.dataset.code);
   else if (act === "tclose") closeThread();
   else if (act === "tview") { const p = S.patterns.find(x => x.id === b.dataset.id); closeThread(); if (p) openView(p); }
   else if (act === "hidetip") { hideTip(b.dataset.id); if (b.dataset.id.startsWith("new-")) markVersionSeen(); renderNotice(); }
   else if (act === "requests") openRequests();
-  else if (act === "gotab") { S.tab = b.dataset.tab; try { localStorage.setItem("fl-tab", S.tab); } catch {} window.scrollTo(0, 0); render(); }
+  else if (act === "gotab") goTab(b.dataset.tab);
   else if (act === "nexttip") { tipOffset++; renderIdeas(); }
   else if (act === "edit") openEditor(S.patterns.find(p => p.id === b.dataset.id));
   else if (act === "view") { const p = S.patterns.find(x => x.id === b.dataset.id); if (p) openView(p); }
   else if (act === "setstatus") setStatus(S.patterns.find(x => x.id === b.dataset.id), b.dataset.s);
   else if (act === "status") { const p = S.patterns.find(x => x.id === b.dataset.id); if (p) openStatus(p); }
-  else if (act === "pview") { PVIEW = b.dataset.m; try { localStorage.setItem("fl-pview", PVIEW); } catch {} renderPatterns(); }
-  else if (act === "pfilter") { PF.st = b.dataset.s; renderPatterns(); }
-  else if (act === "ptag") { const t = b.dataset.t; PF.tag = PF.tag.toLowerCase() === t.toLowerCase() ? "" : t; renderPatterns(); }
+  else if (act === "pview") { PVIEW = b.dataset.m; try { localStorage.setItem("fl-pview", PVIEW); } catch {} render(); }
+  else if (act === "pfilter") { PF.st = b.dataset.s; flip(".pcard", "key", renderPatterns); }
+  else if (act === "ptag") { const t = b.dataset.t; PF.tag = PF.tag.toLowerCase() === t.toLowerCase() ? "" : t; flip(".pcard", "key", renderPatterns); }
   else if (act === "maker") openMaker();
   else if (act === "addfabric") openFabric(null);
   else if (act === "editfabric") { const f = S.fabric.find(x => x.id === b.dataset.id); if (f) openFabric(f); }
-  else if (act === "gofabric") { closeView(); S.tab = "stash"; WALL = "fabric"; try { localStorage.setItem("fl-tab", S.tab); localStorage.setItem("fl-wall", WALL); } catch {} window.scrollTo(0, 0); render(); }
+  else if (act === "gofabric") { closeView(); WALL = "fabric"; try { localStorage.setItem("fl-wall", WALL); } catch {} goTab("stash"); }
   else if (act === "bought") {
     if (!S.canWrite) return;
     const n = Number(b.dataset.n) || 1, before = S.stash[code]?.skeins || 0;
@@ -1424,8 +1618,8 @@ document.addEventListener("click", async e => {
     toast(`DMC ${code}: ${n} skein${n > 1 ? "s" : ""} moved to your stash`, () => { S.recent.delete(code); setStash(code, before, true); });
     setTimeout(() => { S.recent.delete(code); render(); }, 2500);
   }
-  else if (act === "inc") setStash(code, (S.stash[code]?.skeins || 0) + 1);
-  else if (act === "dec") setStash(code, (S.stash[code]?.skeins || 0) - 1);
+  else if (act === "inc") { setStash(code, (S.stash[code]?.skeins || 0) + 1); popCount(); }
+  else if (act === "dec") { setStash(code, (S.stash[code]?.skeins || 0) - 1); popCount(); }
 });
 document.addEventListener("click", async e => {
   if (e.target.id !== "copyList") return;
@@ -1455,9 +1649,16 @@ let ED = null;
 function openEditor(p){
   ED = p ? { id: p.id, name: p.name, pst: statusOf(p), tags: tagsOf(p).join(", "), w: p.stitchesW || "", h: p.stitchesH || "", ct: ctOf(p), threads: (p.threads || []).map(t => ({ ...t })), status: null, busy: false, confirmDel: false, newFiles: [], coverBlob: null }
          : { id: null, name: "", pst: "kit", tags: "", w: "", h: "", ct: PREF_CT, threads: [], status: null, busy: false, confirmDel: false, newFiles: [], coverBlob: null };
-  $("#sheet").hidden = false; document.body.style.overflow = "hidden"; renderEditor();
+  ED.was = edSig(); showEditor();
 }
-function closeEditor(){ ED?.ctl?.abort(); ED = null; $("#sheet").hidden = true; document.body.style.overflow = VW ? "hidden" : ""; if (VW) renderView(); }
+const edSig = () => JSON.stringify([ED.name, ED.pst, ED.tags, String(ED.w), String(ED.h), ED.ct, ED.threads, ED.newFiles.length]);
+function showEditor(){ enter($("#sheet")); renderEditor(); $("#sheet").scrollTop = 0; }
+// leaving without saving: nothing is lost for good, the toast brings the edits back
+function cancelEditor(){
+  const e = ED, changed = edSig() !== ED.was; closeEditor();
+  if (changed) toast("Closed without saving your changes", () => { if (ED) return; ED = { ...e, busy: false, status: null, ctl: null, confirmDel: false }; showEditor(); });
+}
+function closeEditor(){ ED?.ctl?.abort(); ED = null; leavePage($("#sheet")); if (VW) renderView(); }
 function renderEditor(){
   const sh = $("#sheet");
   const st = ED.status;
@@ -1477,7 +1678,7 @@ function renderEditor(){
     <div id="typeBox" ${ED.typeOpen ? "" : "hidden"} class="field"><label for="typeCodes">DMC numbers, separated by spaces or commas</label><textarea id="typeCodes" placeholder="310 321 3865 Blanc 726"></textarea><div id="typePeek" class="ac"></div><div><button class="btn" data-e="addTyped">Add to list</button></div></div>
     ${ED.threads.length ? `<div class="sectionhead"><h2>${ED.threads.length} threads</h2><span class="eyebrow">check before saving</span></div>
       <div class="ehead"><span></span><span>DMC</span><span>Color name</span><span>Skeins</span><span></span></div>
-      ${ED.threads.map((t, i) => `<div class="erow">${swatch(goodHex(t.hex))}<input class="c" data-i="${i}" data-f="code" value="${esc(t.code)}" aria-label="DMC number"><input data-i="${i}" data-f="name" value="${esc(t.name || "")}" aria-label="Color name"><input data-i="${i}" data-f="skeins" type="number" min="0" step="1" inputmode="numeric" value="${esc(t.skeins)}" aria-label="Skeins"><button class="x" data-e="del" data-i="${i}" aria-label="Remove">×</button></div>${t.subFor?.code ? `<div class="subnote">Standing in for DMC ${esc(t.subFor.code)}${t.subFor.name ? " " + esc(t.subFor.name) : ""} · <button data-e="unsub" data-i="${i}">Undo swap</button></div>` : ""}`).join("")}
+      ${ED.threads.map((t, i) => `<div class="erow">${swatch(goodHex(t.hex) || dmc(normCode(t.code))?.hex)}<input class="c" data-i="${i}" data-f="code" value="${esc(t.code)}" aria-label="DMC number"><input data-i="${i}" data-f="name" value="${esc(t.name || "")}" placeholder="${esc(dmc(normCode(t.code))?.name || "")}" aria-label="Color name"><input data-i="${i}" data-f="skeins" type="number" min="0" step="1" inputmode="numeric" value="${esc(t.skeins)}" aria-label="Skeins"><button class="x" data-e="del" data-i="${i}" aria-label="Remove">×</button></div>${t.subFor?.code ? `<div class="subnote">Standing in for DMC ${esc(t.subFor.code)}${t.subFor.name ? " " + esc(t.subFor.name) : ""} · <button data-e="unsub" data-i="${i}">Undo swap</button></div>` : ""}`).join("")}
       <div style="margin-top:8px"><button class="btn" data-e="addRow">+ Add a thread</button></div>
       <div id="subsBox">${subsHTML()}</div>` : ""}
     <div class="sectionhead"><h2>Fabric sizes</h2><span class="eyebrow">tap your fabric</span></div>
@@ -1534,7 +1735,7 @@ sheet.addEventListener("click", async e => {
   const b = e.target.closest("[data-e]"); if (!b) return;
   if (b.dataset.e === "ct") { ED.ct = Number(b.dataset.ct) || 14; $("#chartBox").innerHTML = sizeChart(ED.w, ED.h, ED.ct); return; }
   const a = b.dataset.e;
-  if (a === "cancel") closeEditor();
+  if (a === "cancel") cancelEditor();
   else if (a === "pst") { ED.pst = b.dataset.s; renderEditor(); }
   else if (a === "addtag") { ED.tags = cleanTags(ED.tags + "," + b.dataset.t).join(", "); const ti = $("#pTags"); if (ti) ti.value = ED.tags; const ts = $("#tagSugg"); if (ts) ts.innerHTML = tagSuggHTML(); }
   else if (a === "type") { ED.typeOpen = true; const tb = $("#typeBox"); tb.hidden = false; $("#typeCodes").focus(); }
@@ -1987,8 +2188,8 @@ const curP = () => VW && S.patterns.find(p => p.id === VW.id);
 const vmetaSize = p => { const ct = ctOf(p); return p.stitchesW > 0 && p.stitchesH > 0 ? `${p.stitchesW} × ${p.stitchesH} stitches · ${in1(p.stitchesW / ct)} × ${in1(p.stitchesH / ct)} in on ${ct}ct` : "size not set"; };
 const vmetaText = p => `${(p.threads || []).length} colors · ${vmetaSize(p)}`;
 const viewSig = p => JSON.stringify([readiness(p).missing.length, p.name, p.updated, statusOf(p), tagsOf(p), p.finish || null, S.fabric.map(f => [f.id, f.kind, f.count, f.w, f.h, f.color]), p.coverId, (p.files || []).length, (p.photos || []).length, p.preview || null, p.stitchesW, p.stitchesH, ctOf(p)]);
-function openView(p){ VW = { id: p.id, tab: "chart", token: 0, cropping: false, sig: "" }; pv.hidden = false; document.body.style.overflow = "hidden"; renderView(); pv.scrollTop = 0; }
-function closeView(){ VW = null; pv.hidden = true; pv.innerHTML = ""; if (!ED) document.body.style.overflow = ""; }
+function openView(p){ VW = { id: p.id, tab: "chart", token: 0, cropping: false, sig: "" }; enter(pv); renderView(); pv.scrollTop = 0; }
+function closeView(){ VW = null; leavePage(pv, () => { pv.innerHTML = ""; }); }
 function renderView(){
   const p = curP(); if (!p) return closeView();
   VW.sig = viewSig(p);
@@ -2003,7 +2204,7 @@ function renderView(){
     ${(() => { if (!ts.length || ["done", "frog"].includes(statusOf(p))) return ""; const r = readiness(p); return `<p class="ready">${r.missing.length ? `Missing ${plural(r.missing.length, "color")} from your stash${r.missing.every(m => m.sub) ? ", but you have close swaps for all of them" : ""}.` : `<b>✓ Ready to start:</b> your stash has every color.`}${r.missing.length && statusOf(p) === "wip" && S.canWrite ? ` <button class="linkbtn" data-v="status" data-s="kit">Put them on the shopping list</button>` : ""}</p>`; })()}
     ${fabricLine(p)}
     ${patternTips(p)}
-    <div class="seg" role="tablist">${[["chart", "Chart"], ["preview", "Stitched preview"], ...(ts.length ? [["swaps", `Stash swaps${swapCount(p) ? ` (${swapCount(p)})` : ""}`]] : []), ["photos", `My photos${photos.length ? ` (${photos.length})` : ""}`]].map(([k, l]) => `<button role="tab" data-v="tab" data-k="${k}" aria-selected="${VW.tab === k}">${l}</button>`).join("")}</div>
+    <div class="seg" role="tablist" style="--n:${ts.length ? 4 : 3};--i:${Math.max(0, ["chart", "preview", ...(ts.length ? ["swaps"] : []), "photos"].indexOf(VW.tab))}">${[["chart", "Chart"], ["preview", "Preview"], ...(ts.length ? [["swaps", `Swaps${swapCount(p) ? ` (${swapCount(p)})` : ""}`]] : []), ["photos", `Photos${photos.length ? ` (${photos.length})` : ""}`]].map(([k, l]) => `<button role="tab" data-v="tab" data-k="${k}" aria-selected="${VW.tab === k}">${l}</button>`).join("")}</div>
     <div id="vbody"></div></div>`;
   renderVBody();
 }
@@ -2076,7 +2277,7 @@ function renderChartTab(p, vb, tok){
   if (!files.length) { vb.innerHTML = attach + `<div class="empty"><h2>No chart saved yet</h2><p>Attach the pattern PDF or photos of the chart pages to read them here while you stitch. Tap a page to zoom in.</p></div>`; return; }
   const tiles = [];
   for (const f of files) {
-    if (f.kind === "pdf") { const n = Math.min(f.pages || 1, 80); for (let i = 1; i <= n; i++) tiles.push(`<button class="tile" data-v="zoomfile" data-f="${esc(f.id)}" data-p="${i}"><canvas data-f="${esc(f.id)}" data-p="${i}" width="3" height="4"></canvas><span>${esc(f.name)} · p${i}</span></button>`); }
+    if (f.kind === "pdf") { const n = Math.min(f.pages || 1, 80); for (let i = 1; i <= n; i++) tiles.push(`<button class="tile" data-v="zoomfile" data-f="${esc(f.id)}" data-p="${i}"><canvas data-f="${esc(f.id)}" data-p="${i}" width="3" height="4"></canvas><span>${f.pages > 1 ? `p${i} · ` : ""}${esc(f.name)}</span></button>`); }
     else tiles.push(`<button class="tile" data-v="zoomfile" data-f="${esc(f.id)}"><img src="${blobUrl(f.id)}" alt="" loading="lazy"><span>${esc(f.name)}</span></button>`);
   }
   vb.innerHTML = made + attach + `<div class="tiles">${tiles.join("")}</div>`; drawSym();
@@ -2168,7 +2369,7 @@ function renderCropper(p, img){
 function renderPhotosTab(p, vb){
   const photos = (p.photos || []).slice().reverse();
   vb.innerHTML = (S.assets ? `<div class="vbar"><label class="btn primary" for="photoInput">+ Add photos</label></div>` : "") +
-    (photos.length ? `<div class="tiles photos">${photos.map(ph => `<button class="tile" data-v="zoomphoto" data-id="${esc(ph.id)}"><img src="${blobUrl(ph.id)}" alt="Progress photo" loading="lazy"><span>${esc(new Date(ph.added || Date.now()).toLocaleDateString())}</span></button>`).join("")}</div>`
+    (photos.length ? `<div class="tiles photos">${photos.map(ph => `<button class="tile" data-v="zoomphoto" data-id="${esc(ph.id)}"><img src="${blobUrl(ph.id)}" alt="Progress photo" loading="lazy"><span>${esc(fmtDay(ph.added))}</span></button>`).join("")}</div>`
       : `<div class="empty"><h2>No progress photos yet</h2><p>Take photos of your work as you go. They stay with this pattern, newest first.</p></div>`);
 }
 function patchPreview(p, part){
@@ -2177,17 +2378,31 @@ function patchPreview(p, part){
   // { preview: { fabric } } would wipe the saved chart page and crop (and vice versa).
   if (S.canWrite && S.db) queueWrite(p.id, { preview: { ...p.preview } });
 }
+function goVTab(k){
+  const bs = [...pv.querySelectorAll(".seg button")], i = bs.findIndex(b => b.dataset.k === k), was = bs.findIndex(b => b.dataset.k === VW.tab);
+  if (i < 0 || i === was) return;
+  VW.tab = k; VW.cropping = false; bs.forEach((b, n) => b.setAttribute("aria-selected", n === i)); bs[0].parentElement.style.setProperty("--i", i);
+  renderVBody(); slideIn($("#vbody"), Math.sign(i - was));
+}
+let vTouch = null;
+pv.addEventListener("touchstart", e => { vTouch = e.touches.length === 1 && !VW?.cropping && e.target.closest("#vbody") && !e.target.closest(".symwrap,.cropbox,input,select") ? [e.touches[0].clientX, e.touches[0].clientY] : null; }, { passive: true });
+pv.addEventListener("touchend", e => {
+  if (!vTouch || !VW) return; const t = e.changedTouches[0], dx = t.clientX - vTouch[0], dy = t.clientY - vTouch[1]; vTouch = null;
+  if (Math.abs(dx) < 60 || Math.abs(dx) < 2 * Math.abs(dy)) return;
+  const bs = [...pv.querySelectorAll(".seg button")], n = bs[bs.findIndex(b => b.dataset.k === VW.tab) + (dx < 0 ? 1 : -1)]; if (n) goVTab(n.dataset.k);
+}, { passive: true });
 pv.addEventListener("click", e => {
   const b = e.target.closest("[data-v]"); if (!b) return;
   const v = b.dataset.v, p = curP(); if (!p) return;
+  if (v.startsWith("zoom")) zFrom = b.getBoundingClientRect();
   if (v === "close") closeView();
   else if (v === "edit") openEditor(p);
   else if (v === "status") setStatus(p, b.dataset.s);
   else if (v === "finish") openFinish(p);
   else if (v === "pdf") exportPdf(p);
   else if (v === "zoomsym") openZoom({ kind: "symbols", label: `${p.name} chart`, zoom: 3 });
-  else if (v === "zoomfinish") { const id = finishImg(p); if (id) openZoom({ kind: "img", url: blobUrl(id), label: "Finished" }); }
-  else if (v === "tab") { VW.tab = b.dataset.k; VW.cropping = false; renderView(); }
+  else if (v === "zoomfinish") { const id = finishImg(p); if (id) openZoom({ kind: "list", items: [{ url: blobUrl(id), label: "Finished" }], i: 0 }); }
+  else if (v === "tab") goVTab(b.dataset.k);
   else if (v === "sub" && S.canWrite) { const undo = swapUndo(p), sub = b.dataset.code, from = swapThread(p, +b.dataset.i, sub); if (from) saveThreads(p, `Using ${sub} in place of ${from}`, undo); }
   else if (v === "suball" && S.canWrite) {
     const undo = swapUndo(p); let n = 0;
@@ -2199,13 +2414,16 @@ pv.addEventListener("click", e => {
     const undo = swapUndo(p), o = t.subFor; Object.assign(t, { code: o.code, name: o.name || "", hex: o.hex || null }); delete t.subFor;
     saveThreads(p, `Back to ${o.code}`, undo);
   }
-  else if (v === "zoomcover") openZoom({ kind: "img", url: blobUrl(p.coverId), label: "Cover" });
+  else if (v === "zoomcover") openZoom({ kind: "list", items: [{ url: blobUrl(p.coverId), label: "Cover" }], i: 0 });
   else if (v === "zoomfile") {
     const f = (p.files || []).find(x => x.id === b.dataset.f); if (!f) return;
     if (f.kind === "pdf") openZoom({ kind: "pdf", fileId: f.id, name: f.name, page: +b.dataset.p || 1, pages: f.pages || 1 });
-    else openZoom({ kind: "img", url: blobUrl(f.id), label: f.name, fileId: f.id });
+    else {
+      const imgs = p.files.filter(x => x.kind !== "pdf");
+      openZoom({ kind: "list", items: imgs.map(x => ({ url: blobUrl(x.id), label: x.name, fileId: x.id })), i: imgs.indexOf(f) });
+    }
   }
-  else if (v === "zoomphoto") openZoom({ kind: "img", url: blobUrl(b.dataset.id), label: "Progress photo", photoId: b.dataset.id });
+  else if (v === "zoomphoto") { const items = photoItems(p); openZoom({ kind: "list", items, i: Math.max(0, items.findIndex(x => x.photoId === b.dataset.id)) }); }
   else if (v === "zoompv") { if (VW.grid) openZoom({ kind: "preview", label: "Stitched preview" }); }
   else if (v === "fabric") { patchPreview(p, { fabric: b.dataset.h }); renderVBody(); }
   else if (v === "crop") { VW.cropping = !VW.cropping; renderVBody(); }
@@ -2365,9 +2583,9 @@ function openMaker(){
   const pr = mkPrefs();
   MK = { w: Math.min(250, Math.max(20, Number(pr.w) || 80)), ct: AIDA.includes(pr.ct) ? pr.ct : PREF_CT, k: Math.min(MK_MAX_K, Math.max(3, Number(pr.k) || 16)), fabric: goodHex(pr.fabric) || FABRICS[0][1],
     clean: pr.clean !== false, own: false, bg: !!pr.bg, view: "stitch", img: null, url: null, file: null, cells: null, res: null, name: "", busy: false, working: false };
-  mk.hidden = false; document.body.style.overflow = "hidden"; renderMaker();
+  enter(mk); renderMaker(); mk.scrollTop = 0;
 }
-function closeMaker(){ clearTimeout(mkTimer); if (MK?.url) URL.revokeObjectURL(MK.url); MK = null; mk.hidden = true; mk.innerHTML = ""; if (!VW && !ED) document.body.style.overflow = ""; }
+function closeMaker(){ clearTimeout(mkTimer); if (MK?.url) URL.revokeObjectURL(MK.url); MK = null; leavePage(mk, () => { mk.innerHTML = ""; }); }
 const mkSize = () => { const h = MK.img ? Math.max(1, Math.round(MK.w * MK.img.naturalHeight / MK.img.naturalWidth)) : 0; return { h, txt: `${MK.w} × ${h} stitches · ${in1(MK.w / MK.ct)} × ${in1(h / MK.ct)} in on ${MK.ct}ct` }; };
 function renderMaker(){
   const owned = Object.values(S.stash).filter(s => s.skeins > 0).length;
@@ -2484,7 +2702,7 @@ async function saveMade(){
       chart: { v: 1, w: r.w, h: r.h, ct, pal: r.pal.map(p => p.code), cells: encodeCells(r.grid) },
       coverId: cover.id, files: [{ id: photo.id, kind: "image", name: "Original photo", added: now }], preview: { fabric: MK.fabric }, created: now, updated: now,
     });
-    closeMaker(); S.tab = "patterns"; try { localStorage.setItem("fl-tab", "patterns"); } catch {} render();
+    closeMaker(); goTab("patterns");
     const p = S.patterns.find(x => x.id === id); if (p) { openView(p); VW.tab = "chart"; renderView(); }
     toast(`Saved "${name}" with ${plural(threads.length, "color")}`);
   } catch (err) { if (MK) { MK.busy = false; mk.querySelectorAll('[data-k="save"]').forEach(b => b.disabled = false); } assetFailed(err); }
@@ -2599,19 +2817,122 @@ async function exportPdf(p){
 
 /* ---------- full-screen zoom ---------- */
 const ZOOMS = [1, 1.5, 2, 3, 4];
-function openZoom(o){ ZM = { zoom: 1, ...o }; zm.hidden = false; renderZoom(); }
-function closeZoom(){ ZM = null; zm.hidden = true; zm.innerHTML = ""; }
+// kind "list" is the photo viewer: items [{url, label, photoId?, fileId?}] on a swipeable strip, current one at index i.
+// The other kinds (pdf, symbols, preview) draw one canvas at a time.
+let zFrom = null;   // where the tapped picture was, so it can grow from there
+function openZoom(o){
+  const fresh = !ZM; ZM = { zoom: 1, ...o }; enter(zm); zm.style.background = ""; renderZoom();
+  if (!fresh || calm()) return;
+  zm.animate([{ opacity: 0 }, {}], { duration: 180 });
+  const a = zFrom, im = ZM.kind === "list" && $("#ztrack").children[ZM.i].firstElementChild; zFrom = null;
+  if (a && im) im.decode().then(() => { const b = im.getBoundingClientRect(); if (ZM && b.width) im.animate([{ transform: `translate(${a.left + a.width / 2 - b.left - b.width / 2}px,${a.top + a.height / 2 - b.top - b.height / 2}px) scale(${a.width / b.width})` }, {}], { duration: 260, easing: EASE }); }).catch(() => {});
+}
+function closeZoom(){
+  const id = ZM?.photoId; ZM = null; leave(zm, [[zm, { opacity: 0 }]], () => { zm.innerHTML = ""; zm.style.background = ""; });
+  if (id && VW) pv.querySelector(`.tile[data-id="${CSS.escape(id)}"]`)?.scrollIntoView({ block: "nearest" });   // back in the grid at the photo she was on
+}
+const photoItems = p => (p.photos || []).slice().reverse().map(ph => ({ url: blobUrl(ph.id), label: fmtDay(ph.added), photoId: ph.id }));
+function zoomFoot(){
+  if (ZM.photoId && S.assets) return ZM.confirm ? `<span>Delete this photo for good?</span><button class="warn" data-z="delyes">Delete</button><button data-z="delno">Keep</button>` : `<button data-z="delask">Delete photo</button>`;
+  return S.canWrite && ZM.fileId ? `<button data-z="usepv">Use for stitched preview</button>` : "";
+}
+function renderPhotos(){
+  const many = ZM.items.length > 1;
+  zm.innerHTML = `<div class="zbar"><button data-z="close" aria-label="Close">✕</button><span class="zt" aria-live="polite"></span>
+      <button data-z="out" aria-label="Zoom out">−</button><button data-z="in" aria-label="Zoom in">+</button></div>
+    <div class="zstage"><div class="ztrack" id="ztrack">${ZM.items.map(it => `<div class="zslide"><img alt="${esc(it.label)}" draggable="false"></div>`).join("")}</div>
+      ${many ? `<button class="znav prev" data-z="prev" aria-label="Previous photo">‹</button><button class="znav next" data-z="next" aria-label="Next photo">›</button>` : ""}</div>
+    ${many ? `<div class="zthumbs" id="zthumbs">${ZM.items.map((it, k) => `<button data-z="goto" data-i="${k}" aria-label="${esc(it.label)}, ${k + 1} of ${ZM.items.length}"><img src="${it.url}" alt="" loading="lazy"></button>`).join("")}</div>` : ""}
+    <div class="zfoot"></div>`;
+  const tr = $("#ztrack");
+  tr.addEventListener("scroll", () => {
+    if (!ZM || ZM.zoom !== 1 || !tr.clientWidth) return;
+    const at = tr.scrollLeft / tr.clientWidth, k = Math.max(0, Math.min(ZM.items.length - 1, Math.round(at)));
+    if (ZM.going != null) { if (Math.abs(at - ZM.going) < .02) ZM.going = null; return; }   // an arrow tap is still gliding
+    if (k !== ZM.i) { ZM.i = k; syncPhoto(); }
+  }, { passive: true });
+  // two fingers: pinch to zoom around them. One finger, pulled down: close.
+  let pin = null, pull = null;
+  const mid = t => [(t[0].clientX + t[1].clientX) / 2, (t[0].clientY + t[1].clientY) / 2], gap = t => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
+  const cur = () => tr.children[ZM.i].firstElementChild;
+  tr.addEventListener("touchstart", e => {
+    if (!ZM) return; ZM.going = null; const t = e.touches;
+    if (t.length === 2) { const r = cur().getBoundingClientRect(), [x, y] = mid(t); drop(); pin = { gap: gap(t), zoom: ZM.zoom, at: [(x - r.left) / r.width, (y - r.top) / r.height] }; }
+    else pull = t.length === 1 && ZM.zoom === 1 ? { x: t[0].clientX, y: t[0].clientY, dy: 0 } : null;
+  }, { passive: true });
+  tr.addEventListener("touchmove", e => {
+    if (!ZM) return; const t = e.touches;
+    if (pin && t.length === 2) { if (e.cancelable) e.preventDefault(); setPhotoZoom(Math.max(1, Math.min(6, pin.zoom * gap(t) / pin.gap)), ...mid(t), pin.at); return; }
+    if (!pull) return; const dx = t[0].clientX - pull.x, dy = t[0].clientY - pull.y;
+    if (!pull.dy) { if (Math.abs(dx) > 8 && Math.abs(dx) > dy) { pull = null; return; } if (dy < 12) return; }
+    if (e.cancelable) e.preventDefault(); pull.dy = Math.max(1, dy);
+    cur().style.transform = `translateY(${pull.dy}px) scale(${Math.max(.75, 1 - pull.dy / 1400)})`; zm.style.background = `rgba(14,15,18,${Math.max(.35, 1 - pull.dy / 450)})`;
+  }, { passive: false });
+  const drop = () => { if (!pull?.dy) { pull = null; return; } const im = cur(), from = im.style.transform; pull = null; im.style.transform = ""; zm.style.background = ""; if (!calm()) im.animate([{ transform: from }, {}], { duration: 200, easing: EASE }); };
+  const lift = e => {
+    if (!ZM) return;
+    if (pin && e.touches.length < 2) { pin = null; last = 0; if (ZM.zoom < 1.1) setPhotoZoom(1); }
+    else if (pull?.dy > 110 && e.type === "touchend") closeZoom(); else drop();
+  };
+  tr.addEventListener("touchend", lift, { passive: true }); tr.addEventListener("touchcancel", lift, { passive: true });
+  let last = 0;
+  tr.addEventListener("click", e => {   // double tap (iOS doesn't send dblclick reliably)
+    const now = e.timeStamp; if (now - last > 320) { last = now; return; }
+    last = 0; if (ZM) setPhotoZoom(ZM.zoom === 1 ? 3 : 1, e.clientX, e.clientY);
+  });
+  syncPhoto(); tr.scrollLeft = ZM.i * tr.clientWidth;
+}
+// everything that depends on which photo is showing
+function syncPhoto(){
+  const it = ZM.items[ZM.i], n = ZM.items.length, tr = $("#ztrack");
+  Object.assign(ZM, { photoId: it.photoId, fileId: it.fileId, confirm: false });
+  zm.querySelector(".zt").innerHTML = `${esc(it.label)}${n > 1 ? `<small>${ZM.i + 1} of ${n}</small>` : ""}`;
+  zm.querySelector(".zfoot").innerHTML = zoomFoot();
+  [...tr.children].forEach((sl, k) => {   // only the photos near this one stay decoded
+    const im = sl.firstElementChild, near = Math.abs(k - ZM.i);
+    if (near <= 1 && !im.src) im.src = ZM.items[k].url; else if (near > 3 && im.src) im.removeAttribute("src");
+  });
+  const prev = zm.querySelector(".znav.prev"); if (prev) { prev.disabled = ZM.i === 0; zm.querySelector(".znav.next").disabled = ZM.i === n - 1; }
+  const th = $("#zthumbs");
+  if (th) { [...th.children].forEach((b, k) => b.setAttribute("aria-current", k === ZM.i)); const b = th.children[ZM.i]; th.scrollLeft = b.offsetLeft - (th.clientWidth - b.offsetWidth) / 2; }
+  zoomButtons();
+}
+function zoomButtons(){ zm.querySelector('[data-z="out"]').disabled = ZM.zoom <= ZOOMS[0]; zm.querySelector('[data-z="in"]').disabled = ZM.zoom >= ZOOMS[ZOOMS.length - 1]; }
+function goPhoto(k){
+  k = Math.max(0, Math.min(ZM.items.length - 1, k)); if (k === ZM.i) return;
+  if (ZM.zoom !== 1) setPhotoZoom(1);
+  const tr = $("#ztrack"), glide = Math.abs(k - ZM.i) === 1 && !calm();
+  ZM.i = k; ZM.going = k; syncPhoto(); tr.scrollTo({ left: k * tr.clientWidth, behavior: glide ? "smooth" : "instant" });
+}
+// zoom the photo that's showing, keeping the point (px, py) where it is; while zoomed, dragging moves around the photo instead of changing it
+// at: the spot on the photo (0-1) to hold under that point, given while pinching, when every step is drawn without easing
+function setPhotoZoom(z, px, py, at){
+  const tr = $("#ztrack"), sl = tr.children[ZM.i], im = sl.firstElementChild; if (!im.naturalWidth) return;
+  const r = im.getBoundingClientRect(), box = sl.getBoundingClientRect();
+  px ??= box.left + box.width / 2; py ??= box.top + box.height / 2;
+  const [fx, fy] = at || [Math.max(0, Math.min(1, (px - r.left) / r.width)), Math.max(0, Math.min(1, (py - r.top) / r.height))];
+  const fit = Math.min(1, box.width / im.naturalWidth, box.height / im.naturalHeight) * im.naturalWidth;
+  ZM.zoom = z; ZM.going = null;
+  tr.classList.toggle("lock", z > 1); sl.classList.toggle("in", z > 1); im.style.width = z > 1 ? Math.round(fit * z) + "px" : "";
+  if (z > 1) { const q = im.getBoundingClientRect(); sl.scrollLeft += q.left + fx * q.width - px; sl.scrollTop += q.top + fy * q.height - py; }
+  else { sl.scrollLeft = sl.scrollTop = 0; tr.scrollLeft = ZM.i * tr.clientWidth; }
+  if (!at && !calm()) { const q = im.getBoundingClientRect(); im.animate([{ transformOrigin: "0 0", transform: `translate(${r.left - q.left}px,${r.top - q.top}px) scale(${r.width / q.width})` }, { transformOrigin: "0 0", transform: "none" }], { duration: 240, easing: EASE }); }
+  zoomButtons();
+}
+function zoomTurn(d){ if (ZM.kind === "list") goPhoto(ZM.i + d); else if (ZM.kind === "pdf") { const n = Math.max(1, Math.min(ZM.pages, ZM.page + d)); if (n !== ZM.page) { ZM.page = n; renderZoom(); slideIn($("#zbody"), d); } } }
+addEventListener("resize", () => { if (ZM?.kind === "list") { if (ZM.zoom !== 1) setPhotoZoom(1); const tr = $("#ztrack"); ZM.going = null; tr.scrollLeft = ZM.i * tr.clientWidth; } });
+// swipe to turn PDF pages when the page isn't zoomed in
+let zTouch = null;
+zm.addEventListener("touchstart", e => { zTouch = ZM?.kind === "pdf" && ZM.zoom === 1 && e.touches.length === 1 && (visualViewport?.scale || 1) < 1.05 && e.target.closest("#zbody") ? [e.touches[0].clientX, e.touches[0].clientY] : null; }, { passive: true });
+zm.addEventListener("touchend", e => { if (!zTouch || !ZM) return; const t = e.changedTouches[0], dx = t.clientX - zTouch[0], dy = t.clientY - zTouch[1]; zTouch = null; if (Math.abs(dx) > 50 && Math.abs(dx) > 2 * Math.abs(dy)) zoomTurn(dx < 0 ? 1 : -1); }, { passive: true });
 function renderZoom(){
-  const pdf = ZM.kind === "pdf";
-  const label = pdf ? `${ZM.name} · page ${ZM.page} of ${ZM.pages}` : ZM.label;
-  let foot = "";
-  if (S.canWrite && (pdf || ZM.fileId)) foot = `<button data-z="usepv">Use for stitched preview</button>`;
-  if (ZM.photoId && S.assets) foot = ZM.confirm ? `<span>Delete this photo for good?</span><button class="warn" data-z="delyes">Delete</button><button data-z="delno">Keep</button>` : `<button data-z="delask">Delete photo</button>`;
-  zm.innerHTML = `<div class="zbar"><button data-z="close" aria-label="Close">✕</button><span class="zt">${esc(label)}</span>
-    ${pdf ? `<button data-z="prev" aria-label="Previous page" ${ZM.page <= 1 ? "disabled" : ""}>‹</button><button data-z="next" aria-label="Next page" ${ZM.page >= ZM.pages ? "disabled" : ""}>›</button>` : ""}
+  if (ZM.kind === "list") return renderPhotos();
+  const pdf = ZM.kind === "pdf", foot = zoomFoot();
+  zm.innerHTML = `<div class="zbar"><button data-z="close" aria-label="Close">✕</button><span class="zt">${esc(pdf ? ZM.name : ZM.label)}${pdf ? `<small>page ${ZM.page} of ${ZM.pages}</small>` : ""}</span>
+    ${pdf && ZM.pages > 1 ? `<button data-z="prev" aria-label="Previous page" ${ZM.page <= 1 ? "disabled" : ""}>‹</button><button data-z="next" aria-label="Next page" ${ZM.page >= ZM.pages ? "disabled" : ""}>›</button>` : ""}
     <button data-z="out" aria-label="Zoom out">−</button><button data-z="in" aria-label="Zoom in">+</button></div>
-    <div class="zbody" id="zbody"><p style="text-align:center;opacity:.7">Loading…</p></div><div class="zfoot">${foot}</div>`;
-  drawZoom();
+    <div class="zbody ${ZM.zoom === 1 ? "fit" : ""}" id="zbody"><p style="text-align:center;opacity:.7">Loading…</p></div><div class="zfoot">${foot}</div>`;
+  zoomButtons(); drawZoom();
 }
 async function drawZoom(){
   const body = $("#zbody"); if (!body || !ZM) return;
@@ -2625,8 +2946,6 @@ async function drawZoom(){
       const c = cv.getContext("2d"); c.fillStyle = "#fff"; c.fillRect(0, 0, cv.width, cv.height);
       await pg.render({ canvasContext: c, viewport: vp }).promise;
       if (ZM && tok === ZM.tok) body.replaceChildren(cv);
-    } else if (ZM.kind === "img") {
-      const im = new Image(); im.alt = ZM.label || ""; im.src = ZM.url; im.style.width = Math.round(W) + "px"; body.replaceChildren(im);
     } else if (ZM.kind === "symbols") {
       const ch = chartOf(curP()); if (!ch) return;
       const cell = safeCell(ch.w, ch.h, Math.max(4, Math.floor(W * dpr / ch.w)));
@@ -2643,22 +2962,26 @@ zm.addEventListener("click", e => {
   const b = e.target.closest("[data-z]"); if (!b || !ZM) return;
   const z = b.dataset.z, p = curP();
   if (z === "close") closeZoom();
-  else if (z === "in" || z === "out") { const i = ZOOMS.indexOf(ZM.zoom); ZM.zoom = ZOOMS[Math.max(0, Math.min(ZOOMS.length - 1, i + (z === "in" ? 1 : -1)))]; renderZoom(); }
-  else if (z === "prev" || z === "next") { ZM.page = Math.max(1, Math.min(ZM.pages, ZM.page + (z === "next" ? 1 : -1))); renderZoom(); }
+  else if (z === "in" || z === "out") { const n = z === "in" ? ZOOMS.find(x => x > ZM.zoom + .01) || ZM.zoom : ZOOMS.filter(x => x < ZM.zoom - .01).pop() || 1; if (ZM.kind === "list") setPhotoZoom(n); else { ZM.zoom = n; renderZoom(); } }
+  else if (z === "prev" || z === "next") zoomTurn(z === "next" ? 1 : -1);
+  else if (z === "goto") goPhoto(+b.dataset.i);
   else if (z === "usepv" && p) {
     patchPreview(p, { src: ZM.kind === "pdf" ? { fileId: ZM.fileId, page: ZM.page } : { fileId: ZM.fileId }, crop: null });
     closeZoom(); VW.tab = "preview"; VW.cropping = false; renderView(); toast("The stitched preview now uses this page.");
   }
-  else if (z === "delask") { ZM.confirm = true; renderZoom(); }
-  else if (z === "delno") { ZM.confirm = false; renderZoom(); }
+  else if (z === "delask") { ZM.confirm = true; zm.querySelector(".zfoot").innerHTML = zoomFoot(); }
+  else if (z === "delno") { ZM.confirm = false; zm.querySelector(".zfoot").innerHTML = zoomFoot(); }
   else if (z === "delyes" && p) {
-    const id = ZM.photoId; closeZoom();
-    p.photos = (p.photos || []).filter(x => x.id !== id); renderView();
+    const id = ZM.photoId, i = ZM.i;
+    p.photos = (p.photos || []).filter(x => x.id !== id);
+    const items = photoItems(p);   // stay in the viewer, on the next photo
+    if (items.length) openZoom({ kind: "list", items, i: Math.min(i, items.length - 1) }); else closeZoom();
+    renderView();
     queueWrite(p.id, { photos: p.photos }).then(() => S.assets?.delete(id).catch(() => {}));
     toast("Photo deleted");
   }
 });
-document.addEventListener("keydown", e => { if (e.key !== "Escape") return; if (RQ) closeRequests(); else if (MS) closeM(); else if (TS) closeThread(); else if (MK && !ZM) closeMaker(); else if (ZM) closeZoom(); else if (VW && !ED) closeView(); });
+document.addEventListener("keydown", e => { if (ZM && (e.key === "ArrowLeft" || e.key === "ArrowRight") && ["list", "pdf"].includes(ZM.kind)) { e.preventDefault(); zoomTurn(e.key === "ArrowRight" ? 1 : -1); return; } if (e.key === "Escape") closeTop(); });
 
 $("#photoInput").addEventListener("change", async e => {
   const files = [...e.target.files]; e.target.value = ""; const p = curP();
@@ -2713,21 +3036,21 @@ let installEvt = null;
 addEventListener("beforeinstallprompt", e => { e.preventDefault(); installEvt = e; if (SET) renderSettings(); });
 let SET = null;
 const mb = n => n < 1048576 ? `${Math.max(1, Math.round(n / 1024))} KB` : `${(n / 1048576).toFixed(1)} MB`;
-function openSettings(){ SET = { busy: false, msg: null, restore: null, usage: null }; $("#settings").hidden = false; $("#updbar").hidden = true; document.body.style.overflow = "hidden"; renderSettings();
+function openSettings(){ SET = { busy: false, msg: null, restore: null, usage: null }; enter($("#settings")); $("#updbar").hidden = true; renderSettings(); $("#settings").scrollTop = 0;
   LocalStore.usage().then(u => { if (SET) { SET.usage = u; renderSettings(); } }).catch(() => {}); }
-function closeSettings(){ SET = null; $("#settings").hidden = true; if (UPD.waiting && !UPD.applying && !sessionStorage.getItem("fl-upd-later")) $("#updbar").hidden = false; document.body.style.overflow = (ED || VW) ? "hidden" : ""; }
+function closeSettings(){ SET = null; leavePage($("#settings")); if (UPD.waiting && !UPD.applying && !sessionStorage.getItem("fl-upd-later")) $("#updbar").hidden = false; }
 function renderSettings(){
   const u = SET.usage, lb = lastBackup(), m = SET.msg;
   const install = isInstalled() ? "" : `<div class="card"><h3>Put it on the home screen</h3>
     ${installEvt ? `<p>Installs Floss List like a normal app. It opens full screen and works without internet.</p><div class="btns"><button class="btn primary" data-s="install">Install app</button></div>`
       : isIOS() ? `<p>In Safari, tap the Share button <b>⎋</b>, then <b>Add to Home Screen</b>. Use the app from the home screen icon from then on: on iPhone, Safari and the home screen app keep separate copies of your lists.</p>`
       : `<p>Open your browser's menu (⋮) and choose <b>Install app</b> or <b>Add to Home screen</b>. It then opens full screen and works without internet.</p>`}</div>`;
-  $("#settings").innerHTML = `<div class="wrap"><header><button class="btn ghost" data-s="close">‹ Back</button><h2>Backup &amp; settings</h2><span style="width:60px"></span></header>
+  $("#settings").innerHTML = `<div class="wrap"><header><button class="btn ghost" data-s="close">‹ Back</button><h2>Backup &amp; settings</h2><span></span></header>
     ${m ? `<div class="status ${m.kind || ""}">${esc(m.text)}</div>` : ""}
     <div class="card"><h3>Where your lists live</h3><p>Everything is saved on this phone only: ${S.patterns.length} pattern${S.patterns.length === 1 ? "" : "s"}, ${Object.values(S.stash).filter(s => s.skeins > 0).length} stash colors${u ? `, ${u.files} saved file${u.files === 1 ? "" : "s"} (${mb(u.bytes)})` : ""}. Nothing is sent anywhere.${u && u.persisted === false && !isInstalled() ? " Add the app to your home screen so the phone doesn't clear it to save space." : ""}</p></div>
-    <div class="card"><h3>Backup</h3><p>${lb ? `Last backup ${new Date(lb).toLocaleDateString()}.` : "No backup yet."} A backup is one file with every pattern, PDF, photo and your stash. Keep it in Files, Google Drive, or email it to yourself.</p>
+    <div class="card"><h3>Backup</h3><p>${lb ? `Last backup ${fmtDay(lb)}.` : "No backup yet."} A backup is one file with every pattern, PDF, photo and your stash. Keep it in Files, Google Drive, or email it to yourself.</p>
       <div class="btns"><button class="btn primary" data-s="backup" ${SET.busy ? "disabled" : ""}>Save a backup</button><label class="btn" for="restoreInput">Restore from a backup</label></div>
-      ${SET.restore ? `<div class="status err" style="margin:12px 0 0">Replace everything on this phone with the backup from ${esc(new Date(SET.restore.obj.exported || Date.now()).toLocaleDateString())}? It has ${SET.restore.patterns} pattern${SET.restore.patterns === 1 ? "" : "s"}. What's here now will be gone.
+      ${SET.restore ? `<div class="status err" style="margin:12px 0 0">Replace everything on this phone with the backup from ${esc(fmtDay(SET.restore.obj.exported))}? It has ${SET.restore.patterns} pattern${SET.restore.patterns === 1 ? "" : "s"}. What's here now will be gone.
         <div class="btns" style="margin-top:8px"><button class="btn danger" data-s="restoreYes">Replace</button><button class="btn ghost" data-s="restoreNo">Cancel</button></div></div>` : ""}</div>
     ${install}
     <div class="card"><h3>Updates</h3><p>Version ${APP_VERSION}. New versions download on their own; you choose when to switch. Your patterns and stash are never touched.</p>
@@ -2818,11 +3141,11 @@ function reqCard(){
 }
 function openRequests(){
   RQ = { kind: "idea", draft: (() => { try { return localStorage.getItem("fl-req-draft") || ""; } catch { return ""; } })(), msg: null };
-  $("#requests").hidden = false; document.body.style.overflow = "hidden";
+  enter($("#requests")); $("#requests").scrollTop = 0;
   renderRequests(); flushRequests(); loadReplies();
 }
 function closeRequests(){
-  RQ = null; $("#requests").hidden = true; document.body.style.overflow = (ED || VW) ? "hidden" : "";
+  RQ = null; leavePage($("#requests"));
   let changed = false;
   for (const r of REQS) { const st = REQ_REPLIES[r.id]?.status; if (st && r.seenStatus !== st) { r.seenStatus = st; changed = true; } }
   if (changed) saveReqs();
@@ -2832,7 +3155,7 @@ function renderRequests(){
   if (!RQ) return;
   const list = [...REQS].sort((a, b) => b.created - a.created);
   const when = t => new Date(t).toLocaleDateString(undefined, { month: "short", day: "numeric" });
-  $("#requests").innerHTML = `<div class="wrap"><header><button class="btn ghost" data-r="close">‹ Back</button><h2>Requests &amp; comments</h2><span style="width:60px"></span></header>
+  $("#requests").innerHTML = `<div class="wrap"><header><button class="btn ghost" data-r="close">‹ Back</button><h2>Requests &amp; comments</h2><span></span></header>
     <div class="card"><div class="pills" role="group" aria-label="Kind" style="margin-bottom:10px">${Object.entries(REQ_KINDS).map(([k, l]) => `<button data-r="kind" data-k="${k}" aria-pressed="${RQ.kind === k}">${l}</button>`).join("")}</div>
       <textarea id="reqText" maxlength="2000" placeholder="${RQ.kind === "problem" ? "What happened, and what did you expect? Which screen were you on?" : RQ.kind === "comment" ? "Anything you'd like to say about the app" : "What would you like the app to do?"}">${esc(RQ.draft)}</textarea>
       <div class="btns" style="margin-top:10px"><button class="btn primary" data-r="send">Send</button></div>
